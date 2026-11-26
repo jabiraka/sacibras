@@ -53,7 +53,8 @@ def test_o_orcamento_de_atencao() -> None:
         assert 0 < len(d.conclusao) <= 300, (d.id, len(d.conclusao))
         for b in d.blocos:
             assert len(b.numeros) <= 2 and len(b.texto) <= 170, (d.id, b.titulo)
-            assert b.grafico or b.numeros, (d.id, b.titulo)
+            # Só a tabela também vale (tarifa zero, 26/11/2026).
+            assert b.grafico or b.numeros or b.tabela, (d.id, b.titulo)
 
 
 def test_o_que_falta_na_rodada_nao_aparece() -> None:
@@ -107,3 +108,13 @@ def test_os_itens_saem_na_ordem_dos_temas() -> None:
     itens = perguntas.itens(feitas)
     assert [q.id for q in itens] == ["juro-alto", "inflacao", "emprego", "estatais", "crise"]
     assert itens[0].tema == "Preços e juros" and itens[-1].tema == "Mercado e riscos"
+
+
+def test_a_explicacao_pode_ser_so_a_tabela() -> None:
+    from sacibras.schema import Tabela
+
+    tabela = Tabela(id="tarifa-sp-quem-paga", titulo="t", colunas=[], linhas=[], fonte="f")
+    prontas = perguntas.montar({}, {}, {}, {("impostos", "tarifa-sp-quem-paga"): tabela})
+    tarifa = next(p for p in prontas if p.id == "tarifa-zero")
+    assert [b.titulo for b in tarifa.blocos] == ["Quem deixaria de pagar"]
+    assert tarifa.blocos[0].elo == "#impostos/t-tarifa-sp-quem-paga"

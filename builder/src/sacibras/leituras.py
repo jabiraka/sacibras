@@ -409,6 +409,35 @@ LEITURAS: list[Leitura] = [
         "(ESTATAIS_POR_ANO, SUBVENCOES_2025, LUCRO_DOS_MAIORES) e a frase da pergunta das "
         "estatais ('o menor em cinco anos').",
     ),
+    # ------------------------------------------------------------- tarifa zero
+    Leitura(
+        "Ônibus de São Paulo: passagem, subsídio da prefeitura e quem paga a conta",
+        "relatorios.TARIFA_SP_ONIBUS",
+        date(2026, 11, 26),
+        date(2027, 1, 15),
+        "SPTrans: apresentação ao CMTT de dezembro (passagem e compensações do ano) e o "
+        "relatório da planilha tarifária que sai com o reajuste (TARIFA_SP_QUEM_PAGA); a Carta "
+        "Anual sai em abril com o ano fechado. Somar o ano novo, trocar a tarifa e, se mudar "
+        "muito, o texto da pergunta 'tarifa-zero'.",
+    ),
+    Leitura(
+        "Metrô e CPTM: passagem e o que o estado paga",
+        "relatorios.TARIFA_METRO",
+        date(2026, 11, 26),
+        date(2027, 5, 15),
+        "Demonstrações de 2026 no Diário Oficial (doe.sp.gov.br/balance/metro/2026.pdf e "
+        "/cptm/2026.pdf; saem até abril): nota 23 do Metrô e nota 5.1 da CPTM. Também "
+        "TARIFA_CPTM e a média por dia da semana no Relatório Integrado do Metrô.",
+    ),
+    Leitura(
+        "Cidades com ônibus de graça: gasto, população e receita",
+        "relatorios.TARIFA_ZERO_CIDADES",
+        date(2026, 11, 26),
+        date(2027, 1, 31),
+        "Siconfi, DCA de 2025 (já entregue; a de 2026 sai até 30/04): Anexo I-E, subfunção "
+        "453 (ou 'Demais Subfunções' da função onde ela mora) e Anexo I-C; população do IBGE "
+        "(tabela 6579). Ver se Maricá e Balneário Camboriú já dá para separar.",
+    ),
 ]
 
 

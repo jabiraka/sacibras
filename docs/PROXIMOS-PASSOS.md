@@ -4,7 +4,7 @@
 aberto: o que foi feito sai (a história está no git), as ideias em espera ficam no
 [PROPOSTAS](PROPOSTAS.md) e os limites conhecidos no [PLANO](PLANO.md#12-limites-conhecidos).
 
-Última atualização: 29/11/2026 (o PNG da tabela sai a 1200 px com a letra ampliada e o rótulo quebrado em linhas, só com a nota curta; botão "Barras" nas tabelas só de número; agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
+Última atualização: 29/11/2026 (o PNG da tabela sai a 1200 px com a letra ampliada e o rótulo quebrado em linhas, só com a nota curta; botão "Barras" nas tabelas só de número; agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta da tarifa zero; antes, a do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
 fora do Brasil; uma segunda olhou todas as telas a 390 e 1280 px e a busca com 65 termos (o
 que ficou está no [PROPOSTAS](PROPOSTAS.md), "Achados da revisão das telas"). Depois entrou a
 Penn World Table (Demografia › Eficiência (PTF), com a PTF estendida até 2025 por conta nossa
@@ -21,6 +21,24 @@ a dica dos gráficos usa a unidade curta e o "Quanto rendeu" abre com CDI e dól
 escolhe o resto. Em Estados, o mapa e o ranking ganharam a lista do período (trimestre, ano
 ou mês) em treze métricas além do PIB; as que faltam estão no [PROPOSTAS](PROPOSTAS.md).
 
+**26/11/2026, a pergunta "Quanto custaria o ônibus de graça?"** (Caio: *"há uma discussão
+sobre deixar os ônibus ou trens gratuitos de finais de semana, ou todos os dias [...] meça
+antes de propor"*, depois *"coloque oq dá pra mostrar, o resto deixe nos propostas"*). Mede
+a conta de hoje em São Paulo. **Ônibus da prefeitura (2025)**: o passageiro paga R$ 5,1 bi e a
+prefeitura, R$ 7,1 bi; de graça todo dia, pelo menos R$ 12,3 bi; só aos sábados (o domingo já é
+de graça), uns R$ 0,5 bi. **Metrô e CPTM**: R$ 2,0 bi do passageiro contra R$ 3,1 bi que o
+estado já paga (o custeio dele entra nos balanços como receita: a conta o tira). **Cidades
+com tarifa zero** (Caucaia, São Caetano, Paranaguá, Vargem Grande Paulista, Luziânia): de 1 %
+a 4 % da receita da prefeitura em 2024; em SP, só o subsídio já é 6,8 %. Peças em Impostos ›
+Isenções e subsídios (gráfico `tarifa-sp`, com `tarifa-trilhos` atrás, e as tabelas
+`tarifa-zero-sp`, `tarifa-sp-quem-paga` e `tarifa-zero-cidades`), tudo lido à mão em
+`relatorios.TARIFA_*` com prazo em `leituras.py` (`secoes/tarifa_zero.py`). Tema "Governo:
+dívida e gasto" ficou cheio (seis). **Mudança de regra pequena**: explicação de pergunta pode
+ser só uma tabela (`perguntas.montar`), porque quem paga o ônibus e as cidades não são série
+no tempo. O que falta (a passagem das linhas concedidas e da EMTU, o Domingão em reais, Maricá
+e Balneário, as cidades no tempo pelo builder) está no [PROPOSTAS](PROPOSTAS.md), "Tarifa
+zero". **Falta o Caio olhar** o lugar (Impostos, por falta de vaga em Contas públicas) e a
+pergunta sem números no topo (as partes estão no teto de cartões).
 **26/11/2026, a pergunta "Quanto custa o Simples, e vale manter?"** (Caio: *"Temos uma
 discussão de quanto custa o simples, se vale a pena ou não manter, pode adicionar nas
 perguntas? Podemos responder?"*). Responde a metade que os dados medem: o custo. O Simples e o

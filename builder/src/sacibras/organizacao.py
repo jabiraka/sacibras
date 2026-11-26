@@ -411,10 +411,12 @@ PARTES: dict[str, list[Parte]] = {
             "gasto-tributario",
             "Isenções e subsídios",
             "O que a União deixa de arrecadar com isenções e com o Simples, o que dá em "
-            'subsídios e o que tem a receber de imposto não pago (pergunta "Quanto custa o '
-            'Simples?").',
+            "subsídios, o que tem a receber de imposto não pago e o subsídio ao ônibus, ao "
+            'metrô e ao trem (perguntas "Quanto custa o Simples?" e "Quanto custaria o '
+            'ônibus de graça?").',
             cartoes=["gasto-tributario", "simples-custo", "subsidios-uniao", "divida-ativa"],
-            graficos=["gasto-tributario", "divida-ativa"],
+            # Caio, 26/11/2026, tarifa zero: "coloque oq dá pra mostrar".
+            graficos=["gasto-tributario", "divida-ativa", "tarifa-sp"],
             tabelas=[
                 "gasto-tributario",
                 "gasto-tributario-regioes",
@@ -428,6 +430,9 @@ PARTES: dict[str, list[Parte]] = {
                 "subsidios-crediticios",
                 "proagro-credito-rural",
                 "divida-ativa",
+                "tarifa-zero-sp",
+                "tarifa-sp-quem-paga",
+                "tarifa-zero-cidades",
             ],
         ),
         Parte(
@@ -985,9 +990,16 @@ AGRUPAR: dict[str, dict[str, Agrupar]] = {
                     "subsidios-crediticios",
                     "proagro-credito-rural",
                 ],
+                "tarifa-zero-sp": ["tarifa-sp-quem-paga", "tarifa-zero-cidades"],
             },
             graficos={
-                "gasto-tributario": ["simples-custo", "subsidios-uniao", "proagro", "credito-rural"]
+                "gasto-tributario": [
+                    "simples-custo",
+                    "subsidios-uniao",
+                    "proagro",
+                    "credito-rural",
+                ],
+                "tarifa-sp": ["tarifa-trilhos"],
             },
             rotulos={
                 "subsidios-areas": "Subsídios por área",
@@ -1006,6 +1018,11 @@ AGRUPAR: dict[str, dict[str, Agrupar]] = {
                 "simples-custo": "Simples e MEI",
                 "simples-ano": "Simples, ano a ano",
                 "simples-regras": "Simples: quem pode",
+                "tarifa-sp": "Ônibus de SP",
+                "tarifa-trilhos": "Metrô e CPTM",
+                "tarifa-zero-sp": "Hoje e de graça",
+                "tarifa-sp-quem-paga": "Quem paga o ônibus",
+                "tarifa-zero-cidades": "Cidades com tarifa zero",
             },
         ),
     },

@@ -62,6 +62,7 @@ from sacibras.schema import (
     Tabela,
     TipoDeCompra,
 )
+from sacibras.secoes import tarifa_zero
 from sacibras.secoes.base import (
     Contexto,
     br,
@@ -2346,6 +2347,7 @@ MAIS_PARTES: list[tuple[str, Callable[[Contexto], Pecas]]] = [
     ("alíquotas", _aliquotas),
     ("reforma", _reforma),
     ("União, estados e municípios", _esferas),
+    ("tarifa zero", tarifa_zero.pecas),
 ]
 
 

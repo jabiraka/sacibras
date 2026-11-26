@@ -1203,6 +1203,30 @@ TERMOS: list[Termo] = [
         "#impostos/gasto-tributario",
     ),
     Termo(
+        "tarifa-zero",
+        "Tarifa zero",
+        "Ônibus, metrô ou trem sem passagem: o governo paga todo o custo, em vez de dividir "
+        "com o passageiro. Pode valer todo dia ou só em alguns dias.",
+        ("tarifa zero", "ônibus de graça"),
+        "#impostos/gasto-tributario",
+    ),
+    Termo(
+        "compensacao-tarifaria",
+        "Compensação tarifária",
+        "O que a prefeitura paga às empresas de ônibus para cobrir a parte do custo que a "
+        "passagem não paga, as gratuidades e as integrações. É o subsídio ao ônibus.",
+        ("compensação tarifária", "compensações tarifárias"),
+        "#impostos/gasto-tributario",
+    ),
+    Termo(
+        "linhas-concedidas",
+        "Linha concedida",
+        "Linha de metrô ou trem operada por empresa privada, que recebe por passageiro. Em São "
+        "Paulo, as linhas 4, 5, 8, 9 e 17, entre outras.",
+        ("linhas concedidas", "linha concedida"),
+        "#impostos/gasto-tributario",
+    ),
+    Termo(
         "nanoempreendedor",
         "Nanoempreendedor",
         "Pessoa física que fatura menos de metade do teto do MEI e não aderiu a ele. Não é "

@@ -351,3 +351,44 @@ investimento, setor e dependência. A ficha por empresa entrou em 26/11; ficam o
 juro, o bloco das estatais na ficha de cada estado (Estados › Um estado por dentro), o setor na
 ficha e o link da carta anual de cada uma. A coluna "Subvenção (anterior)" da edição 2025 está
 errada na fonte (R$ 81 bi).
+
+## Tarifa zero, o que ficou de fora (26/11/2026)
+
+Caio: *"coloque oq dá pra mostrar, o resto deixe nos propostas"*. Entrou a pergunta "Quanto
+custaria o ônibus de graça?" e, em Impostos › Isenções e subsídios, os gráficos do ônibus de SP
+e do Metrô e da CPTM e as tabelas "Hoje e de graça", "Quem paga o ônibus" e "Cidades com
+tarifa zero" (números lidos à mão, `relatorios.TARIFA_*`). Ficou:
+
+- **A passagem das linhas concedidas e dos ônibus da EMTU.** ViaQuatro, ViaMobilidade (5, 8, 9,
+  15, 17) e TIC Trens levam mais de 600 mi de passageiros por ano; o que o passageiro paga a
+  elas passa pela câmara de compensação (ABASP), que não publica. Caminho: as demonstrações de
+  cada concessionária (publicação legal) ou o release da Motiva por concessão (fonte privada:
+  ler a licença antes). Da EMTU, a recomposição de 2023 e 2024 também não tem valor publicado.
+- **O fim de semana na CPTM e nos ônibus da EMTU**: só o Metrô publica a média por dia da
+  semana.
+- **O Domingão em reais e a demanda que ele trouxe.** A SPTrans diz que ele leva 12 % do
+  subsídio (≈ R$ 0,86 bi em 2025), sem dizer a conta; pelo que deixou de entrar de passagem,
+  seriam uns R$ 0,25 a 0,3 bi. A prefeitura fala em +33,8 % de passageiros aos domingos no
+  primeiro ano (notícia, sem método). Dá para medir com os arquivos diários "Passageiros
+  transportados" da SPTrans (um por dia desde 2023, pagantes e gratuidades), mas eles têm
+  falhas (dia em dobro, dia que não abre) e ficam 1 a 5 % abaixo do total oficial: pede um
+  leitor no builder e uma conferência contra o total do ano. Brasília (domingo grátis desde
+  mar/2025): +69 % no ônibus aos domingos, pelo relatório da Câmara Legislativa; o custo do
+  primeiro ano (R$ 351 mi) só saiu na imprensa.
+- **Maricá e Balneário Camboriú** na tabela das cidades: no Siconfi, o ônibus vem junto de
+  trânsito e aeroporto (Maricá, 26.782) ou dentro de Segurança Pública (Balneário, 06.453, só
+  visível na matriz MSC). Ler pela MSC (`siconfi/tt/msc_orcamentaria`, classe 6) e conferir.
+  Também as leis de cada cidade, que só foram vistas na imprensa (Paranaguá, São Caetano,
+  Luziânia, Vargem Grande Paulista), e a série de passageiros antes e depois (só Maricá e
+  Paranaguá têm oficial).
+- **As cidades no tempo, pelo builder**: o Siconfi responde para qualquer município, mas a
+  subfunção 453 se esconde em "Demais Subfunções" de funções diferentes em cada cidade. Um
+  leitor da MSC que procure a 453 em qualquer função daria a série de 2019 a 2025 e mais
+  cidades (Canoas e Itaboraí, desde 2025; Ibirité, Formosa, Volta Redonda).
+- **Quantos passageiros a mais, e o custo deles**: fica fora (previsão). Nas cidades pequenas
+  a demanda subiu de 150 % a 390 % (NTU, associação das empresas: não oficial); em SP, no
+  domingo, cerca de um terço, com ônibus que estavam parados. No dia útil a frota já está
+  cheia.
+- **Um número nacional**: a POF 2017-18 dá R$ 60,47 por família por mês com transporte urbano
+  (≈ R$ 50 bi por ano em 2018; uns R$ 65 bi a preços de hoje, mesma quantidade de viagens).
+  Entra quando sair a POF nova, como cálculo próprio com a faixa.

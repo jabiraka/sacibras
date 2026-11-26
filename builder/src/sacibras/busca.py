@@ -147,6 +147,18 @@ SINONIMOS: dict[str, list[str]] = {
         "optantes",
     ],
     "crescimento": ["imposto e crescimento", "efeito no pib"],
+    "onibus": [
+        "tarifa zero",
+        "passe livre",
+        "onibus gratis",
+        "transporte gratuito",
+        "transporte publico",
+        "passagem",
+        "subsidio do onibus",
+        "domingao",
+        "sptrans",
+    ],
+    "cptm": ["trem", "metro", "tarifa zero", "transporte publico", "passagem"],
     "reforma do consumo": [
         "reforma tributaria",
         "iva",

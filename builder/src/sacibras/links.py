@@ -215,6 +215,38 @@ REGRAS: list[Regra] = [
         nome="relatório em PDF",
         url=sest.PDF,
     ),
+    # Tarifa zero (26/11/2026), abertos no mesmo dia (a prefeitura recusa o curl sem
+    # navegador, mas abre no navegador).
+    Regra(
+        padrao=r"SPTrans, Carta Anual",
+        nome="SPTrans, Carta Anual 2026",
+        url="https://prefeitura.sp.gov.br/documents/d/mobilidade/carta-anual-2026-ano-base-2025",
+    ),
+    Regra(
+        padrao=r"apresentação ao CMTT",
+        nome="SPTrans, apresentação ao CMTT (dez/2025)",
+        url="https://prefeitura.sp.gov.br/documents/d/mobilidade/20251230-apresentacao-cmtt-dez-25_-pdf",
+    ),
+    Regra(
+        padrao=r"planilha tarifária",
+        nome="SPTrans, relatório da planilha tarifária (dez/2025)",
+        url="https://prefeitura.sp.gov.br/documents/d/mobilidade/relatorio-com-planilha-pdf",
+    ),
+    Regra(
+        padrao=r"Prefeitura de São Paulo, execução orçamentária",
+        nome="Prefeitura de São Paulo, execução orçamentária (dados abertos)",
+        url="https://dados.prefeitura.sp.gov.br/dataset/3802f545-5c09-47a2-920e-daed9ffa2461",
+    ),
+    Regra(
+        padrao=r"Metrô e CPTM, demonstrações",
+        nome="Metrô, demonstrações 2025 (Diário Oficial)",
+        url="https://doe.sp.gov.br/balance/metro/2025.pdf",
+    ),
+    Regra(
+        padrao=r"Metrô e CPTM, demonstrações",
+        nome="CPTM, demonstrações 2025 (Diário Oficial)",
+        url="https://doe.sp.gov.br/balance/cptm/2025.pdf",
+    ),
     Regra(
         padrao=r"Raio-X das empresas dos Estados",
         nome="Raio-X das empresas dos Estados (Tesouro)",

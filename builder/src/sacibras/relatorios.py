@@ -1193,3 +1193,155 @@ FONTE_PLDO_2027 = (
     "Projeto da LDO 2027 (PLN nº 2/2026, Congresso Nacional), art. 2º e Anexo IV.3 (Metas "
     "Fiscais, STN), e Relatório Preliminar da CMO de 11/11/2026, tabela 2"
 )
+
+
+# ------------------------------------------------------------------ tarifa zero
+#
+# Caio, 26/11/2026: "há uma discussão sobre deixar os ônibus ou trens gratuitos de finais de
+# semana, ou todos os dias [...] é possível medir esse custo?" e "coloque oq dá pra mostrar,
+# o resto deixe nos propostas". O custo, em primeira ordem, é o que o passageiro paga hoje e
+# deixaria de pagar; quanto mais gente andaria (e o custo disso) fica de fora, porque seria
+# previsão. Tudo lido em 26/11/2026.
+
+
+@dataclass(frozen=True)
+class OnibusSP:
+    passagem: float
+    """Receita tarifária e as receitas diversas do sistema (R$ bi, caixa)."""
+    subsidio: float
+    """Compensações tarifárias pagas pela prefeitura (R$ bi, caixa), ação 4701."""
+    tarifa: float
+    """Tarifa básica do ano (R$)."""
+
+
+# Ônibus municipais de São Paulo. De 2019 a 2022: SPTrans, apresentação ao CMTT de
+# 30/12/2025, quadro "Evolução dos custos e receitas, preços correntes", colunas "Receita
+# tarifária e outras" e "Compensações tarifárias" (R$ bi, uma casa): "2022 11925 10,1 R$ 4,40
+# 5,1 5,1 10,2". De 2023 a 2025: Carta Anual 2026 (ano-base 2025), quadro de receitas ("3 -
+# RECEITA TOTAL (1+2) 4.968.251 [...] 4.620.134 [...] 5.128.103", R$ mil) e "Recursos
+# Recebidos" ("Compensações Tarifárias do Sistema Ônibus 6.688.009 [...] 7.124.530"); 2023 de
+# 5.300,0 mi na execução orçamentária da prefeitura (dados abertos, ação 4701, liquidado =
+# pago). A tarifa, da mesma apresentação e do relatório da planilha tarifária de dez/2025.
+TARIFA_SP_ONIBUS: dict[int, OnibusSP] = {
+    2019: OnibusSP(5.5, 3.1, 4.30),
+    2020: OnibusSP(4.0, 3.3, 4.40),
+    2021: OnibusSP(4.3, 3.3, 4.40),
+    2022: OnibusSP(5.1, 5.1, 4.40),
+    2023: OnibusSP(4.968, 5.300, 4.40),
+    2024: OnibusSP(4.620, 6.688, 4.40),
+    2025: OnibusSP(5.128, 7.125, 5.00),
+}
+FONTE_TARIFA_SP_ONIBUS = (
+    "SPTrans, Carta Anual 2026 e apresentação ao CMTT de dez/2025; Prefeitura de São Paulo, "
+    "execução orçamentária"
+)
+
+# Quem paga a conta do ônibus: SPTrans, "Relatório com planilha" da tarifa de dez/2025,
+# quadro "Quem paga a conta do transporte - distribuição dos pagamentos", projeção mensal
+# para 2026 com tarifa de R$ 5,30 ("4. % RELATIVO 31,06% [...] 10,47% [...] 56,92% [...]
+# 1,55%"; total R$ 1.140.753.181 por mês). O empregador é a parte patronal do
+# vale-transporte (57 % do VT, na conta da SPTrans).
+TARIFA_SP_QUEM_PAGA: dict[str, float] = {
+    "Passageiro": 31.06,
+    "Empregador (vale-transporte)": 10.47,
+    "Prefeitura": 56.92,
+    "Outros": 1.55,
+}
+TARIFA_SP_QUEM_PAGA_MES = 1_140.753181
+"""Custo do sistema por mês na mesma projeção (R$ mi)."""
+FONTE_TARIFA_SP_PLANILHA = "SPTrans, relatório da planilha tarifária de dez/2025"
+
+# Peso do sábado nos embarques pagantes de 2025: 110,1 mi de 1.029,5 mi (cálculo próprio
+# sobre os arquivos diários "Passageiros transportados" da SPTrans, um por dia, coluna dos
+# pagantes; falta o de 09/12/2025). O domingo é de graça desde 17/12/2023 (Domingão Tarifa
+# Zero).
+TARIFA_SP_SABADO = 0.107
+
+
+@dataclass(frozen=True)
+class MetroNoAno:
+    tarifaria: float
+    """Receita tarifária da DRE (R$ mi), que já traz o apoio a PPP e o breakage."""
+    apoio_ppp: float
+    """Parte da receita tarifária paga pelo estado pelas linhas concedidas (R$ mi)."""
+    breakage: float
+    """Crédito de passagem vendido e não usado, lançado como receita no ano (R$ mi)."""
+    gratuidades: float
+    """Gratuidades ressarcidas pelo estado (R$ mi)."""
+
+
+# Metrô de São Paulo, demonstrações financeiras no Diário Oficial do Estado
+# (doe.sp.gov.br/balance/metro/<ano>.pdf), nota 23 e partes relacionadas: "Receita tarifária
+# 2.255.177 1.650.321", "Receita tarifária - apoio a PPP (i) 961.040 876.638", "Receita com
+# gratuidades (j) 562.749 444.618" (2024); "1.967.626", "996.099", "605.831" (2025); breakage de
+# 2024: "Receita de Contrato com Clientes, no montante de R$ 368.055". Em R$ mil.
+TARIFA_METRO: dict[int, MetroNoAno] = {
+    2023: MetroNoAno(1_650.321, 876.638, 0.0, 444.618),
+    2024: MetroNoAno(2_255.177, 961.040, 368.055, 562.749),
+    2025: MetroNoAno(1_967.626, 996.099, 0.0, 605.831),
+}
+
+
+@dataclass(frozen=True)
+class CptmNoAno:
+    transporte: float
+    """"Receita da prestação de serviço de transporte" (R$ mi), com a recomposição dentro."""
+    recomposicao: float
+    """Recomposição tarifária paga pelo estado (R$ mi, caixa)."""
+    subvencao: float
+    gratuidades: float
+
+
+# CPTM, demonstrações no Diário Oficial (doe.sp.gov.br/balance/cptm/<ano>.pdf), nota 5.1 e
+# relatório: "R$ 1.331.187 em relação a receita apurada em 2023, na ordem de R$ 1.145.211";
+# "subvenção na ordem de R$ 876.529 (R$ 805.279 em 2023) e o ressarcimento de gratuidades no
+# montante de R$ 260.795 (R$ 206.815 em 2023)"; "R$ 404.792 (R$ 333.978 em 2023) para a
+# recomposição tarifária". 2025: "R$ 1.370.354", subvenção "R$ 886.233", gratuidades
+# "R$ 282.157" e "R$ 605.563 [...] em ressarcimento às gratuidades legais e recomposição
+# tarifária", de onde a recomposição de 2025 é a diferença (cálculo próprio). Que a
+# recomposição está dentro da receita de transporte se deduz da DRE: fora dela, a soma passaria
+# da receita líquida.
+TARIFA_CPTM: dict[int, CptmNoAno] = {
+    2023: CptmNoAno(1_145.211, 333.978, 805.279, 206.815),
+    2024: CptmNoAno(1_331.187, 404.792, 876.529, 260.795),
+    2025: CptmNoAno(1_370.354, 605.563 - 282.157, 886.233, 282.157),
+}
+FONTE_TARIFA_TRILHOS = "Metrô e CPTM, demonstrações financeiras no Diário Oficial do Estado de SP"
+
+# Metrô, Relatório Integrado 2025, p. 29, média diária de passageiros das linhas do Metrô (mil):
+# "Média dos dias úteis [...] 2.966", "Média dos sábados [...] 1.755", "Média dos domingos [...]
+# 1.050"; no ano, 892,7 mi. Fim de semana = 52 sábados e 52 domingos (cálculo próprio).
+TARIFA_METRO_FIM_DE_SEMANA = (52 * 1.755 + 52 * 1.050) / 892.7
+
+
+@dataclass(frozen=True)
+class CidadeTarifaZero:
+    cidade: str
+    desde: str
+    gasto: float
+    """Despesa liquidada com o ônibus em 2024 (R$ mi), subfunção 453."""
+    populacao: int
+    """Estimativa do IBGE para 2024."""
+    receita: float
+    """Receita corrente de 2024, menos o FUNDEB (R$ mi)."""
+
+
+# Cidades com ônibus de graça todo dia: Siconfi, DCA de 2024, Anexo I-E (despesa liquidada; a
+# subfunção 453, Transportes Coletivos Urbanos, aparece em "Demais Subfunções" quando fica
+# fora da função 26; a matriz MSC confirma que é ela) e Anexo I-C (receita corrente menos a
+# dedução do FUNDEB); população, IBGE, tabela 6579. Conferidos no Siconfi em 26/11/2026:
+# Caucaia "FU26 - Demais Subfunções 45,3"; São Caetano "15.453 - Transportes Coletivos
+# Urbanos 41,9"; Paranaguá "FU26 - Demais Subfunções 24,4"; Vargem Grande Paulista "FU26 11,21";
+# Luziânia "15.453 10,47". Maricá (desde 2014) e Balneário Camboriú (2023) ficam de fora até a
+# MSC separar o ônibus (PROPOSTAS). São Paulo vai junto: o subsídio, com a passagem cobrada.
+TARIFA_ZERO_CIDADES: list[CidadeTarifaZero] = [
+    CidadeTarifaZero("Caucaia (CE)", "set/2021", 45.3, 375_730, 1_449.8),
+    CidadeTarifaZero("São Caetano do Sul (SP)", "nov/2023", 41.9, 172_109, 2_372.3),
+    CidadeTarifaZero("Paranaguá (PR)", "mar/2022", 24.4, 149_819, 1_211.6),
+    CidadeTarifaZero("Vargem Grande Paulista (SP)", "nov/2019", 11.21, 52_103, 292.3),
+    CidadeTarifaZero("Luziânia (GO)", "nov/2023", 10.47, 218_872, 821.7),
+]
+TARIFA_SP_2024 = CidadeTarifaZero(
+    "São Paulo (SP), só o subsídio", "", 6_688.0, 11_895_578, 98_516.1
+)
+FONTE_TARIFA_ZERO_CIDADES = "Siconfi, DCA de 2024 (subfunção 453); IBGE, estimativa da população"

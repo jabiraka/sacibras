@@ -91,6 +91,7 @@ TEMA_DE: dict[str, str] = {
     "servidores": "contas-publicas",
     "estatais": "contas-publicas",
     "manter-estatais": "contas-publicas",
+    "tarifa-zero": "contas-publicas",
     "mercado": "mercado-riscos",
     "crise": "mercado-riscos",
 }
@@ -680,6 +681,67 @@ PERGUNTAS: tuple[Definicao, ...] = (
             "isso, e estes dados não o medem."
         ),
     ),
+    # Caio, 26/11/2026: "há uma discussão sobre deixar os ônibus ou trens gratuitos de finais
+    # de semana, ou todos os dias [...] é possível medir esse custo?" e "coloque oq dá pra
+    # mostrar, o resto deixe nos propostas". Mede a conta de hoje; os passageiros novos e o
+    # que a gratuidade traz (trânsito, emprego) ficam em aberto.
+    Definicao(
+        "tarifa-zero",
+        "Quanto custaria o ônibus de graça?",
+        "Em São Paulo, a prefeitura já põe R$ 7,1 bi por ano no ônibus; de graça todo dia, "
+        "pagaria pelo menos R$ 12,3 bi. Só aos sábados (o domingo já é grátis), cerca de "
+        "R$ 0,5 bi. Quanto mais gente andaria, e o custo disso, estes dados não medem.",
+        (),
+        (
+            Bloco(
+                "O que a passagem paga hoje",
+                "Desde 2022 a prefeitura paga mais que o passageiro, e a diferença cresceu com a "
+                "tarifa parada em R$ 4,40 de 2020 a 2024. De graça, ela pagaria as duas partes.",
+                ("impostos", "tarifa-sp"),
+                (),
+                ("impostos", "tarifa-zero-sp"),
+            ),
+            Bloco(
+                "Quem deixaria de pagar",
+                "O passageiro paga perto de um terço do custo, e o empregador, pelo "
+                "vale-transporte, um décimo. De graça, as duas partes passam à prefeitura.",
+                None,
+                (),
+                ("impostos", "tarifa-sp-quem-paga"),
+            ),
+            Bloco(
+                "Metrô e trem",
+                "No Metrô e na CPTM, o estado já paga mais que o passageiro. As linhas "
+                "concedidas e os ônibus da EMTU não publicam a passagem, e ficam de fora.",
+                ("impostos", "tarifa-trilhos"),
+            ),
+            Bloco(
+                "Onde já é de graça",
+                "Nas cidades que já fizeram, o ônibus custa de 1 % a 4 % da receita da "
+                "prefeitura. São sistemas pequenos; em São Paulo, só o subsídio passa de 6 %.",
+                None,
+                (),
+                ("impostos", "tarifa-zero-cidades"),
+            ),
+        ),
+        (
+            "tarifa zero",
+            "passe livre",
+            "ônibus de graça",
+            "ônibus grátis",
+            "transporte gratuito",
+            "domingão tarifa zero",
+            "subsídio do ônibus",
+            "passagem de ônibus",
+            "metrô de graça",
+        ),
+        conclusao=(
+            "A conta de hoje é clara: em São Paulo, o passageiro paga uns R$ 5 bi por ano e a "
+            "prefeitura, R$ 7 bi. De graça, ela pagaria os dois, mais o custo dos passageiros "
+            "novos, que estes dados não medem. Se vale a pena (trânsito, emprego, renda de quem "
+            "anda de ônibus) fica em aberto."
+        ),
+    ),
     Definicao(
         "emprego",
         "O emprego está bom mesmo?",
@@ -1007,11 +1069,25 @@ def montar(
         for b in d.blocos[:MAXIMO_DE_BLOCOS]:
             grafico = _achar(graficos, b.grafico) if b.grafico else None
             achados = [c for r in b.numeros[:2] if (c := _achar(cartoes, r))]
-            if not grafico and not achados:
+            tabela = (tabelas or {}).get(b.tabela) if b.tabela else None
+            # A explicação pode ser só a tabela (Caio, 26/11/2026, tarifa zero: quem paga o
+            # ônibus e as cidades que já têm ônibus de graça não são séries no tempo).
+            if not grafico and not achados and not tabela:
                 continue  # sem dado nesta rodada, a explicação não aparece
             # O número que já está em cima, na resposta, não se repete na explicação.
             numeros = [c for c in achados if c.id not in ja_dito]
-            assunto = b.grafico[0] if b.grafico else b.numeros[0][0]
+            if b.grafico:
+                assunto = b.grafico[0]
+            elif b.numeros:
+                assunto = b.numeros[0][0]
+            else:
+                assunto = b.tabela[0] if b.tabela else ""
+            if grafico:
+                elo = f"#{assunto}/g-{grafico.id}"
+            elif tabela and not achados:
+                elo = f"#{assunto}/t-{tabela.id}"
+            else:
+                elo = f"#{assunto}"
             blocos.append(
                 BlocoPergunta(
                     titulo=b.titulo,
@@ -1023,14 +1099,10 @@ def montar(
                         if grafico
                         else None
                     ),
-                    tabela=(
-                        tabela.model_copy(update={"alternativas": []})
-                        if b.tabela and (tabela := (tabelas or {}).get(b.tabela))
-                        else None
-                    ),
+                    tabela=tabela.model_copy(update={"alternativas": []}) if tabela else None,
                     assunto=assunto,
                     assunto_titulo=titulos.get(assunto, ""),
-                    elo=f"#{assunto}/g-{grafico.id}" if grafico else f"#{assunto}",
+                    elo=elo,
                 )
             )
         if not blocos:
