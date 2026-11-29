@@ -296,11 +296,11 @@ PARTES: dict[str, list[Parte]] = {
         Parte(
             "gasto",
             "Receita e gasto",
-            "Quanto o Governo Central arrecada e gasta, o que é obrigatório e o Brasil contra "
-            "os outros países por função.",
+            "Quanto o Governo Central arrecada e gasta, o que é obrigatório, as emendas e o "
+            "Brasil contra os outros países.",
             cartoes=["despesa-gc", "previdencia-rgps", "discricionaria-parte", "gasto-acima-pares"],
             graficos=["receita-despesa", "despesa-composicao", "despesa-rigidez"],
-            tabelas=["despesa-obrigatoria", "gasto-por-funcao"],
+            tabelas=["despesa-obrigatoria", "gasto-por-funcao", "emendas-tipos"],
         ),
         # Caio, 19/11/2026: "inclua a distribuição dos gastos por servidores públicos (quem
         # fica com mais) e compare o rendimento e benefícios [...] com o setor privado" e a
@@ -920,10 +920,21 @@ AGRUPAR: dict[str, dict[str, Agrupar]] = {
             },
         ),
         "gasto": Agrupar(
-            graficos={"receita-despesa": ["despesa-real"]},
+            graficos={
+                "receita-despesa": ["despesa-real"],
+                # Emendas atrás da obrigatória e discricionária (Caio, 29/11/2026).
+                "despesa-rigidez": ["emendas-por-tipo", "emendas-por-funcao"],
+            },
+            tabelas={"emendas-tipos": ["emendas-por-estado", "emendas-por-partido"]},
             rotulos={
                 "receita-despesa": "Receita e despesa",
                 "despesa-real": "Crescimento real da despesa",
+                "despesa-rigidez": "Obrigatória e discricionária",
+                "emendas-por-tipo": "Emendas por tipo",
+                "emendas-por-funcao": "Emendas por área",
+                "emendas-tipos": "Por tipo",
+                "emendas-por-estado": "Por estado",
+                "emendas-por-partido": "Por partido",
             },
         ),
     },

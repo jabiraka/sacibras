@@ -33,6 +33,60 @@ class Termo:
 
 
 TERMOS: list[Termo] = [
+    # ---------------------------------------------------------------- emendas
+    Termo(
+        "emenda-parlamentar",
+        "Emenda parlamentar",
+        "Mudança que deputados e senadores fazem no orçamento para indicar onde parte do "
+        "dinheiro será gasta. Pode ser individual, de bancada, de comissão ou de relator.",
+        ("emendas parlamentares", "emenda parlamentar"),
+        "#fiscal/gasto",
+    ),
+    Termo(
+        "emenda-individual",
+        "Emenda individual",
+        "A que cada deputado ou senador apresenta, dentro de uma cota. As individuais somam "
+        "até 2 % da receita corrente líquida, e metade vai para a saúde.",
+        ("emendas individuais", "emenda individual"),
+        "#fiscal/gasto",
+    ),
+    Termo(
+        "emenda-bancada",
+        "Emenda de bancada e de comissão",
+        "Emendas coletivas: a de bancada é dos parlamentares de um estado; a de comissão, "
+        "de uma comissão permanente do Congresso.",
+        ("emendas de bancada", "emenda de bancada", "emendas de comissão", "emenda de comissão"),
+        "#fiscal/gasto",
+    ),
+    Termo(
+        "emenda-relator",
+        "Emenda de relator",
+        "A apresentada pelo relator do orçamento, chamada de RP9. Ficou conhecida como "
+        "orçamento secreto porque não mostrava quem a tinha pedido.",
+        ("emenda de relator", "emendas de relator", "orçamento secreto", "RP9"),
+        "#fiscal/gasto",
+    ),
+    Termo(
+        "emenda-pix",
+        "Emenda Pix (transferência especial)",
+        "Emenda individual que vai direto ao caixa do estado ou da prefeitura, sem convênio "
+        "e sem finalidade definida na origem. Pelo menos 70 % deve virar investimento.",
+        ("emenda Pix", "emendas Pix", "Individual Pix", "transferência especial"),
+        "#fiscal/gasto",
+    ),
+    Termo(
+        "empenhado",
+        "Empenhado",
+        "O dinheiro que o governo reservou no orçamento para uma despesa. O pagamento pode "
+        "vir depois, até em outro ano.",
+        ("empenhado", "empenho"),
+    ),
+    Termo(
+        "restos-a-pagar",
+        "Restos a pagar",
+        "Despesas reservadas em um ano e pagas nos seguintes.",
+        ("restos a pagar",),
+    ),
     # ---------------------------------------------------------------- atividade
     Termo(
         "pib",

@@ -4,7 +4,7 @@
 aberto: o que foi feito sai (a história está no git), as ideias em espera ficam no
 [PROPOSTAS](PROPOSTAS.md) e os limites conhecidos no [PLANO](PLANO.md#12-limites-conhecidos).
 
-Última atualização: 29/11/2026 (o PNG da tabela sai a 1200 px com a letra ampliada e o rótulo quebrado em linhas, só com a nota curta; botão "Barras" nas tabelas só de número; agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta da tarifa zero; antes, a do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
+Última atualização: 29/11/2026 (as emendas parlamentares: em Contas públicas › Receita e gasto, em Estados e a pergunta nova; as duas perguntas das estatais viraram uma; antes, o PNG da tabela sai a 1200 px com a letra ampliada e o rótulo quebrado em linhas, só com a nota curta; botão "Barras" nas tabelas só de número; agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta da tarifa zero; antes, a do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
 fora do Brasil; uma segunda olhou todas as telas a 390 e 1280 px e a busca com 65 termos (o
 que ficou está no [PROPOSTAS](PROPOSTAS.md), "Achados da revisão das telas"). Depois entrou a
 Penn World Table (Demografia › Eficiência (PTF), com a PTF estendida até 2025 por conta nossa
@@ -611,6 +611,8 @@ As próximas:
 
 ## Só do PC
 
+- **Emendas**: ver numa rodada do Actions se o Portal da Transparência (CloudFront com WAF), a
+  Câmara e o Senado respondem de fora do Brasil; conferir o pago de 2024 contra o SIGA Brasil.
 - Planalto: LDO 2027 (meta de primário, até 15/01), o acórdão do TCU da CBS de 2027 e a LRF
   compilada (limites de pessoal; da nuvem, a Câmara deu 404 e a lei foi lida no Senado). A EC
   132 e a LC 214 saíram desta lista: lidas no texto atualizado da Câmara em 15/11/2026.
@@ -659,6 +661,8 @@ As próximas:
 
 ## Espera o Caio
 
+- **Olhar as emendas** (29/11): a pergunta nova, a das estatais juntada (saíram dela os blocos
+  "Por dentro" e o do primário, que seguem nos Dados) e a tabela por partido.
 - **Servidores e estatais foram ao `main`** (Caio, 19/11/2026: *"Pode manter assim"* e
   *"Vai pro main e deploy"*), com as perguntas agrupadas por tema. Segue para olhar quando
   der: a comparação de rendimento é de médias, sem controlar a escolaridade (o texto diz);

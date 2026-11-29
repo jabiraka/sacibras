@@ -251,6 +251,11 @@ def _sem_economia(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(estados.ibge_projecao, "quinquenal_por_uf", cai)
     monkeypatch.setattr(estados.siconfi, "capitais", cai)
 
+    def sem_emendas() -> Any:
+        raise siconfi.FonteForaDoArError("fora")
+
+    monkeypatch.setattr(estados.cgu_emendas, "ler", sem_emendas)
+
 
 def _pobreza_uf() -> dict[str, list[tuple[date, float]]]:
     pobreza = {str(c): [(date(2025, 1, 1), 20.0 + c / 10)] for c, *_ in estados.UFS}

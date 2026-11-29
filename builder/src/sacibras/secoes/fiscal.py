@@ -14,8 +14,11 @@ from sacibras.fontes import (
     avaliacao_bimestral,
     bcb_fiscal,
     bcb_focus,
+    cgu_emendas,
     fmi,
+    parlamentares,
     sest,
+    siconfi,
     tesouro_direto,
     tesouro_estaduais,
     tesouro_rtn,
@@ -32,7 +35,14 @@ from sacibras.schema import (
     Secao,
     Tabela,
 )
-from sacibras.secoes import estatais, estatais_estaduais, gasto, mercados, servidores
+from sacibras.secoes import (
+    emendas,
+    estatais,
+    estatais_estaduais,
+    gasto,
+    mercados,
+    servidores,
+)
 from sacibras.secoes import estatais_estaduais_fichas as estaduais_fichas
 from sacibras.secoes.base import (
     Contexto,
@@ -45,6 +55,7 @@ from sacibras.secoes.base import (
     serie,
     variante,
 )
+from sacibras.secoes.estados import UFS
 from sacibras.tipos import Ponto
 
 
@@ -853,6 +864,34 @@ def montar(ctx: Contexto) -> Secao:
         tabelas += t_pais
     except Exception as erro:
         print(f"    o gasto por função (FMI) ficou de fora: {str(erro)[:120]}")
+
+    try:  # as emendas parlamentares (Caio, 29/11/2026)
+        populacao = siconfi.entes()
+        das_ufs = {sigla: populacao[c] for c, sigla, *_ in UFS if c in populacao}
+        discr: list[Ponto] | None = None
+        try:
+            discr = tesouro_rtn.serie_historica()["discricionarias"]
+        except Exception as erro:
+            print(f"    emendas: sem a discricionária do RTN: {str(erro)[:120]}")
+        das_emendas = cgu_emendas.ler()
+        g_em, t_em = emendas.pecas(
+            das_emendas,
+            ipca_longo,
+            discr,
+            das_ufs,
+            ctx.fonte_sgs("IPCA"),
+            "Tesouro Nacional, Resultado do Tesouro Nacional (série histórica, tabela 1.1)",
+        )
+        graficos += g_em
+        tabelas += t_em
+        try:
+            tabelas.append(
+                emendas.por_partido(das_emendas, parlamentares.partidos(), parlamentares.chave)
+            )
+        except Exception as erro:
+            print(f"    emendas: sem a soma por partido: {str(erro)[:120]}")
+    except Exception as erro:
+        print(f"    as emendas parlamentares (CGU) ficaram de fora: {str(erro)[:120]}")
 
     # --- Servidores e estatais (Caio, 19/11/2026). Cada fonte que falhar deixa só o pedaço
     # dela de fora.

@@ -224,6 +224,16 @@ SINONIMOS: dict[str, list[str]] = {
         "ebserh",
     ],
     "dividendos pagos a uniao": ["lucro das estatais", "dividendos da petrobras"],
+    "emendas": [
+        "emenda parlamentar",
+        "emenda pix",
+        "orcamento secreto",
+        "rp9",
+        "emenda de bancada",
+        "deputados",
+        "senadores",
+        "partidos",
+    ],
     "estatais estaduais": [
         "empresas estaduais",
         "estatais dos estados",
@@ -677,6 +687,12 @@ SINONIMOS: dict[str, list[str]] = {
 # Termo em português, sem acento, como em SINONIMOS → as palavras nas outras línguas, também
 # sem acento e em minúsculas.
 OUTRAS_LINGUAS: dict[str, list[str]] = {
+    "emendas": [
+        "earmarks",
+        "congressional amendments",
+        "enmiendas parlamentarias",
+        "amendements parlementaires",
+    ],
     # assuntos e partes
     "uniao, estados e municipios": [
         "federal state and local government",

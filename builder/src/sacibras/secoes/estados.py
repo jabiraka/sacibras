@@ -26,6 +26,7 @@ from statistics import median
 
 from sacibras import leis, organizacao, relatorios
 from sacibras.fontes import (
+    cgu_emendas,
     comexstat,
     ibge_contas_regionais,
     ibge_projecao,
@@ -1443,6 +1444,41 @@ def _economia(ctx: Contexto) -> list[MetricaEstados]:
     return saida
 
 
+def _emendas(populacao: dict[int, float]) -> MetricaEstados:
+    """Emendas pagas por habitante no último ano inteiro (Caio, 29/11/2026): o que foi a
+    prefeituras, governos estaduais e fundos deles; empresa e entidade ficam fora."""
+    e = cgu_emendas.ler()
+    ano = e.ultimo_mes.year - 1
+    pago = e.publico_por_uf[ano]
+    por_uf = {SIGLA[c]: c for c in SIGLA}
+    valores: dict[str, float | None] = {}
+    soma = gente = 0.0
+    for u, c in por_uf.items():
+        pop = populacao.get(c)
+        if pop and u in pago:
+            valores[u] = pago[u] / pop
+            soma += pago[u]
+            gente += pop
+        else:
+            valores[u] = None
+    return MetricaEstados(
+        id="emendas_per_capita",
+        nome="Emendas pagas por habitante",
+        descricao=(
+            "Emendas parlamentares pagas no ano a prefeituras, governo estadual e fundos "
+            "deles, por habitante."
+        ),
+        unidade="R$ por pessoa",
+        casas=0,
+        referencia=str(ano),
+        maior_e_melhor=None,
+        fonte=f"{cgu_emendas.FONTE}; população: SICONFI (IBGE); cálculo próprio",
+        valores=valores,
+        brasil=soma / gente if gente else None,
+        grupo=CONTAS,
+    )
+
+
 def montar(ctx: Contexto) -> Estados:
     metricas: list[MetricaEstados] = _economia(ctx)
     deso: MetricaEstados | None = None
@@ -1519,6 +1555,10 @@ def montar(ctx: Contexto) -> Estados:
         metricas.append(_arrecadacao_federal(siconfi.entes()))
     except Exception as erro:
         print(f"  aviso: arrecadação federal por UF indisponível: {str(erro)[:120]}")
+    try:
+        metricas.append(_emendas(siconfi.entes()))
+    except Exception as erro:
+        print(f"  aviso: emendas por UF indisponíveis: {str(erro)[:120]}")
     if fiscal:
         metricas.append(fiscal[2])  # RCL por habitante fecha a lista
 

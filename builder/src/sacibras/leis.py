@@ -806,3 +806,36 @@ SALARIO_MINIMO_NORMAS: dict[int, str] = {
 # (LC 238, art. 2º), e não no § 1º: por isso a tela usa só os de 2026 e 2028.
 NANO_TETO: dict[int, float] = {2026: 40_500.0, 2028: 70_000.0}
 """R$ de receita bruta por ano: metade do teto do MEI no § 1º do art. 18-A."""
+
+
+@dataclass(frozen=True)
+class CotaDasEmendas:
+    """O limite das emendas individuais, em % da receita corrente líquida do ano anterior ao do
+    envio do orçamento, e a parte de cada Casa."""
+
+    total: float
+    deputados: float
+    senadores: float
+    deputados_n: int
+    senadores_n: int
+    referencia: str
+
+
+# Lida em 29/11/2026 no texto atualizado da Câmara (www2.camara.leg.br/legin/fed/consti/1988/
+# constituicao-1988-5-outubro-1988-322142-normaatualizada-pl.html). Art. 166, § 9º (EC
+# 126/2022): "As emendas individuais ao projeto de lei orçamentária serão aprovadas no limite
+# de 2% (dois por cento) da receita corrente líquida do exercício anterior ao do
+# encaminhamento do projeto, observado que a metade desse percentual será destinada a ações e
+# serviços públicos de saúde." § 9º-A: "1,55% [...] caberá às emendas de Deputados e 0,45%
+# [...] às de Senadores." Art. 166-A, § 2º (transferência especial, a "emenda Pix"): os
+# recursos "serão repassados diretamente ao ente federado beneficiado, independentemente de
+# celebração de convênio" e § 5º: "Pelo menos 70% [...] deverão ser aplicadas em despesas de
+# capital." 513 deputados (LC 78/1993) e 81 senadores (art. 46, § 1º).
+COTA_DAS_EMENDAS = CotaDasEmendas(
+    total=2.0,
+    deputados=1.55,
+    senadores=0.45,
+    deputados_n=513,
+    senadores_n=81,
+    referencia="Constituição, art. 166, §§ 9º e 9º-A (EC 126/2022)",
+)

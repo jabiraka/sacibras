@@ -109,10 +109,32 @@ REGRAS: list[Regra] = [
         nome="Tesouro Direto",
         url="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto",
     ),
+    # Aberto e conferido em 29/11/2026.
+    Regra(
+        padrao=r"emendas parlamentares",
+        nome="Emendas parlamentares (CGU)",
+        url="https://portaldatransparencia.gov.br/download-de-dados/emendas-parlamentares",
+    ),
     Regra(
         padrao=r"\bRTN\b|Resultado do Tesouro",
         nome="RTN",
         url="https://www.tesourotransparente.gov.br/ckan/dataset/resultado-do-tesouro-nacional",
+    ),
+    # Conferidos em 29/11/2026.
+    Regra(
+        padrao=r"Câmara dos Deputados e Senado Federal, dados abertos",
+        nome="Câmara, dados abertos",
+        url="https://dadosabertos.camara.leg.br",
+    ),
+    Regra(
+        padrao=r"Câmara dos Deputados e Senado Federal, dados abertos",
+        nome="Senado, dados abertos",
+        url="https://www12.senado.leg.br/dados-abertos",
+    ),
+    Regra(
+        padrao=r"Constituição, art\. 166",
+        nome="Constituição",
+        url="https://www2.camara.leg.br/legin/fed/consti/1988/constituicao-1988-5-outubro-1988-322142-normaatualizada-pl.html",
     ),
     Regra(
         padrao=r"SICONFI|Siconfi|\bRGF\b|\bRREO\b|\bDCA\b",

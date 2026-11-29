@@ -276,6 +276,7 @@ def test_metricas_saem_na_ordem_dos_grupos(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(estados.comexstat, "exportacoes_por_mes", cai)
     monkeypatch.setattr(estados.ibge_projecao, "quinquenal_por_uf", cai)
     monkeypatch.setattr(estados.siconfi, "capitais", cai)
+    monkeypatch.setattr(estados.cgu_emendas, "ler", cai)
     e = estados.montar(Contexto(hoje=date(2026, 11, 14)))
     assert e.metricas[0].id == "pib_crescimento"
     # Depois do trabalho, só o acordo da dívida (lido à mão, sempre presente), das contas.

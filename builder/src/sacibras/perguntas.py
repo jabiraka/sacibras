@@ -90,7 +90,7 @@ TEMA_DE: dict[str, str] = {
     "cortar-gasto": "contas-publicas",
     "servidores": "contas-publicas",
     "estatais": "contas-publicas",
-    "manter-estatais": "contas-publicas",
+    "emendas": "contas-publicas",
     "tarifa-zero": "contas-publicas",
     "mercado": "mercado-riscos",
     "crise": "mercado-riscos",
@@ -517,72 +517,8 @@ PERGUNTAS: tuple[Definicao, ...] = (
             "médias mais altas são do Legislativo, do Ministério Público e do Judiciário."
         ),
     ),
-    Definicao(
-        "estatais",
-        "As estatais dão lucro ou prejuízo aos cofres públicos?",
-        "As federais dão à União mais do que recebem desde 2021, por causa de quatro "
-        "empresas; o saldo de 2025 foi o menor em cinco anos. Nas estaduais é o contrário: "
-        "de 2021 a 2024, os estados puseram mais do que receberam.",
-        (
-            ("fiscal", "estatais-saldo"),
-            ("fiscal", "dividendos-12m"),
-            ("fiscal", "estatais-primario"),
-        ),
-        (
-            Bloco(
-                "O que entra e o que sai",
-                "De um lado, os dividendos que a União recebe; do outro, a subvenção e o "
-                "capital que ela põe nas estatais. A diferença é o saldo do ano.",
-                ("fiscal", "estatais-conta"),
-                (("fiscal", "estatais-saldo"),),
-                ("fiscal", "estatais-conta"),
-            ),
-            Bloco(
-                "Quatro empresas pagam quase tudo",
-                "BNDES, Petrobras, Banco do Brasil e Caixa. O dividendo acompanha o lucro "
-                "delas, que sobe e desce com o petróleo e com o crédito.",
-                ("fiscal", "dividendos-por-empresa"),
-                (("fiscal", "dividendos-12m"),),
-                ("fiscal", "estatais-lucro"),
-            ),
-            Bloco(
-                "As que vivem do orçamento",
-                "As estatais dependentes recebem do Tesouro para pagar pessoal e custeio. "
-                "São na maior parte hospitais, pesquisa e obras: não vendem o que fazem.",
-                None,
-                (("fiscal", "estatais-subvencao"),),
-                ("fiscal", "estatais-subvencoes"),
-            ),
-            Bloco(
-                "As que gastam mais do que arrecadam",
-                "Sem os bancos, a Petrobras e a Eletrobras, as estatais federais fecham no "
-                "vermelho, e esse déficit entra na conta do setor público.",
-                ("fiscal", "estatais-primario"),
-                (("fiscal", "estatais-primario"),),
-            ),
-            Bloco(
-                "E as dos estados",
-                "Somadas, receberam dos estados mais do que pagaram em dividendos em todos os "
-                "anos desde 2021. São números declarados pelos próprios estados.",
-                ("fiscal", "estatais-estados"),
-                (),
-                ("fiscal", "estatais-estados-uf"),
-            ),
-        ),
-        (
-            "estatais dão prejuízo",
-            "estatais estaduais",
-            "lucro das estatais",
-            "dividendos da Petrobras",
-            "prejuízo dos Correios",
-            "privatização",
-            "empresas públicas",
-        ),
-        conclusao=(
-            "Como caixa, as federais ajudam a União, apoiadas em poucas empresas, e as "
-            "estaduais custam aos estados. Se vale a pena ser dono delas, estes dados não medem."
-        ),
-    ),
+    # As perguntas "dão lucro ou prejuízo?" e "vale manter?" viraram uma (Caio, 29/11/2026,
+    # decisão A de docs/PROPOSTA-EMENDAS.md, para abrir a vaga das emendas).
     # Caio, 25/11/2026: "Adicione agora uma pergunta no painel: Vale manter as estatais? Bem
     # provocativo mesmo, mostrando os dados que podem sustentar uma conclusão ou outra, pode
     # avaliar vc pelos dados, eu acho que não". A régua é o juro da dívida: vender e abater
@@ -603,33 +539,32 @@ PERGUNTAS: tuple[Definicao, ...] = (
     # recursos nos Correios (54 % em 2024), 75 % na Embrapa, 72 % na Ebserh; 6 % na
     # Petrobras (compras 38 %, impostos 27 %), 4 % no BNDES e 9 % no BB (juros 58 % e 76 %).
     Definicao(
-        "manter-estatais",
-        "Vale manter as estatais?",
-        "Não todas. Em 2025, Petrobras, BNDES e Banco do Brasil lucraram R$ 154 bi; Ebserh, "
-        "Correios e Embrapa custaram R$ 27 bi. Só 11 das 27 que vivem do que vendem renderam "
-        "mais que o juro da dívida.",
+        "estatais",
+        "As estatais dão lucro? Vale mantê-las?",
+        "Como caixa, as federais dão à União mais do que recebem, por quatro empresas; as "
+        "estaduais custam aos estados. Manter todas não se sustenta: em 2025, só 11 das 27 "
+        "que vivem do que vendem renderam mais que o juro da dívida.",
         (
             ("fiscal", "estatais-saldo"),
-            ("fiscal", "estatais-subvencao"),
             ("fiscal", "dividendos-12m"),
+            ("fiscal", "estatais-subvencao"),
         ),
         (
             Bloco(
-                "Uma a uma: quem lucra e quem custa",
-                "Três lucram muito e três custam muito. Nas dependentes, o custo é a subvenção "
-                "do Tesouro; nos Correios, o prejuízo, que pode virar aporte da União.",
-                ("fiscal", "estatais-ranking"),
-                (),
-                ("fiscal", "estatais-ranking"),
+                "O que entra e o que sai",
+                "Dividendos que a União recebe, menos a subvenção e o capital que ela põe. Quase "
+                "todo o dividendo vem de BNDES, Petrobras, Banco do Brasil e Caixa.",
+                ("fiscal", "estatais-conta"),
+                (("fiscal", "estatais-saldo"),),
+                ("fiscal", "estatais-conta"),
             ),
             Bloco(
-                "Por dentro: o que mais pesa",
-                "Nas três que mais custam, a folha leva de 72 % a 81 % do dinheiro; nas que "
-                "mais lucram, menos de 10 %. Lá pesam compras e impostos (Petrobras) e juros "
-                "(bancos).",
-                ("fiscal", "estatais-custos"),
+                "Uma a uma: quem lucra e quem custa",
+                "Em 2025, Petrobras, BNDES e Banco do Brasil lucraram R$ 154 bi; Ebserh, "
+                "Correios e Embrapa custaram R$ 27 bi.",
+                ("fiscal", "estatais-ranking"),
                 (),
-                ("fiscal", "estatais-custos"),
+                ("fiscal", "estatais-ranking"),
             ),
             Bloco(
                 "Vender e pagar dívida compensaria?",
@@ -649,36 +584,98 @@ PERGUNTAS: tuple[Definicao, ...] = (
                 ("fiscal", "estatais-alternativas"),
             ),
             Bloco(
-                "A favor de manter: poucas pagam a conta",
-                "Desde 2021, os dividendos superam o que a União põe nas estatais. Quase tudo "
-                "vem de quatro empresas; vendê-las acaba com essa renda.",
-                ("fiscal", "dividendos-por-empresa"),
-                (("fiscal", "dividendos-12m"),),
-                ("fiscal", "estatais-lucro"),
-            ),
-            Bloco(
-                "Contra: as que vivem do orçamento",
+                "As que vivem do orçamento",
                 "Hospitais, pesquisa e obras, pagos pelo Tesouro. Vender não acaba com o gasto: "
                 "o serviço iria ao orçamento ou acabaria. Estes dados não decidem.",
                 None,
                 (("fiscal", "estatais-subvencao"),),
                 ("fiscal", "estatais-subvencoes"),
             ),
+            Bloco(
+                "E as dos estados",
+                "Somadas, receberam dos estados mais do que pagaram em dividendos em todos os "
+                "anos desde 2021. São números declarados pelos próprios estados.",
+                ("fiscal", "estatais-estados"),
+                (),
+                ("fiscal", "estatais-estados-uf"),
+            ),
         ),
         (
+            "estatais dão prejuízo",
+            "estatais estaduais",
+            "lucro das estatais",
+            "dividendos da Petrobras",
+            "prejuízo dos Correios",
             "privatização",
             "privatizar",
             "vender as estatais",
             "vale manter estatais",
-            "Petrobras privatizar",
-            "Correios privatização",
-            "estatal dá lucro",
+            "empresas públicas",
         ),
         conclusao=(
-            "Manter as 44 não se sustenta: muitas rendem menos que o juro da dívida, dão "
-            "prejuízo ou vivem do orçamento. Três grandes renderam mais do que o dinheiro "
-            "aplicado, pelo lucro contábil; vendê-las só compensa se o preço pagar mais que "
-            "isso, e estes dados não o medem."
+            "Muitas rendem menos que o juro da dívida, dão prejuízo ou vivem do orçamento. Três "
+            "grandes renderam mais que o dinheiro aplicado; vendê-las só compensa se o preço "
+            "pagar mais que isso, e estes dados não o medem."
+        ),
+    ),
+    # Caio, 29/11/2026: "temos pra onde vai emendas parlamentares?". Lido em 29/11/2026 no zip
+    # da CGU de 26/11: 2025, R$ 43,5 bi pagos (21 % da discricionária do RTN), saúde com 54,5 %
+    # do empenhado, Pix com R$ 7,2 bi de hoje; AP R$ 1.261 por habitante, SP R$ 74.
+    Definicao(
+        "emendas",
+        "Para onde vão as emendas parlamentares?",
+        "Em 2025, foram pagos R$ 43,5 bi indicados por deputados e senadores. Mais da metade "
+        "das emendas do ano foi para a saúde, e os estados menos povoados recebem muito mais "
+        "por habitante.",
+        (),
+        (
+            Bloco(
+                "Quanto é",
+                "Somou o equivalente a cerca de um quinto da despesa discricionária do Governo "
+                "Central, a que o governo decide no ano.",
+                ("fiscal", "emendas-por-tipo"),
+                (),
+                ("fiscal", "emendas-tipos"),
+            ),
+            Bloco(
+                "Quem indica",
+                "Há emendas individuais, de bancada estadual, de comissão e de relator (hoje, "
+                "quase só restos). A tabela soma as individuais por partido.",
+                None,
+                (),
+                ("fiscal", "emendas-por-partido"),
+            ),
+            Bloco(
+                "Para quê",
+                "A saúde fica com a maior parte, em boa medida porque metade das individuais "
+                "tem de ir para ela. A área não diz se o serviço saiu.",
+                ("fiscal", "emendas-por-funcao"),
+            ),
+            Bloco(
+                "Para onde",
+                "Por habitante, Amapá, Roraima e Acre recebem mais de dez vezes o que vai a São "
+                "Paulo. Conta o que foi a prefeituras e governos estaduais.",
+                None,
+                (),
+                ("fiscal", "emendas-por-estado"),
+            ),
+        ),
+        (
+            "emenda",
+            "emendas",
+            "emenda pix",
+            "transferência especial",
+            "orçamento secreto",
+            "RP9",
+            "emenda de bancada",
+            "emenda de comissão",
+            "deputado",
+            "senador",
+            "partido",
+        ),
+        conclusao=(
+            "Os dados mostram quanto, para onde e para que área. Se o dinheiro foi bem gasto, "
+            "ou o que ele compra na política, eles não decidem."
         ),
     ),
     # Caio, 26/11/2026: "há uma discussão sobre deixar os ônibus ou trens gratuitos de finais

@@ -1206,9 +1206,11 @@ async function iniciar(): Promise<void> {
       return;
     }
     if (alvo === "pergunta" && peca) {
-      if (vistaAtual !== `pergunta/${peca}` || !conteudo.firstChild) {
-        vistaAtual = `pergunta/${peca}`;
-        vistaPergunta(painel, peca, conteudo);
+      // A pergunta que se juntou a outra em 29/11/2026.
+      const pergunta = peca === "manter-estatais" ? "estatais" : peca;
+      if (vistaAtual !== `pergunta/${pergunta}` || !conteudo.firstChild) {
+        vistaAtual = `pergunta/${pergunta}`;
+        vistaPergunta(painel, pergunta, conteudo);
         window.scrollTo(0, 0);
       }
       return;
