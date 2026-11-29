@@ -113,10 +113,6 @@ def painel(_: dict[str, Any]) -> Any:
             }
             for s in p["secoes"]
         ],
-        "perguntas": [
-            {"id": q["id"], "titulo": q["titulo"], "tema": q.get("tema", "")}
-            for q in p.get("perguntas", [])
-        ],
         "fontes_com_falha": [f for f in p.get("fontes", []) if not f.get("ok", True)],
     }
 
@@ -128,6 +124,8 @@ def buscar(args: dict[str, Any]) -> Any:
     limite = int(args.get("limite", 15))
     achados: list[tuple[int, dict[str, Any]]] = []
     for item in arquivo("busca.json"):
+        if item.get("h", "").startswith("#pergunta"):
+            continue  # a pergunta só reúne o que já está nos assuntos
         titulo = _norm(item.get("t", ""))
         resto = " ".join(_norm(item.get(k, "")) for k in ("p", "lt", "o"))
         if not all(w in titulo or w in resto for w in consulta):
@@ -152,14 +150,32 @@ def _cartao(c: dict[str, Any]) -> dict[str, Any]:
     return saida
 
 
+def _onde_moram() -> dict[str, str]:
+    """Id do número → assunto onde ele mora (o resumo só repete os de outros assuntos)."""
+    return {
+        c["id"]: s["id"]
+        for s in _secoes_com_dados()
+        if s["id"] != "resumo"
+        for c in _secao(s["id"]).get("cartoes", [])
+    }
+
+
 def assunto(args: dict[str, Any]) -> Any:
     sec = _secao(str(args.get("id", "")))
+    cartoes = sec.get("cartoes", [])
+    repetidos: dict[str, str] = {}
+    if sec["id"] == "resumo":
+        moram = _onde_moram()
+        repetidos = {c["id"]: moram[c["id"]] for c in cartoes if c["id"] in moram}
+        cartoes = [c for c in cartoes if c["id"] not in repetidos]
     return {
         "id": sec["id"],
         "titulo": sec["titulo"],
         "resumo": sec.get("resumo", ""),
         "partes": sec.get("subcategorias", []),
-        "numeros": [_cartao(c) for c in sec.get("cartoes", [])],
+        "numeros": [_cartao(c) for c in cartoes],
+        "numeros_no_assunto_de_origem": repetidos,
+        "saiu_por_ultimo": sec.get("saiu", []),
         "graficos": [
             {"id": g["id"], "titulo": g["titulo"], "manchete": g.get("manchete", "")}
             for g in _achatar(sec.get("graficos", []))
@@ -167,7 +183,6 @@ def assunto(args: dict[str, Any]) -> Any:
         "tabelas": [
             {"id": t["id"], "titulo": t["titulo"]} for t in _achatar(sec.get("tabelas", []))
         ],
-        "alertas": sec.get("alertas", []),
         "gerado_em": sec.get("gerado_em", ""),
     }
 
@@ -231,26 +246,6 @@ def tabela(args: dict[str, Any]) -> Any:
     }
 
 
-def perguntas(args: dict[str, Any]) -> Any:
-    todas = arquivo("perguntas.json")["perguntas"]
-    id_ = str(args.get("id", ""))
-    if not id_:
-        return [{"id": q["id"], "titulo": q["titulo"], "resposta": q["resposta"]} for q in todas]
-    for q in todas:
-        if q["id"] == id_:
-            return {
-                "id": q["id"],
-                "titulo": q["titulo"],
-                "resposta": q["resposta"],
-                "numeros": [_cartao(c) for c in q.get("numeros", [])],
-                "explicacoes": [
-                    {k: b[k] for k in ("titulo", "texto") if k in b} for b in q.get("blocos", [])
-                ],
-                "conclusao": q.get("conclusao", ""),
-            }
-    raise ErroDeConsulta(f"pergunta desconhecida: {id_}")
-
-
 def glossario(args: dict[str, Any]) -> Any:
     termo = _norm(str(args.get("termo", "")))
     if not termo:
@@ -269,15 +264,264 @@ def alertas(_: dict[str, Any]) -> Any:
     return _secao("riscos").get("alertas", [])
 
 
+# ------------------------------------------------------------------ Estados
+
+
+def _ufs() -> dict[str, dict[str, str]]:
+    return {u["sigla"]: u for u in arquivo("estados.json")["ufs"]}
+
+
+def _metrica_estado(id_: str, capitais: bool) -> dict[str, Any]:
+    est = arquivo("estados.json")
+    lista = est["capitais"]["metricas"] if capitais else est["metricas"]
+    for m in lista:
+        if m["id"] == id_:
+            return m  # type: ignore[no-any-return]
+    ids = ", ".join(m["id"] for m in lista)
+    raise ErroDeConsulta(f"métrica desconhecida: {id_}. As que existem: {ids}")
+
+
+def _valores_do_periodo(m: dict[str, Any], periodo: str) -> dict[str, Any]:
+    """Os valores da métrica no período (o mais novo, se vazio): `valores`, `brasil`, ..."""
+    if not periodo:
+        return m
+    alvo = _norm(periodo)
+    for p in m.get("periodos", []):
+        if alvo in _norm(p["referencia"]):
+            return p  # type: ignore[no-any-return]
+    refs = ", ".join(p["referencia"] for p in m.get("periodos", [])) or "só o mais novo"
+    raise ErroDeConsulta(f"período '{periodo}' não existe em {m['id']}. Há: {refs}")
+
+
+def _numero(v: Any) -> Any:
+    return round(v, 4) if isinstance(v, float) else v
+
+
+def estados(args: dict[str, Any]) -> Any:
+    est = arquivo("estados.json")
+    ufs = _ufs()
+    metrica = str(args.get("metrica", ""))
+    uf = str(args.get("uf", "")).upper()
+    periodo = str(args.get("periodo", ""))
+    capitais = bool(args.get("capitais", False))
+    if uf and uf not in ufs:
+        raise ErroDeConsulta(f"UF desconhecida: {uf}. Use a sigla (SP, RJ...).")
+
+    if not metrica and not uf:  # o catálogo
+        return {
+            "resumo": est.get("resumo", ""),
+            "ufs": [u["sigla"] + ": " + u["nome"] for u in est["ufs"]],
+            "metricas": [
+                {
+                    "id": m["id"],
+                    "nome": m["nome"],
+                    "grupo": m.get("grupo", ""),
+                    "unidade": m["unidade"],
+                    "referencia": m["referencia"],
+                    "periodos": [p["referencia"] for p in m.get("periodos", [])],
+                }
+                for m in est["metricas"]
+            ],
+            "metricas_das_capitais": [
+                {
+                    "id": m["id"],
+                    "nome": m["nome"],
+                    "unidade": m["unidade"],
+                    "referencia": m["referencia"],
+                }
+                for m in est["capitais"]["metricas"]
+            ],
+        }
+
+    if not metrica:  # uma UF, o valor mais novo de cada métrica
+        return {
+            "uf": uf,
+            "nome": ufs[uf]["nome"],
+            "metricas": [
+                {
+                    "id": m["id"],
+                    "nome": m["nome"],
+                    "valor": _numero(m["valores"].get(uf)),
+                    "unidade": m["unidade"],
+                    "referencia": m["referencia"],
+                    "brasil": _numero(m.get("brasil")),
+                }
+                for m in est["metricas"]
+                if m["valores"].get(uf) is not None
+            ],
+        }
+
+    m = _metrica_estado(metrica, capitais)
+    cabecalho = {
+        "id": m["id"],
+        "nome": m["nome"],
+        "descricao": m.get("descricao", ""),
+        "unidade": m["unidade"],
+        "fonte": m["fonte"],
+        "maior_e_melhor": m.get("maior_e_melhor"),
+        "limites": m.get("limites", []),
+        "marcas": m.get("marcas", []),
+        "como_ler": m.get("como_ler", ""),
+        "conferencia": m.get("conferencia", ""),
+    }
+    if uf:  # a série de uma UF nesta métrica
+        saida = {
+            **cabecalho,
+            "uf": uf,
+            "referencia": m["referencia"],
+            "valor": _numero(m["valores"].get(uf)),
+            "brasil": _numero(m.get("brasil")),
+            "estimado": uf in m.get("estimados", []),
+            "periodos": [
+                {
+                    "referencia": p["referencia"],
+                    "valor": _numero(p["valores"].get(uf)),
+                    "brasil": _numero(p.get("brasil")),
+                }
+                for p in m.get("periodos", [])
+            ],
+        }
+        if m.get("anuais", {}).get(uf):
+            saida["anuais"] = m["anuais"][uf]
+        if m.get("intervalos", {}).get(uf):
+            saida["intervalo_de_erro"] = m["intervalos"][uf]
+        return saida
+
+    p = _valores_do_periodo(m, periodo)  # o ranking de um período
+    nomes = est["capitais"]["nomes"] if capitais else {k: u["nome"] for k, u in ufs.items()}
+    com = sorted(((k, v) for k, v in p["valores"].items() if v is not None), key=lambda x: -x[1])
+    estimados = set(p.get("estimados", []))
+    return {
+        **cabecalho,
+        "referencia": p["referencia"] if periodo else m["referencia"],
+        "brasil": _numero(p.get("brasil")),
+        "ranking": [
+            {
+                "uf": k,
+                "nome": nomes.get(k, k),
+                "valor": _numero(v),
+                **({"estimado": True} if k in estimados else {}),
+            }
+            for k, v in com
+        ],
+        "sem_dado": [k for k, v in p["valores"].items() if v is None],
+        "periodos": [x["referencia"] for x in m.get("periodos", [])],
+    }
+
+
+def estado_contas(args: dict[str, Any]) -> Any:
+    uf = str(args.get("uf", "")).upper()
+    contas = arquivo("estados-contas.json")
+    if uf not in contas["contas"]:
+        raise ErroDeConsulta(f"UF sem contas: {uf}. Use a sigla (SP, RJ...).")
+    c = contas["contas"][uf]
+    pedido = str(args.get("bloco", ""))
+    if pedido == "piramide":
+        return {"uf": uf, "fonte": c.get("fonte_piramide", ""), **c["piramide"]}
+    blocos = [b for b in c["blocos"] if not pedido or b["id"] == pedido]
+    if pedido and pedido not in ("numeros", "historico") and not blocos:
+        ids = [*(b["id"] for b in c["blocos"]), "numeros", "historico", "piramide"]
+        raise ErroDeConsulta(f"bloco desconhecido: {pedido}. Os que existem: {', '.join(ids)}")
+    saida: dict[str, Any] = {"uf": uf, "nome": c["nome"]}
+    if pedido in ("", "numeros"):
+        # o acordo da dívida já vem em `estados` (métrica acordo_divida)
+        saida["numeros"] = [_cartao(n) for n in c["numeros"] if not n["id"].endswith("_acordo")]
+    if pedido in ("", "historico"):
+        saida["historico_anual"] = c["historico"]
+        saida["historico_brasil"] = contas["historico_brasil"]
+    if pedido not in ("numeros", "historico"):
+        saida["blocos"] = blocos
+    if not pedido:
+        saida["pirâmide_etária"] = "peça com bloco='piramide'"
+    return saida
+
+
+# ------------------------------------------------------------------ Estatais
+
+
+def _fichas(esfera: str) -> list[dict[str, Any]]:
+    if esfera not in ("federal", "estadual"):
+        raise ErroDeConsulta("`esfera` é 'federal' ou 'estadual'")
+    nome = "estatais.json" if esfera == "federal" else "estatais-estaduais.json"
+    return arquivo(nome)["fichas"]  # type: ignore[no-any-return]
+
+
+def _destaque(c: dict[str, Any]) -> dict[str, Any]:
+    saida = {
+        k: c[k]
+        for k in ("rotulo", "valor", "unidade", "referencia", "detalhe")
+        if c.get(k) or k == "valor"
+    }
+    if c.get("anterior") is not None:
+        saida["anterior"] = c["anterior"]
+        saida["ano_anterior"] = c["anterior_rotulo"]
+    return saida
+
+
+def estatais(args: dict[str, Any]) -> Any:
+    esfera = str(args.get("esfera", "federal"))
+    fichas = _fichas(esfera)
+    id_ = str(args.get("id", ""))
+    if id_:
+        f = next((x for x in fichas if x["id"] == id_), None)
+        if f is None:
+            raise ErroDeConsulta(f"estatal desconhecida: {id_}. Use a lista (sem `id`).")
+        t = f["tabela"]  # o gráfico e as miniaturas dos cartões repetem esta tabela
+        return {
+            "id": f["id"],
+            "nome": f["nome_completo"],
+            "setor": f["setor"],
+            "descricao": f["descricao"],
+            "destaques": [_destaque(c) for c in f["cartoes"]],
+            "ano_a_ano": {
+                "colunas": t["colunas"],
+                "linhas": [
+                    {"rotulo": ln["rotulo"], "valores": ln["valores"], "unidade": ln["unidade"]}
+                    for ln in t["linhas"]
+                ],
+            },
+            "fonte": f["cartoes"][0]["fonte"] if f["cartoes"] else t["fonte"],
+            "nota": t.get("nota", ""),
+        }
+    busca = _norm(str(args.get("busca", "")))
+    limite = int(args.get("limite", 60))
+    achadas = [
+        f
+        for f in fichas
+        if not busca or busca in _norm(f["nome_completo"] + " " + f["setor"] + " " + f["id"])
+    ]
+    return {
+        "esfera": esfera,
+        "total": len(achadas),
+        "estatais": [
+            {
+                "id": f["id"],
+                "nome": f["nome_completo"],
+                "setor": f["setor"],
+                "descricao": f["descricao"],
+                "resultado": next(
+                    (
+                        {"valor": c["valor"], "unidade": c["unidade"], "ano": c["referencia"][:4]}
+                        for c in f["cartoes"]
+                        if c["rotulo"] in ("Lucro", "Prejuízo")
+                    ),
+                    None,
+                ),
+            }
+            for f in achadas[:limite]
+        ],
+    }
+
+
 FERRAMENTAS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any]]] = {
     "painel": (
         "Visão geral do painel da economia brasileira: os assuntos (com a manchete e as partes "
-        "de cada um), as perguntas e quais fontes estão fora do ar. Comece por aqui.",
+        "de cada um), e quais fontes estão fora do ar. Comece por aqui.",
         {},
         painel,
     ),
     "buscar": (
-        "Procura número, gráfico, tabela ou pergunta por nome ou sinônimo ('desemprego', "
+        "Procura número, gráfico ou tabela por nome ou sinônimo ('desemprego', "
         "'carestia', 'dívida pública'). Devolve título, onde mora e o endereço.",
         {"consulta": {"type": "string"}, "limite": {"type": "integer", "default": 15}},
         buscar,
@@ -285,7 +529,9 @@ FERRAMENTAS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any
     "assunto": (
         "Um assunto inteiro: os números de hoje (valor, unidade, data, fonte), e os ids dos "
         "gráficos e tabelas para pedir com `serie` e `tabela`. Ids: atividade, trabalho, "
-        "inflacao, juros, externo, fiscal, impostos, longo-prazo, riscos, laboratorio, previsoes.",
+        "inflacao, juros, externo, fiscal, impostos, longo-prazo, riscos, laboratorio, previsoes, "
+        "resumo (o que saiu por último contra o Focus). Estados e estatais têm ferramentas "
+        "próprias; os indicadores de alerta, a `alertas`.",
         {"id": {"type": "string"}},
         assunto,
     ),
@@ -308,11 +554,40 @@ FERRAMENTAS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any
         {"id": {"type": "string"}, "assunto": {"type": "string"}},
         tabela,
     ),
-    "perguntas": (
-        "Sem `id`, lista as perguntas com a resposta curta ('Por que o juro é tão alto?'). Com "
-        "`id`, a resposta, os números, as explicações e a conclusão.",
-        {"id": {"type": "string"}},
-        perguntas,
+    "estados": (
+        "Os 27 estados. Sem argumentos: o catálogo de métricas (PIB, desocupação, crédito, "
+        "contas do governo do estado...) e seus períodos. Com `metrica`: o ranking das UFs "
+        "(`periodo` escolhe outro; `capitais`=true para as métricas das capitais). Com `metrica` "
+        "e `uf`: a série daquela UF. Só com `uf`: o valor mais novo de cada métrica.",
+        {
+            "metrica": {"type": "string"},
+            "uf": {"type": "string", "description": "sigla: SP, RJ..."},
+            "periodo": {"type": "string", "description": "como no catálogo: '2º tri/2026'"},
+            "capitais": {"type": "boolean"},
+        },
+        estados,
+    ),
+    "estado_contas": (
+        "As contas do governo de um estado (Siconfi): de onde vem a receita, em que gasta, a "
+        "dívida, o PIB por setor, a série anual e números como investimento e dívida com a "
+        "União. `bloco` pede um só: receita, despesa_grupo, despesa_funcao, divida, deducoes, "
+        "pib_setor, numeros, historico ou piramide (pirâmide etária).",
+        {"uf": {"type": "string"}, "bloco": {"type": "string"}},
+        estado_contas,
+    ),
+    "estatais": (
+        "Estatais, uma a uma. `esfera` 'federal' (44, Sest) ou 'estadual' (298, Tesouro). Sem "
+        "`id`: a lista, com lucro ou prejuízo mais recente (`busca` filtra por nome, setor ou "
+        "UF; `limite`). Com `id`: a ficha, com destaques e o ano a ano (receita, lucro, "
+        "dividendos, saldo com o dono, pessoal). O caixa agregado da União está em `assunto` "
+        "fiscal.",
+        {
+            "esfera": {"type": "string", "enum": ["federal", "estadual"], "default": "federal"},
+            "id": {"type": "string"},
+            "busca": {"type": "string"},
+            "limite": {"type": "integer", "default": 60},
+        },
+        estatais,
     ),
     "glossario": (
         "Definição de sigla ou termo técnico (Selic, IPCA, NTN-B, resultado primário...).",
@@ -333,6 +608,7 @@ OBRIGATORIOS = {
     "serie": ["id"],
     "tabela": ["id"],
     "glossario": ["termo"],
+    "estado_contas": ["uf"],
 }
 
 

@@ -154,3 +154,164 @@ def test_erro_volta_como_resultado(pasta: Path) -> None:
 
 def test_glossario(pasta: Path) -> None:
     assert _texto(mcp.chamar("glossario", {"termo": "ipca"}))[0]["definicao"] == "Inflação oficial."  # type: ignore[index]
+
+
+def test_sem_pergunta_e_sem_repetido(pasta: Path) -> None:
+    assert "perguntas" not in mcp.FERRAMENTAS
+    painel = _texto(mcp.chamar("painel", {}))
+    assert "perguntas" not in painel  # type: ignore[operator]
+    (pasta / "busca.json").write_text(
+        json.dumps([{"t": "IPCA", "o": "Pergunta", "h": "#pergunta/x", "p": "", "lt": ""}])
+    )
+    mcp._cache.clear()
+    assert _texto(mcp.chamar("buscar", {"consulta": "ipca"})) == []
+
+
+def test_resumo_nao_repete_numero_de_outro_assunto(pasta: Path) -> None:
+    painel = json.loads((pasta / "painel.json").read_text())
+    painel["secoes"].insert(
+        0, {"id": "resumo", "titulo": "Resumo", "arquivo": "resumo.json", "ok": True}
+    )
+    (pasta / "painel.json").write_text(json.dumps(painel))
+    (pasta / "resumo.json").write_text(
+        json.dumps(
+            {
+                "id": "resumo",
+                "titulo": "Resumo",
+                "gerado_em": "x",
+                "saiu": [{"id": "s"}],
+                "cartoes": [
+                    {"id": "ipca", "rotulo": "IPCA", "valor": 4.63, "unidade": "%"},
+                    {"id": "so-aqui", "rotulo": "Outro", "valor": 1, "unidade": "%"},
+                ],
+            }
+        )
+    )
+    mcp._cache.clear()
+    r = _texto(mcp.chamar("assunto", {"id": "resumo"}))
+    assert [n["id"] for n in r["numeros"]] == ["so-aqui"]  # type: ignore[index]
+    assert r["numeros_no_assunto_de_origem"] == {"ipca": "inflacao"}  # type: ignore[index]
+    assert r["saiu_por_ultimo"] == [{"id": "s"}]  # type: ignore[index]
+
+
+@pytest.fixture
+def estados_e_estatais(pasta: Path) -> Path:
+    def grava(nome: str, dados: object) -> None:
+        (pasta / nome).write_text(json.dumps(dados), encoding="utf-8")
+
+    grava(
+        "estados.json",
+        {
+            "id": "estados",
+            "resumo": "r",
+            "ufs": [
+                {"sigla": "SP", "nome": "São Paulo", "regiao": "Sudeste"},
+                {"sigla": "AC", "nome": "Acre", "regiao": "Norte"},
+            ],
+            "metricas": [
+                {
+                    "id": "desocupacao",
+                    "nome": "Desocupação",
+                    "unidade": "%",
+                    "referencia": "3º tri/2026",
+                    "fonte": "IBGE",
+                    "brasil": 5.2,
+                    "valores": {"SP": 6.0, "AC": 8.0},
+                    "estimados": [],
+                    "intervalos": {},
+                    "anuais": {},
+                    "periodos": [
+                        {
+                            "referencia": "3º tri/2026",
+                            "valores": {"SP": 6.0, "AC": 8.0},
+                            "brasil": 5.2,
+                        },
+                        {
+                            "referencia": "2º tri/2026",
+                            "valores": {"SP": 5.5, "AC": 7.0},
+                            "brasil": 5.0,
+                        },
+                    ],
+                }
+            ],
+            "capitais": {"nomes": {"SP": "São Paulo"}, "metricas": []},
+        },
+    )
+    grava(
+        "estados-contas.json",
+        {
+            "contas": {
+                "SP": {
+                    "uf": "SP",
+                    "nome": "São Paulo",
+                    "blocos": [{"id": "receita", "titulo": "Receita", "fatias": []}],
+                    "numeros": [
+                        {"id": "sp_acordo", "rotulo": "Acordo", "valor": 1},
+                        {"id": "sp_investimento", "rotulo": "Investimento", "valor": 4.5},
+                    ],
+                    "historico": [{"id": "pessoal"}],
+                    "piramide": {"grupos": ["0 a 4"]},
+                }
+            },
+            "historico_brasil": {},
+        },
+    )
+    cartao = {
+        "rotulo": "Prejuízo",
+        "valor": -3.0,
+        "unidade": "R$ milhões",
+        "referencia": "2024-01-01",
+        "detalhe": "d",
+        "anterior": None,
+        "anterior_rotulo": "",
+        "fonte": "Tesouro",
+        "mini": [["2024-01-01", -3.0]],
+    }
+    ficha = {
+        "id": "ac-x",
+        "nome": "X (AC)",
+        "nome_completo": "X",
+        "setor": "Acre",
+        "descricao": "Dependente",
+        "cartoes": [cartao],
+        "grafico": {"series": []},
+        "tabela": {
+            "colunas": ["2024"],
+            "fonte": "Tesouro",
+            "nota": "n",
+            "linhas": [{"rotulo": "Lucro", "valores": [-3.0], "unidade": "R$ milhões"}],
+        },
+    }
+    grava("estatais-estaduais.json", {"fichas": [ficha]})
+    grava("estatais.json", {"fichas": []})
+    mcp._cache.clear()
+    return pasta
+
+
+def test_estados(estados_e_estatais: Path) -> None:
+    cat = _texto(mcp.chamar("estados", {}))
+    assert cat["metricas"][0]["periodos"] == ["3º tri/2026", "2º tri/2026"]  # type: ignore[index]
+    rank = _texto(mcp.chamar("estados", {"metrica": "desocupacao", "periodo": "2º tri"}))
+    assert [x["uf"] for x in rank["ranking"]] == ["AC", "SP"]  # type: ignore[index]
+    assert rank["referencia"] == "2º tri/2026"  # type: ignore[index]
+    uf = _texto(mcp.chamar("estados", {"metrica": "desocupacao", "uf": "sp"}))
+    assert [p["valor"] for p in uf["periodos"]] == [6.0, 5.5]  # type: ignore[index]
+    assert _texto(mcp.chamar("estados", {"uf": "SP"}))["metricas"][0]["valor"] == 6.0  # type: ignore[index]
+    assert mcp.chamar("estados", {"uf": "XX"})["isError"] is True
+    assert mcp.chamar("estados", {"metrica": "desocupacao", "periodo": "1999"})["isError"] is True
+
+
+def test_estado_contas_sem_acordo_repetido(estados_e_estatais: Path) -> None:
+    r = _texto(mcp.chamar("estado_contas", {"uf": "SP"}))
+    assert [n["id"] for n in r["numeros"]] == ["sp_investimento"]  # type: ignore[index]
+    assert _texto(mcp.chamar("estado_contas", {"uf": "SP", "bloco": "piramide"}))["grupos"]  # type: ignore[index]
+    assert mcp.chamar("estado_contas", {"uf": "SP", "bloco": "x"})["isError"] is True
+
+
+def test_estatais_sem_repetir_o_grafico(estados_e_estatais: Path) -> None:
+    lista = _texto(mcp.chamar("estatais", {"esfera": "estadual", "busca": "acre"}))
+    assert lista["estatais"][0]["resultado"]["valor"] == -3.0  # type: ignore[index]
+    ficha = _texto(mcp.chamar("estatais", {"esfera": "estadual", "id": "ac-x"}))
+    assert "grafico" not in ficha and "mini" not in json.dumps(ficha)  # type: ignore[operator]
+    assert ficha["ano_a_ano"]["linhas"][0]["valores"] == [-3.0]  # type: ignore[index]
+    assert mcp.chamar("estatais", {"id": "nada"})["isError"] is True
