@@ -849,7 +849,7 @@ function baixarCsv(g: Grafico): void {
 // ------------------------------------------------------------------ PNG
 
 /** Quebra o texto em linhas que caibam em `largura` (medidas na fonte já posta no `ctx`). */
-function linhasDoTexto(ctx: CanvasRenderingContext2D, texto: string, largura: number): string[] {
+export function linhasDoTexto(ctx: CanvasRenderingContext2D, texto: string, largura: number): string[] {
   const linhas: string[] = [];
   let atual = "";
   for (const palavra of texto.split(/\s+/).filter(Boolean)) {
@@ -894,6 +894,8 @@ export interface Figura {
   fonte: string;
   nota?: string;
   legenda: ItemDaLegenda[];
+  /** Amplia a imagem toda para 1200 px de largura (tabelas). */
+  ampliar?: boolean;
   /** O desenho: o SVG da tela ou, para o que a tela monta em HTML (ranking, pirâmide), um
    *  desenho próprio no canvas, com a largura e a altura dele. */
   svg?: SVGSVGElement | null;
@@ -972,9 +974,10 @@ async function pngDaFigura(f: Figura, t: Tema): Promise<Blob | null> {
   if (!desenho) return null;
   const { w, h } = desenho;
   const legenda = f.legenda;
-  const escala = 2;
   const margem = 28;
   const largura = Math.max(w + 2 * margem, 560);
+  // `ampliar`: a imagem inteira sai a 1200 px de largura (para o feed das redes), com a letra junto.
+  const escala = f.ampliar ? 2 * Math.max(1, 1200 / largura) : 2;
   const util = largura - 2 * margem;
   const familia = getComputedStyle(document.body).fontFamily;
   const fonte = (peso: number, px: number): string => `${peso} ${px}px ${familia}`;
