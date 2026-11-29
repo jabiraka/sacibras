@@ -40,6 +40,14 @@ Outros comandos do builder: `sacibras build --secao inflacao` (só uma seção) 
 `sacibras fontes-smoke` (uma chamada a cada fonte). Verificação: `uv run ruff check src tests`,
 `uv run mypy`, `uv run pytest` e, no site, `npm run build`.
 
+## Conector MCP
+
+`sacibras mcp` serve o painel como conector MCP (stdio, só leitura, sem dependência nova). Lê os
+JSONs do site no ar (ou de `SB_DADOS=<pasta>`, ou de `web/public/data/` se existir). Ferramentas:
+`painel`, `buscar`, `assunto`, `serie`, `tabela`, `perguntas`, `glossario` e `alertas`. Cada
+resposta traz unidade, data de referência e fonte. O `.mcp.json` da raiz já o registra no Claude
+Code; em outro cliente: `uv run --project builder --no-dev sacibras mcp`.
+
 ## Licença
 
 Código sob MIT. Os dados pertencem às fontes citadas.

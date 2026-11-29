@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sacibras": {
+      "command": "uv",
+      "args": ["run", "--project", "builder", "--no-dev", "sacibras", "mcp"]
+    }
+  }
+}

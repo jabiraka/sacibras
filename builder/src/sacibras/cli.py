@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     tramitacao.add_argument(
         "--saida", type=Path, help="grava aqui a tabela do que mudou (vazio se nada mudou)"
     )
+    comandos.add_parser("mcp", help="o painel como conector MCP (servidor stdio, só leitura)")
     smoke = comandos.add_parser("fontes-smoke", help="uma chamada mínima a cada fonte")
     smoke.add_argument("--markdown", action="store_true", help="imprime a tabela em Markdown")
     args = parser.parse_args(argv)
@@ -86,6 +87,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Seções com falha: {', '.join(s.id for s in com_erro)}")
             return 0 if args.tolerante else 1
         return 0
+
+    if args.comando == "mcp":
+        from sacibras import mcp
+
+        return mcp.servir()
 
     if args.comando == "anterior":
         from sacibras import anterior as anterior_
