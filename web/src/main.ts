@@ -22,6 +22,7 @@ import { ligarNomesProprios, ligarTraducao, protegerNomeDeEstado } from "./tradu
 import { novoDesdeAUltimaVisita, seloNovo } from "./novidades";
 import { montarEstados } from "./estados";
 import { montarGrafico } from "./grafico";
+import { botoesDaTabela } from "./tabela-export";
 import { montarMundo } from "./mundo";
 import { montarDispersao } from "./dispersao";
 import { montarPiramide } from "./piramide";
@@ -229,6 +230,7 @@ function montarTabela(t: Tabela): HTMLElement {
     const rolavel = el("div", "tabela-rolavel");
     const partes: HTMLElement[] = [];
     const visoes = t.visoes ?? [];
+    let aberta = { colunas: t.colunas, linhas: t.linhas, subtitulo: t.subtitulo };
     if (visoes.length > 1) {
       // O período numa lista suspensa (Caio, 15/11/2026: "com parâmetro pra indicar se quer
       // ver qual trimestre ou qual ano"); o subtítulo diz o que está aberto.
@@ -238,6 +240,7 @@ function montarTabela(t: Tabela): HTMLElement {
         if (!v) return;
         rolavel.replaceChildren(corpoDaTabela(v.colunas, v.linhas));
         legenda.textContent = v.subtitulo;
+        aberta = { colunas: v.colunas, linhas: v.linhas, subtitulo: v.subtitulo };
       };
       const { caixa: lista } = listaSuspensa(
         `visao-${t.id}`,
@@ -255,6 +258,7 @@ function montarTabela(t: Tabela): HTMLElement {
     }
     const pe = el("footer", "grafico-pe");
     pe.append(el("span", "fonte", `Fonte: ${t.fonte}`));
+    pe.append(botoesDaTabela(() => ({ id: t.id, titulo: t.titulo, fonte: t.fonte, nota: t.nota, ...aberta })));
     partes.push(rolavel, pe);
     if (t.nota) partes.push(el("p", "nota", t.nota));
     return partes;
