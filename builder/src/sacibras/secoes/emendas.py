@@ -98,10 +98,7 @@ def pecas(
                 [serie("parte", "Emendas pagas", parte, casas=1)],
                 unidade="% da discricionária",
                 periodicidade="A",
-                nota=(
-                    "Cálculo próprio. É uma comparação de tamanho: nem toda emenda é despesa "
-                    "discricionária."
-                ),
+                nota=("É uma comparação de tamanho: nem toda emenda é despesa discricionária."),
                 fonte=f"{cgu_emendas.FONTE}; {fonte_rtn}",
             ),
         )
@@ -136,7 +133,7 @@ def pecas(
         unidade="% do empenhado",
         casas=1,
         periodicidade="A",
-        fonte=f"{cgu_emendas.FONTE}; cálculo próprio",
+        fonte=cgu_emendas.FONTE,
         manchete=(
             f"Nas emendas de {ultimo}, {maiores[0]}: "
             f"{br(parte_de(ultimo, maiores[:1]))} % do empenhado."
@@ -188,7 +185,7 @@ def pecas(
             LinhaTabela(rotulo=u, valores=[round(h), round(v / 1e6)], unidade="", casas=0)
             for u, v, h in estados
         ],
-        fonte=f"{cgu_emendas.FONTE}; população: SICONFI (IBGE); cálculo próprio",
+        fonte=f"{cgu_emendas.FONTE}; população: SICONFI (IBGE)",
         nota="Fica fora o pago a empresas e entidades, que podem gastar em outro estado.",
     )
 
@@ -225,7 +222,7 @@ def por_partido(e: Emendas, partidos: dict[str, str], chave: Callable[[str], str
             )
             for k in ordem
         ],
-        fonte=f"{cgu_emendas.FONTE}; {parlamentares.FONTE}; {cota.referencia}; cálculo próprio",
+        fonte=f"{cgu_emendas.FONTE}; {parlamentares.FONTE}; {cota.referencia}",
         nota=(
             "Partido atual ou o último do parlamentar, não o da época. Senador tem cota maior "
             "que deputado."

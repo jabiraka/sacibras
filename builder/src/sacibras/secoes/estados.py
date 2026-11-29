@@ -1472,7 +1472,7 @@ def _emendas(populacao: dict[int, float]) -> MetricaEstados:
         casas=0,
         referencia=str(ano),
         maior_e_melhor=None,
-        fonte=f"{cgu_emendas.FONTE}; população: SICONFI (IBGE); cálculo próprio",
+        fonte=f"{cgu_emendas.FONTE}; população: SICONFI (IBGE)",
         valores=valores,
         brasil=soma / gente if gente else None,
         grupo=CONTAS,
