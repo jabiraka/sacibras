@@ -1016,10 +1016,7 @@ def topo_no_tempo() -> Grafico:
         unidade="% da renda declarada",
         casas=1,
         periodicidade="A",
-        fonte=(
-            f"{receita_centis.FONTE}, anos-calendário {anos[0]} a {anos[-1]} (tabela V); "
-            "as fatias: cálculo próprio"
-        ),
+        fonte=(f"{receita_centis.FONTE}, anos-calendário {anos[0]} a {anos[-1]} (tabela V)"),
         # Renda: a tributável, a isenta (lucros e dividendos inclusive) e a de tributação
         # exclusiva, sem heranças e doações. O ano é o da renda, declarada no ano seguinte.
         nota=("Só quem declarou, sem heranças e doações; o ano é o da renda." + aviso),
@@ -1500,7 +1497,7 @@ def escola_e_renda() -> tuple[list[Cartao], list[Grafico], list[Tabela]]:
             *(linha(nome, instrucao.get(cod, [])) for cod, nome in INSTRUCAO.items()),
             *(linha(nome, idade.get(cod, [])) for cod, nome in IDADES_RENDA.items()),
         ],
-        fonte=f"{PNADA} (SIDRA 7443 e 7442); a média e o crescimento: cálculo próprio",
+        fonte=f"{PNADA} (SIDRA 7443 e 7442)",
         nota=(
             "Renda média do trabalho, a preços do último ano. Primeiro por instrução "
             "concluída; depois, por idade."
@@ -1560,7 +1557,7 @@ def topo_por_centis() -> tuple[list[Cartao], list[Tabela]]:
     um = next(g for g in grupos if g.nome.startswith("1 %"))
     if not (tot.renda and tot.bens):
         raise RuntimeError("centis do IRPF sem renda ou sem bens")
-    fonte = f"{receita_centis.FONTE}, ano-calendário {ano} (tabela V); as fatias: cálculo próprio"
+    fonte = f"{receita_centis.FONTE}, ano-calendário {ano} (tabela V)"
 
     def media(g: receita_centis.Grupo) -> float:
         """Renda média por declarante, em R$ mil por ano."""

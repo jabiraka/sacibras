@@ -4,7 +4,7 @@
 aberto: o que foi feito sai (a história está no git), as ideias em espera ficam no
 [PROPOSTAS](PROPOSTAS.md) e os limites conhecidos no [PLANO](PLANO.md#12-limites-conhecidos).
 
-Última atualização: 29/11/2026 (CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
+Última atualização: 29/11/2026 (agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
 fora do Brasil; uma segunda olhou todas as telas a 390 e 1280 px e a busca com 65 termos (o
 que ficou está no [PROPOSTAS](PROPOSTAS.md), "Achados da revisão das telas"). Depois entrou a
 Penn World Table (Demografia › Eficiência (PTF), com a PTF estendida até 2025 por conta nossa

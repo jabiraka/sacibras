@@ -103,7 +103,7 @@ def tabela_medidas(medidas: list[tuple[str, list[list[Ponto]], str]], fonte: str
         ],
         linhas=linhas,
         fonte=fonte,
-        nota="Média dos núcleos: média simples dos cinco, cálculo próprio. " + SEM_AJUSTE,
+        nota="Média dos núcleos: média simples dos cinco. " + SEM_AJUSTE,
     )
 
 
@@ -603,7 +603,7 @@ def montar(ctx: Contexto) -> Secao:
             linhas=[LinhaRef(valor=meta.centro, rotulo=f"meta {br(meta.centro)} %")],
             janela_anos=5,
             fonte=f"{ctx.fonte_sgs(*NUCLEOS)}; meta: {meta.referencia}",
-            nota="Média simples dos cinco núcleos, cálculo próprio. " + SEM_AJUSTE,
+            nota="Média simples dos cinco núcleos. " + SEM_AJUSTE,
         ),
     ]
 

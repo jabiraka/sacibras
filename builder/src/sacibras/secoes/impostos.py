@@ -1949,7 +1949,7 @@ def _transferencias(ctx: Contexto) -> Pecas:
     )
     fonte = (
         f"{tesouro_transferencias.FONTE}; arrecadação: {receita_arrecadacao.FONTE}; população: "
-        "Tesouro Nacional, cadastro de entes do SICONFI; as divisões: cálculo próprio"
+        "Tesouro Nacional, cadastro de entes do SICONFI"
     )
     soma = round((total_fpe + total_fpm) / 1e9, 1)
     cartoes = [
@@ -2207,7 +2207,7 @@ def _esferas(ctx: Contexto) -> Pecas:
         "S1312": {a: por["S1312"][a] / total[a] * 100 for a in anos},
         "S1313": {a: por["S1313"][a] / total[a] * 100 for a in anos},
     }
-    fonte_ocde = f"{ocde_receita.FONTE}; parte de cada esfera: cálculo próprio"
+    fonte_ocde = f"{ocde_receita.FONTE}"
     cartoes = [
         cartao(
             id_,
