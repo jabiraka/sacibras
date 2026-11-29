@@ -45,7 +45,7 @@ Outros comandos do builder: `sacibras build --secao inflacao` (só uma seção) 
 `sacibras mcp` serve o painel como conector MCP (stdio, só leitura, sem dependência nova). Lê os
 JSONs do site no ar (ou de `SB_DADOS=<pasta>`, ou de `web/public/data/` se existir). Ferramentas:
 `painel`, `buscar`, `assunto`, `serie`, `tabela`, `estados`, `estado_contas`, `estatais`,
-`glossario` e `alertas`. Sem as perguntas (só reúnem o que já está nos assuntos) e sem número
+`mundo` (Brasil no mundo), `glossario` e `alertas`. Sem as perguntas (só reúnem o que já está nos assuntos) e sem número
 repetido entre ferramentas. Cada
 resposta traz unidade, data de referência e fonte. O `.mcp.json` da raiz já o registra no Claude
 Code; em outro cliente: `uv run --project builder --no-dev sacibras mcp`.

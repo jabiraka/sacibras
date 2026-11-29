@@ -315,3 +315,50 @@ def test_estatais_sem_repetir_o_grafico(estados_e_estatais: Path) -> None:
     assert "grafico" not in ficha and "mini" not in json.dumps(ficha)  # type: ignore[operator]
     assert ficha["ano_a_ano"]["linhas"][0]["valores"] == [-3.0]  # type: ignore[index]
     assert mcp.chamar("estatais", {"id": "nada"})["isError"] is True
+
+
+def test_mundo(pasta: Path) -> None:
+    def grava(nome: str, dados: object) -> None:
+        (pasta / nome).write_text(json.dumps(dados), encoding="utf-8")
+
+    longa = {
+        "id": "pib",
+        "nome": "PIB",
+        "unidade": "%",
+        "fonte": "FMI",
+        "anos": [2019, 2020, 2021],
+        "primeiro_ano_projetado": 2021,
+        "valores": {"BRA": [1.0, -3.0, 4.0], "G001": [2.0, -3.5, 5.0]},
+    }
+    curta = {
+        **longa,
+        "anos": [2020, 2021],
+        "valores": {"BRA": [-3.0, 4.0], "ARG": [-9.0, 10.0], "FRA": [-8.0, 6.0]},
+    }
+    grava(
+        "mundo.json",
+        {
+            "resumo": "r",
+            "edicao": "WEO",
+            "ano_corrente": "2021",
+            "metricas": [longa],
+            "paises": [{"iso3": "BRA", "nome": "Brasil", "grupo": "america_latina"}],
+            "grupos": [{"iso3": "G001", "nome": "Mundo", "membros": []}],
+            "nomes": {"BRA": "Brasil", "ARG": "Argentina", "FRA": "França"},
+        },
+    )
+    grava("mundo-paises.json", {"metricas": [curta]})
+    mcp._cache.clear()
+    r = _texto(mcp.chamar("mundo", {"metrica": "pib"}))
+    assert r["ano"] == 2020 and r["brasil"] == {"posicao": 1, "de": 3, "valor": -3.0}  # type: ignore[index]
+    assert r["grupos"] == {"Mundo": -3.5}  # type: ignore[index]
+    proj = _texto(mcp.chamar("mundo", {"metrica": "pib", "ano": 2021}))
+    assert proj["projecao"] is True and proj["ranking"][0]["pais"] == "Argentina"  # type: ignore[index]
+    antigo = _texto(mcp.chamar("mundo", {"metrica": "pib", "ano": 2019}))
+    assert [x["iso3"] for x in antigo["ranking"]] == ["BRA"]  # type: ignore[index]
+    serie_ = _texto(mcp.chamar("mundo", {"metrica": "pib", "pais": "brasil"}))
+    assert serie_["pontos"][0] == [2019, 1.0]  # type: ignore[index]
+    assert _texto(mcp.chamar("mundo", {"metrica": "pib", "pais": "Mundo"}))["pais"] == "G001"  # type: ignore[index]
+    assert mcp.chamar("mundo", {"metrica": "pib", "pais": "xyz"})["isError"] is True
+    assert mcp.chamar("mundo", {"metrica": "pib", "ano": 1990})["isError"] is True
+    assert _texto(mcp.chamar("mundo", {}))["metricas"][0]["anos"] == [2019, 2021]  # type: ignore[index]

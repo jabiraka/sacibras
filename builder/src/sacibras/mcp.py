@@ -513,6 +513,143 @@ def estatais(args: dict[str, Any]) -> Any:
     }
 
 
+# ------------------------------------------------------------------ Brasil no mundo
+
+
+def _metricas_mundo() -> dict[str, dict[str, Any]]:
+    """Por métrica: o arquivo dos países tem todos (2020 em diante); o principal, os 22
+    países e os grupos com a história longa (2006, ou 1970 na produtividade)."""
+    longos = {m["id"]: m for m in arquivo("mundo.json")["metricas"]}
+    todos = {m["id"]: m for m in arquivo("mundo-paises.json")["metricas"]}
+    return {i: {"todos": todos.get(i), "longo": longos.get(i)} for i in [*todos, *longos]}
+
+
+def _entidade(texto: str) -> tuple[str, str]:
+    """Sigla (iso3 ou código de grupo) e nome de um país ou grupo, por sigla ou nome."""
+    mundo = arquivo("mundo.json")
+    nomes = {**mundo["nomes"], **{g["iso3"]: g["nome"] for g in mundo["grupos"]}}
+    alvo = _norm(texto)
+    for k, n in nomes.items():
+        if alvo in (_norm(k), _norm(n)):
+            return k, n
+    achados = [(k, n) for k, n in nomes.items() if alvo in _norm(n)]
+    if len(achados) == 1:
+        return achados[0]
+    dica = ", ".join(n for _, n in achados[:8]) or "use `mundo` sem argumentos"
+    raise ErroDeConsulta(f"país ou grupo '{texto}' não encontrado ou ambíguo: {dica}")
+
+
+def mundo(args: dict[str, Any]) -> Any:
+    mundo_ = arquivo("mundo.json")
+    metricas = _metricas_mundo()
+    id_ = str(args.get("metrica", ""))
+    pais = str(args.get("pais", ""))
+    ano = args.get("ano")
+
+    if not id_:  # o catálogo
+        return {
+            "resumo": mundo_.get("resumo", ""),
+            "edicao": mundo_["edicao"],
+            "ano_corrente": mundo_["ano_corrente"],
+            "metricas": [
+                {
+                    "id": i,
+                    "nome": (m["longo"] or m["todos"])["nome"],
+                    "unidade": (m["longo"] or m["todos"])["unidade"],
+                    "anos": [
+                        min((m["longo"] or m["todos"])["anos"]),
+                        max((m["todos"] or m["longo"])["anos"]),
+                    ],
+                    "ultimo_ano_realizado": _ultimo_realizado(m),
+                }
+                for i, m in metricas.items()
+            ],
+            "grupos": [g["iso3"] + ": " + g["nome"] for g in mundo_["grupos"]],
+            "comparados_de_perto": [p["iso3"] + ": " + p["nome"] for p in mundo_["paises"]],
+        }
+
+    if id_ not in metricas:
+        raise ErroDeConsulta(f"métrica desconhecida: {id_}. As que existem: {', '.join(metricas)}")
+    m = metricas[id_]
+    base = m["longo"] or m["todos"]
+    cabecalho = {
+        "id": id_,
+        "nome": base["nome"],
+        "descricao": base.get("descricao", ""),
+        "unidade": base["unidade"],
+        "maior_e_melhor": base.get("maior_e_melhor"),
+        "fonte": base["fonte"],
+    }
+
+    if pais:  # a série de um país ou grupo, a mais longa que há
+        sigla, nome = _entidade(pais)
+        fonte = next((x for x in (m["longo"], m["todos"]) if x and sigla in x["valores"]), None)
+        if fonte is None:
+            raise ErroDeConsulta(f"{nome} não tem {id_} na fonte.")
+        corrido = fonte.get("primeiro_ano_projetado")
+        return {
+            **cabecalho,
+            "pais": sigla,
+            "nome_do_pais": nome,
+            "projecao_a_partir_de": corrido,
+            "pontos": [
+                [a, _numero(v)]
+                for a, v in zip(fonte["anos"], fonte["valores"][sigla], strict=True)
+                if v is not None
+            ],
+        }
+
+    # o ranking de um ano: o arquivo dos países (todos, de 2020 em diante); antes disso, só os
+    # 22 comparados de perto, na série longa
+    longo = m["longo"]
+    fonte = m["todos"] or longo
+    if ano is None:
+        ano = _ultimo_realizado(m) or max(fonte["anos"])
+    if int(ano) not in fonte["anos"] and longo and int(ano) in longo["anos"]:
+        fonte = longo
+    if int(ano) not in fonte["anos"]:
+        todos_anos = [*fonte["anos"], *(longo["anos"] if longo else [])]
+        raise ErroDeConsulta(
+            f"ano {ano} fora da série de {id_}: {min(todos_anos)} a {max(todos_anos)}"
+        )
+    grupos = {g["iso3"] for g in mundo_["grupos"]}
+    nomes = {**mundo_["nomes"], **{g["iso3"]: g["nome"] for g in mundo_["grupos"]}}
+
+    def do_ano(f: dict[str, Any]) -> dict[str, float]:
+        k = f["anos"].index(int(ano))
+        return {s: v[k] for s, v in f["valores"].items() if v[k] is not None}
+
+    paises = {s: v for s, v in do_ano(fonte).items() if s not in grupos}
+    linhas = sorted(paises.items(), key=lambda x: -x[1])
+    grupos_ano = {s: v for s, v in do_ano(longo).items() if s in grupos} if longo else {}
+    if int(ano) not in (longo or {"anos": []})["anos"]:
+        grupos_ano = {}
+    proj = (longo or fonte).get("primeiro_ano_projetado")
+    return {
+        **cabecalho,
+        "ano": int(ano),
+        "projecao": bool(proj and int(ano) >= proj),
+        "brasil": next(
+            (
+                {"posicao": i + 1, "de": len(linhas), "valor": _numero(v)}
+                for i, (s, v) in enumerate(linhas)
+                if s == "BRA"
+            ),
+            None,
+        ),
+        "grupos": {nomes[s]: _numero(v) for s, v in grupos_ano.items()},
+        "ranking": [{"pais": nomes.get(s, s), "iso3": s, "valor": _numero(v)} for s, v in linhas],
+    }
+
+
+def _ultimo_realizado(m: dict[str, Any]) -> int | None:
+    """O último ano que a fonte não chama de projeção (o da métrica sem projeção, o último)."""
+    fonte = m["longo"] or m["todos"]
+    proj = fonte.get("primeiro_ano_projetado")
+    anos = [a for a in fonte["anos"] if proj is None or a < proj]
+    return max(anos) if anos else None
+
+
 FERRAMENTAS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any]]] = {
     "painel": (
         "Visão geral do painel da economia brasileira: os assuntos (com a manchete e as partes "
@@ -530,8 +667,8 @@ FERRAMENTAS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any
         "Um assunto inteiro: os números de hoje (valor, unidade, data, fonte), e os ids dos "
         "gráficos e tabelas para pedir com `serie` e `tabela`. Ids: atividade, trabalho, "
         "inflacao, juros, externo, fiscal, impostos, longo-prazo, riscos, laboratorio, previsoes, "
-        "resumo (o que saiu por último contra o Focus). Estados e estatais têm ferramentas "
-        "próprias; os indicadores de alerta, a `alertas`.",
+        "resumo (o que saiu por último contra o Focus). Estados, estatais e Brasil no mundo têm "
+        "ferramentas próprias; os indicadores de alerta, a `alertas`.",
         {"id": {"type": "string"}},
         assunto,
     ),
@@ -588,6 +725,19 @@ FERRAMENTAS: dict[str, tuple[str, dict[str, Any], Callable[[dict[str, Any]], Any
             "limite": {"type": "integer", "default": 60},
         },
         estatais,
+    ),
+    "mundo": (
+        "Brasil no mundo (FMI, Penn World Table): 27 métricas (PIB, inflação, juro, dívida, "
+        "produtividade...). Sem argumentos: o catálogo, os grupos e os países de perto. Com "
+        "`metrica`: o ranking de todos os países num `ano` (o último realizado, se vazio), com "
+        "a posição do Brasil e os grupos (Mundo, G7, emergentes). Com `metrica` e `pais` "
+        "(nome ou iso3 ou grupo): a série, com a projeção marcada.",
+        {
+            "metrica": {"type": "string"},
+            "pais": {"type": "string"},
+            "ano": {"type": "integer"},
+        },
+        mundo,
     ),
     "glossario": (
         "Definição de sigla ou termo técnico (Selic, IPCA, NTN-B, resultado primário...).",
