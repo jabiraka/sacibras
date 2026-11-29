@@ -19,6 +19,7 @@ from typing import Any
 
 import httpx
 
+from sacibras import licencas
 from sacibras.anterior import SITE
 
 VERSAO_PROTOCOLO = "2024-11-05"
@@ -189,6 +190,8 @@ def assunto(args: dict[str, Any]) -> Any:
 
 def serie(args: dict[str, Any]) -> Any:
     g, sid = _achar("graficos", str(args.get("id", "")), str(args.get("assunto", "")))
+    if g.get("sem_download"):  # dado privado: na tela sim, em arquivo (e por aqui) não
+        raise ErroDeConsulta(f"'{g['id']}' não sai pelo conector. {g['sem_download']}")
     desde, ate = str(args.get("desde", "")), str(args.get("ate", "9999"))
     ultimos = int(args.get("ultimos", 0 if desde else 24))
     ids = {_norm(str(x)) for x in args.get("series", [])}
@@ -226,6 +229,8 @@ def serie(args: dict[str, Any]) -> Any:
 
 def tabela(args: dict[str, Any]) -> Any:
     t, sid = _achar("tabelas", str(args.get("id", "")), str(args.get("assunto", "")))
+    if aviso := licencas.sem_download(t["fonte"]):  # dado privado: na tela sim, em arquivo não
+        raise ErroDeConsulta(f"'{t['id']}' não sai pelo conector. {aviso}")
     return {
         "id": t["id"],
         "assunto": sid,

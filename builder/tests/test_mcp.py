@@ -362,3 +362,12 @@ def test_mundo(pasta: Path) -> None:
     assert mcp.chamar("mundo", {"metrica": "pib", "pais": "xyz"})["isError"] is True
     assert mcp.chamar("mundo", {"metrica": "pib", "ano": 1990})["isError"] is True
     assert _texto(mcp.chamar("mundo", {}))["metricas"][0]["anos"] == [2019, 2021]  # type: ignore[index]
+
+
+def test_dado_privado_nao_sai_pelo_conector(pasta: Path) -> None:
+    dados = json.loads((pasta / "inflacao.json").read_text())
+    dados["graficos"][0]["sem_download"] = "Sem download: índice privado."
+    (pasta / "inflacao.json").write_text(json.dumps(dados))
+    mcp._cache.clear()
+    r = mcp.chamar("serie", {"id": "g"})
+    assert r["isError"] is True and "privado" in r["content"][0]["text"]
