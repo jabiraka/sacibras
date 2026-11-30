@@ -64,15 +64,15 @@ def _existe(url: str) -> bool:
     ultimo: Exception | None = None
     for _ in range(rede.TENTATIVAS):
         try:
-            resposta = rede.cliente().head(url, timeout=30)
+            status = rede.perguntar(url, tempo_limite=30)
         except httpx.HTTPError as erro:
             ultimo = erro
             continue
-        if resposta.status_code == 404:
+        if status == 404:
             return False
-        if resposta.status_code == 200:
+        if status == 200:
             return True
-        ultimo = RuntimeError(f"HTTP {resposta.status_code}")
+        ultimo = RuntimeError(f"HTTP {status}")
     rede.FALHAS.append(url)
     raise FonteForaDoArError(f"REF: sem resposta de {url}: {ultimo!r}")
 

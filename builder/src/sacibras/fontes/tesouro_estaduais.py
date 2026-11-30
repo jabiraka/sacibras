@@ -19,7 +19,7 @@ from datetime import date
 
 import httpx
 
-from sacibras.rede import FonteForaDoArError, baixar, cliente
+from sacibras.rede import FonteForaDoArError, baixar, perguntar
 
 PAGINA = "https://www.tesourotransparente.gov.br/historias/empresas-estatais-do-governo"
 ARQUIVO = (
@@ -95,7 +95,7 @@ def edicao_mais_nova(hoje: date) -> int:
     é fonte fora do ar: por isso a pergunta vai direto ao cliente, sem passar por `baixar`."""
     for edicao in range(hoje.year + 1, ULTIMA_CONHECIDA, -1):
         try:
-            if cliente().head(ARQUIVO.format(edicao=edicao)).status_code == 200:
+            if perguntar(ARQUIVO.format(edicao=edicao)) == 200:
                 return edicao
         except httpx.HTTPError:
             break

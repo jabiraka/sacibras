@@ -13,6 +13,7 @@ import os
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -49,6 +50,75 @@ def cliente() -> httpx.Client:
     return _cliente
 
 
+SO_PELO_PROXY: set[str] = set()
+"""Os hosts que derrubaram a conexão nesta rodada e responderam pelo Worker: dali em diante
+vão direto por ele, sem gastar as tentativas."""
+
+
+def _token_do_actions() -> str | None:
+    """O token OIDC da execução do GitHub Actions (`permissions: id-token: write`); fora do
+    Actions, None. Vence em minutos, então é pedido a cada uso."""
+    pedido = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL", "")
+    credencial = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "")
+    if not pedido or not credencial:
+        return None
+    resposta = cliente().get(
+        f"{pedido}&audience=fa-fonte-proxy", headers={"Authorization": f"Bearer {credencial}"}
+    )
+    resposta.raise_for_status()
+    return str(resposta.json()["value"])
+
+
+def pelo_proxy(
+    metodo: str,
+    url: str,
+    *,
+    params: dict[str, str] | None = None,
+    tempo_limite: float | None = None,
+) -> httpx.Response | None:
+    """O mesmo GET (ou HEAD) pelo Worker da Cloudflare (`SB_FONTE_PROXY`), para quando o site
+    do governo derruba a conexão do runner do GitHub (Tesouro e gov.br, 20 a 30/11/2026). O
+    Worker só repassa leitura de uma lista curta de fontes oficiais. Fora do Actions, ou se
+    ele também falhar, None."""
+    base = os.environ.get("SB_FONTE_PROXY", "")
+    if not base or metodo not in ("GET", "HEAD"):
+        return None
+    try:
+        token = _token_do_actions()
+        if token is None:
+            return None
+        alvo = str(httpx.URL(url, params=params) if params else httpx.URL(url))
+        resposta = cliente().request(
+            metodo,
+            base,
+            params={"url": alvo},
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=tempo_limite or TEMPO_LIMITE,
+        )
+    except (httpx.HTTPError, OSError, KeyError, ValueError):
+        return None
+    # 401, 403 e 5xx: o Worker recusou, ou a fonte recusou também a ele.
+    if resposta.status_code in (401, 403) or resposta.status_code >= 500:
+        return None
+    SO_PELO_PROXY.add(urlsplit(url).hostname or "")
+    return resposta
+
+
+def perguntar(url: str, *, tempo_limite: float | None = None) -> int:
+    """O status de um HEAD, direto ou pelo Worker. Sem `FALHAS`: um 404 pode ser o esperado."""
+    if urlsplit(url).hostname in SO_PELO_PROXY:
+        via = pelo_proxy("HEAD", url, tempo_limite=tempo_limite)
+        if via is not None:
+            return via.status_code
+    try:
+        return cliente().head(url, timeout=tempo_limite or TEMPO_LIMITE).status_code
+    except httpx.TransportError:
+        via = pelo_proxy("HEAD", url, tempo_limite=tempo_limite)
+        if via is None:
+            raise
+        return via.status_code
+
+
 def _chave(metodo: str, url: str, params: Any, dados: Any, corpo_json: Any) -> str:
     """A chave do cache. Sem corpo JSON, a mesma de antes (o cache já gravado continua valendo)."""
     partes = [metodo, url, params, dados] + ([corpo_json] if corpo_json is not None else [])
@@ -80,17 +150,27 @@ def baixar(
         return arquivo.read_bytes()
 
     ultimo: Exception | None = None
-    for tentativa in range(TENTATIVAS):
+    # A última volta é a do Worker, e só existe se a conexão caiu nas tentativas diretas.
+    for tentativa in range(TENTATIVAS + 1):
+        ultima_volta = tentativa == TENTATIVAS
+        if ultima_volta and not isinstance(ultimo, httpx.TransportError):
+            break
         try:
-            resposta = cliente().request(
-                metodo,
-                url,
-                params=params,
-                data=dados,
-                json=corpo_json,
-                headers=cabecalhos,
-                timeout=tempo_limite or TEMPO_LIMITE,
-            )
+            resposta: httpx.Response | None = None
+            if ultima_volta or urlsplit(url).hostname in SO_PELO_PROXY:
+                resposta = pelo_proxy(metodo, url, params=params, tempo_limite=tempo_limite)
+                if resposta is None and ultima_volta:
+                    break
+            if resposta is None:
+                resposta = cliente().request(
+                    metodo,
+                    url,
+                    params=params,
+                    data=dados,
+                    json=corpo_json,
+                    headers=cabecalhos,
+                    timeout=tempo_limite or TEMPO_LIMITE,
+                )
             # 4xx que não é "tente depois" não melhora com insistência. (O 403 fica de
             # fora: há porteiro de site que recusa ao acaso e aceita na tentativa seguinte.)
             if resposta.status_code in (400, 401, 404, 451):

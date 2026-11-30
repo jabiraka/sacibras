@@ -58,6 +58,9 @@ jobs:
         working-directory: builder
         env:
           SB_CACHE_HORAS: "1"
+          # O Tesouro e o gov.br derrubam a conexão do runner (20 a 30/11/2026): o que cai vai
+          # pelo Worker, que reconhece a execução pelo token OIDC (id-token: write). Sem segredo.
+          SB_FONTE_PROXY: https://fa-fonte-proxy.logicai-lab.workers.dev/
         run: uv run --no-dev sacibras build --tolerante --falhas falhas.md
 
       # Fonte que falhou não derruba o site (--tolerante) e o número fica o do dia anterior:
