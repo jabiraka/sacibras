@@ -30,6 +30,10 @@ class Termo:
     formas: tuple[str, ...]
     elo: str = ""
     """Onde ver no painel ("#inflacao/nucleos"); vazio quando não há um lugar só."""
+    formula: str = ""
+    """A conta em uma linha, só a que o painel faz (Caio, 1/12/2026); vazio quando não há."""
+    onde: str = ""
+    """O que cada letra da fórmula quer dizer."""
 
 
 TERMOS: list[Termo] = [
@@ -144,6 +148,14 @@ TERMOS: list[Termo] = [
             "Contribuição em 12 meses",
         ),
         "#estados/mapa",
+    ),
+    Termo(
+        "deflator-do-pib",
+        "Deflator do PIB",
+        "O índice de preços de tudo o que o país produz. Separa quanto do PIB nominal cresceu "
+        "por preço e quanto por quantidade.",
+        ("deflator do PIB", "deflator implícito"),
+        formula="deflator = PIB nominal ÷ PIB real × 100",
     ),
     Termo(
         "carrego",
@@ -545,6 +557,8 @@ TERMOS: list[Termo] = [
         "O juro descontada a inflação: quanto o dinheiro rende, ou custa, em poder de compra. "
         "Juro de 14 % com inflação de 4,5 % dá juro real de cerca de 9 %.",
         ("juro real", "juros reais"),
+        formula="r = (1 + i) ÷ (1 + π) − 1",
+        onde="i: juro nominal; π: inflação. Com taxas baixas, r ≈ i − π.",
     ),
     Termo(
         "ex-post",
@@ -651,6 +665,8 @@ TERMOS: list[Termo] = [
         "prêmio pelo risco.",
         ("inflação implícita",),
         "#juros",
+        formula="π implícita = (1 + prefixado) ÷ (1 + IPCA+) − 1",
+        onde="Taxas do mesmo prazo.",
     ),
     Termo(
         "tips",
@@ -950,6 +966,8 @@ TERMOS: list[Termo] = [
         "O valor do real contra as moedas dos países com quem o Brasil comercia, descontada a "
         "inflação daqui e de lá. No índice do Banco Central, subir quer dizer real mais barato.",
         ("câmbio real efetivo", "câmbio real"),
+        formula="câmbio real = câmbio nominal × preços de lá ÷ preços daqui",
+        onde="Câmbio em reais por moeda estrangeira; subir é real mais barato.",
     ),
     Termo(
         "swap",
@@ -994,6 +1012,8 @@ TERMOS: list[Termo] = [
             "primário",
         ),
         "#fiscal",
+        formula="primário = receitas − despesas (sem os juros)",
+        onde="Positivo é superávit; negativo, déficit.",
     ),
     Termo(
         "nominal",
@@ -1072,6 +1092,11 @@ TERMOS: list[Termo] = [
         "central da sustentabilidade da dívida.",
         ("juro da dívida menos crescimento", "juro menos crescimento"),
         "#riscos/divida",
+        formula="d₁ = d₀ · (1 + i) ÷ (1 + g) − p",
+        onde=(
+            "d: dívida em % do PIB; i: juro nominal da dívida; g: crescimento nominal do PIB; "
+            "p: primário em % do PIB (superávit positivo)."
+        ),
     ),
     Termo(
         "primario-que-estabiliza",
@@ -1080,6 +1105,8 @@ TERMOS: list[Termo] = [
         "crescimento usados na conta: os de hoje, os que o governo supõe ou os do Focus.",
         ("primário que estabiliza", "estabilizar a dívida", "estabiliza a dívida"),
         "#riscos/divida",
+        formula="p* = d · (i − g) ÷ (1 + g)",
+        onde="d: dívida em % do PIB; i: juro nominal da dívida; g: crescimento nominal do PIB.",
     ),
     Termo(
         "sustentabilidade",
@@ -1135,6 +1162,7 @@ TERMOS: list[Termo] = [
         "Banco Central publica a da dívida bruta todo mês, somando os últimos 12 meses.",
         ("taxa implícita", "juro médio da dívida bruta"),
         "#riscos/divida",
+        formula="taxa implícita = juros de 12 meses ÷ saldo da dívida × 100",
     ),
     Termo(
         "compromissadas",
@@ -1783,6 +1811,8 @@ TERMOS: list[Termo] = [
         "países, para que um dólar PPC compre a mesma coisa em qualquer lugar. Serve para "
         "comparar renda.",
         ("paridade do poder de compra", "PPC"),
+        formula="taxa PPC = preço da cesta aqui ÷ preço da mesma cesta nos EUA",
+        onde="Em reais por dólar PPC.",
     ),
     Termo(
         "emergentes",
@@ -2012,6 +2042,8 @@ TERMOS: list[Termo] = [
         "negativo, sobra capacidade.",
         ("hiato do produto", "PIB potencial"),
         "#laboratorio/juro-neutro",
+        formula="hiato = (PIB − potencial) ÷ potencial × 100",
+        onde="Potencial estimado por filtro; o painel usa dois.",
     ),
     Termo(
         "regra-de-taylor",
@@ -2021,6 +2053,11 @@ TERMOS: list[Termo] = [
         "Serve de régua, não de receita.",
         ("regra de Taylor",),
         "#laboratorio/juro-neutro",
+        formula="i = r* + πᵉ + 0,5 · (πᵉ − meta) + 0,5 · hiato",
+        onde=(
+            "r*: juro neutro; πᵉ: inflação esperada em 12 meses; hiato em % do PIB "
+            "potencial. Pesos de Taylor (1993)."
+        ),
     ),
     Termo(
         "filtro-hp",
@@ -2175,11 +2212,21 @@ class Verbete(BaseModel):
     definicao: str
     formas: list[str]
     elo: str = ""
+    formula: str = ""
+    onde: str = ""
 
 
 def verbetes() -> list[Verbete]:
     return [
-        Verbete(id=t.id, nome=t.nome, definicao=t.definicao, formas=list(t.formas), elo=t.elo)
+        Verbete(
+            id=t.id,
+            nome=t.nome,
+            definicao=t.definicao,
+            formas=list(t.formas),
+            elo=t.elo,
+            formula=t.formula,
+            onde=t.onde,
+        )
         for t in TERMOS
     ]
 

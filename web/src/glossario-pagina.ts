@@ -54,6 +54,10 @@ function montar(lista: Verbete[]): HTMLElement {
       dt.id = `termo-${v.id}`;
       const dd = el("dd");
       dd.append(el("span", "glossario-def", v.definicao));
+      if (v.formula) {
+        dd.append(el("p", "formula notranslate", v.formula));
+        if (v.onde) dd.append(el("p", "formula-onde", v.onde));
+      }
       if (v.elo) {
         const elo = el("a", "glossario-elo", "Ver no painel →");
         elo.href = v.elo;

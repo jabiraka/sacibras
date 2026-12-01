@@ -139,3 +139,20 @@
   color: var(--tinta);
   background: var(--fio);
 }
+
+/* A fórmula do verbete: uma linha em destaque, a legenda embaixo (1/12/2026). */
+.formula {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tinta) 7%, transparent);
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.formula-onde {
+  margin: 4px 0 0;
+  color: var(--tinta-2);
+  font-size: 0.8125rem;
+}
