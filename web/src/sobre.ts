@@ -47,7 +47,10 @@ export function vistaSobre(conteudo: HTMLElement): void {
     ),
     bloco(
       "Achou um erro?",
-      elo("Avise no GitHub", `${REPOSITORIO}/issues`),
+      "Avise no ",
+      elo("X (@LadislauCaio)", "https://x.com/LadislauCaio"),
+      " ou no ",
+      elo("GitHub", `${REPOSITORIO}/issues`),
       ". As visitas são contadas sem cookie e sem saber quem você é.",
     ),
   );

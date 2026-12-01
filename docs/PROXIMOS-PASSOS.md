@@ -31,10 +31,10 @@ recarregar. Mais `sitemap.xml` e `robots.txt`. Cada pergunta ganhou "Compartilha
 no X", com o link da página dela (`web/src/sobre.ts`). **Contador de visitas**: GoatCounter,
 sem cookie, cada troca de tela conta (`web/src/visitas.ts`, código `sacibras`). **Sobre o
 site** (`#sobre`, no menu em Consulta, no rodapé e na busca): a iniciativa, quem faz, como
-funciona e onde avisar de erro (as issues do GitHub). **Falta o Caio**: (1) criar a conta em
+funciona e onde avisar de erro (o X e as issues do GitHub). **Falta o Caio**: (1) criar a conta em
 goatcounter.com com o código `sacibras` (antes que outro pegue; sem ela nada é contado);
-(2) completar o "Quem faz" se quiser (hoje: "Feito por Caio, por conta própria, sem
-patrocínio nem partido"; sobrenome, profissão, o perfil do X?); (3) o Google Search Console:
+(2) o contato é o X (@LadislauCaio) e as issues do GitHub, sem e-mail por
+enquanto (Caio, 01/12/2026); (3) o Google Search Console:
 cadastrar o site e mandar o `sitemap.xml` à mão (no `github.io` o `robots.txt` não vale, só
 na raiz de um domínio); (4) o domínio próprio (muda `ENDERECO` em `web/vite.config.ts` e
 `anterior.SITE`).
