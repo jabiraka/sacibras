@@ -18,6 +18,8 @@ interface Verbete {
   definicao: string;
   formas: string[];
   elo?: string;
+  formula?: string;
+  onde?: string;
 }
 
 /** Onde a palavra é sublinhada. */
@@ -158,6 +160,10 @@ function abrirBalao(v: Verbete, junto: HTMLElement): void {
   titulo.id = "balao-titulo";
   balao.setAttribute("aria-labelledby", titulo.id);
   const partes: HTMLElement[] = [fechar, titulo, el("p", "balao-texto", v.definicao)];
+  if (v.formula) {
+    partes.push(el("p", "formula notranslate", v.formula));
+    if (v.onde) partes.push(el("p", "formula-onde", v.onde));
+  }
   // "Ver no painel" só quando leva a outro lugar.
   const aqui = location.hash || "#";
   if (v.elo && !aqui.startsWith(v.elo)) {

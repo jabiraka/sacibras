@@ -41,3 +41,11 @@ def test_definicoes_curtas() -> None:
     for t in glossario.TERMOS:
         assert len(t.definicao) <= 420, t.id
         assert t.elo == "" or t.elo.startswith("#"), t.id
+
+
+def test_formulas_curtas_e_com_legenda_escrita() -> None:
+    com = [t for t in glossario.TERMOS if t.formula]
+    assert len(com) >= 10
+    for t in com:
+        assert len(t.formula) <= 80 and len(t.onde) <= 160, t.id
+        assert t.onde == "" or t.onde.endswith("."), t.id

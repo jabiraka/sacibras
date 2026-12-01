@@ -41,6 +41,8 @@ export interface Verbete {
   definicao: string;
   formas: string[];
   elo?: string;
+  formula?: string;
+  onde?: string;
 }
 
 let indice: Promise<Indexado[]> | null = null;
