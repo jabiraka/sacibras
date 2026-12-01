@@ -89,11 +89,19 @@ jobs:
               corpo,
             });
 
+      # A imagem do cartão de cada pergunta (web/scripts/paginas.mjs) sai do Chromium. Se a
+      # instalação falhar, o site sai igual, com a imagem geral (og.png) em todas.
+      - name: Navegador para as imagens das perguntas
+        continue-on-error: true
+        run: |
+          npm i -g playwright@1.63.0
+          npx -y playwright@1.63.0 install --with-deps chromium
+
       - name: Montar o site
         working-directory: web
         run: |
           npm ci
-          npm run build
+          NODE_PATH="$(npm root -g)" npm run build
 
       - uses: actions/upload-pages-artifact@v3
         with:

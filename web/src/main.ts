@@ -17,6 +17,8 @@ import { saiuPorUltimo } from "./saiu";
 import { ligarGlossario } from "./glossario";
 import { fonteComEnderecos, ligarEnderecos } from "./fontes";
 import { vistaGlossario } from "./glossario-pagina";
+import { compartilhar, vistaSobre } from "./sobre";
+import { ligarVisitas } from "./visitas";
 import { ligarTema } from "./tema";
 import { ligarNomesProprios, ligarTraducao, protegerNomeDeEstado } from "./traducao";
 import { novoDesdeAUltimaVisita, seloNovo } from "./novidades";
@@ -576,7 +578,10 @@ function montarMenu(painel: Painel): void {
   const glossario = el("a", "menu-assunto", "Glossário");
   glossario.href = "#glossario";
   glossario.dataset.assunto = "glossario";
-  consulta.append(glossario);
+  const sobre = el("a", "menu-assunto", "Sobre o site");
+  sobre.href = "#sobre";
+  sobre.dataset.assunto = "sobre";
+  consulta.append(glossario, sobre);
   menu.append(consulta);
 }
 
@@ -1047,7 +1052,7 @@ function vistaPergunta(painel: Painel, id: string, conteudo: HTMLElement): void 
   trilha.append(volta);
   topo.append(trilha, el("h2", "", item.titulo));
   const corpo = el("div", "secao-corpo");
-  corpo.append(el("p", "secao-resumo", item.resposta));
+  corpo.append(el("p", "secao-resumo", item.resposta), compartilhar(id, item.titulo));
   secao.append(topo, corpo);
   conteudo.replaceChildren(secao);
   marcarMenu(`pergunta/${id}`, "");
@@ -1135,6 +1140,7 @@ function vistaPergunta(painel: Painel, id: string, conteudo: HTMLElement): void 
 
 async function iniciar(): Promise<void> {
   const conteudo = document.getElementById("conteudo") as HTMLElement;
+  ligarVisitas();
   ligarTraducao();
   ligarTema();
   ligarNomesProprios();
@@ -1203,6 +1209,15 @@ async function iniciar(): Promise<void> {
         marcarMenu("glossario", "");
         window.scrollTo(0, 0);
       } else if (peca) document.getElementById(`termo-${peca}`)?.scrollIntoView();
+      return;
+    }
+    if (alvo === "sobre") {
+      if (vistaAtual !== "sobre" || !conteudo.firstChild) {
+        vistaAtual = "sobre";
+        vistaSobre(conteudo);
+        marcarMenu("sobre", "");
+        window.scrollTo(0, 0);
+      }
       return;
     }
     if (alvo === "pergunta" && peca) {

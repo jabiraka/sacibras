@@ -1441,6 +1441,7 @@ def montar(saida: Path) -> list[Item]:
             itens.append(_item("Pirâmide etária do estado", local, f"{h}/estado"))
     # A página com todas as palavras (revisão das telas, 15/11/2026).
     itens.append(_item("Glossário", "Consulta · todas as palavras do painel", "#glossario"))
+    itens.append(_item("Sobre", "Consulta · quem faz o site e por quê", "#sobre", "contato autor"))
     return itens
 
 

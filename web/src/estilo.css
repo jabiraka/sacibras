@@ -4317,6 +4317,18 @@ summary.menu-andar small,
   text-wrap: pretty;
 }
 
+/* Compartilhar uma pergunta (sobre.ts): o link da página dela, com o cartão. */
+.compartilhar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.compartilhar a.pilula {
+  text-decoration: none;
+}
+
 /* O que o gráfico mostra hoje, sob o título (manchetes.py). */
 .grafico-manchete {
   margin: 4px 0 2px;

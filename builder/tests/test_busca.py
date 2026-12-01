@@ -33,7 +33,7 @@ def test_indice_le_os_json_gravados(tmp_path: Path) -> None:
     }
     for nome, dados in [("painel", painel), ("juros", juros), ("estados", estados)]:
         (tmp_path / f"{nome}.json").write_text(json.dumps(dados), encoding="utf-8")
-    assert busca.gravar(tmp_path) == 8  # a seção sem JSON fica de fora; o glossário entra
+    assert busca.gravar(tmp_path) == 9  # a seção sem JSON fica de fora; glossário e Sobre entram
     itens = {i["h"]: i for i in json.loads((tmp_path / "busca.json").read_text("utf-8"))}
     assert set(itens) == {
         "#juros",
@@ -44,6 +44,7 @@ def test_indice_le_os_json_gravados(tmp_path: Path) -> None:
         "#estados/m-icms",
         "#estados/uf-RJ",
         "#glossario",
+        "#sobre",
     }
     assert "copom" in itens["#juros/c-selic-meta"]["p"]
     assert itens["#estados/uf-RJ"]["o"] == "Estados · RJ"

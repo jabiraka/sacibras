@@ -122,7 +122,8 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   "estimativa nossa". São dez perguntas, o teto do teste. A tela (`#pergunta/<id>`) abre a primeira
   explicação e guarda as outras atrás do clique. **Peça nova nos Dados diz a que pergunta
   responde**; se não responde a nenhuma, pense duas vezes antes de pôr. Pergunta nova ganha
-  as palavras de busca em `palavras`.
+  as palavras de busca em `palavras`. Cada pergunta sai também como página própria (`pergunta/<id>/`, com a
+  imagem do cartão do X e do WhatsApp; `web/scripts/paginas.mjs`), sem nada a fazer.
 - **Perguntas por tema, sem teto para o total** (Caio, 19/11/2026: *"podemos incluir mais
   perguntas com o tempo, entao é bom ter uma sessão própria ou organizar melhor as perguntas
   dentro dos temas"*): cada pergunta tem tema em `perguntas.TEMA_DE` (os temas e a ordem em

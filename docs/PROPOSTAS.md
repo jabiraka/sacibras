@@ -347,6 +347,19 @@ o IPCA-15 no gráfico dos outros índices. Fica:
   - o mapa, a 1280 px, ocupa meia largura e o resto fica vazio; as siglas dos estados
     pequenos (RN, PB, PE, AL, SE, ES, RJ, DF) somem ou se sobrepõem.
 
+## Divulgação e dinheiro (conversa de 01/12/2026)
+
+- **Monetizar: por enquanto não.** Sem público, anúncio rende pouco e põe em dúvida a
+  isenção num site de temas politizados; a Fecomercio não publica licença. Se houver público:
+  doação (apoia.se, GitHub Sponsors) ou serviço à parte, com o site aberto.
+- **Um MCP do sacibras** (ideia do Caio): as perguntas, os números e as séries com fonte e data,
+  servidos a quem usa IA. Promissor como vitrine e para ganhar uso, fraco para cobrar já:
+  o BC e o IBGE têm API aberta e qualquer um faz um MCP em cima delas. O que só o sacibras tem
+  é a curadoria (unidade, fonte, data, "cálculo próprio" dito, a resposta das perguntas).
+  Antes de cobrar, medir se alguém usa. Cuidado com a licença: dado privado (`exporta=False`)
+  não sai pelo MCP.
+- **"Relida em" visível em cada pergunta** (`perguntas.LIDAS_EM` já tem a data).
+
 ## Em espera
 
 - **Selo "dado anterior"** na peça mantida (`mantidos` já está no `painel.json`).

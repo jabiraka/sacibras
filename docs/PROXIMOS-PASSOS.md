@@ -4,7 +4,7 @@
 aberto: o que foi feito sai (a história está no git), as ideias em espera ficam no
 [PROPOSTAS](PROPOSTAS.md) e os limites conhecidos no [PLANO](PLANO.md#12-limites-conhecidos).
 
-Última atualização: 29/11/2026 (as emendas parlamentares: em Contas públicas › Receita e gasto, em Estados e a pergunta nova; as duas perguntas das estatais viraram uma; antes, o PNG da tabela sai a 1200 px com a letra ampliada e o rótulo quebrado em linhas, só com a nota curta; botão "Barras" nas tabelas só de número; agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta da tarifa zero; antes, a do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
+Última atualização: 01/12/2026 (a divulgação: uma página por pergunta para o Google e o X, o contador de visitas e o Sobre; antes, as emendas parlamentares: em Contas públicas › Receita e gasto, em Estados e a pergunta nova; as duas perguntas das estatais viraram uma; antes, o PNG da tabela sai a 1200 px com a letra ampliada e o rótulo quebrado em linhas, só com a nota curta; botão "Barras" nas tabelas só de número; agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta da tarifa zero; antes, a do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
 fora do Brasil; uma segunda olhou todas as telas a 390 e 1280 px e a busca com 65 termos (o
 que ficou está no [PROPOSTAS](PROPOSTAS.md), "Achados da revisão das telas"). Depois entrou a
 Penn World Table (Demografia › Eficiência (PTF), com a PTF estendida até 2025 por conta nossa
@@ -20,6 +20,24 @@ a tabela "PIB por componente" ganhou a lista de trimestre ou ano com os pontos q
 a dica dos gráficos usa a unidade curta e o "Quanto rendeu" abre com CDI e dólar e a pessoa
 escolhe o resto. Em Estados, o mapa e o ranking ganharam a lista do período (trimestre, ano
 ou mês) em treze métricas além do PIB; as que faltam estão no [PROPOSTAS](PROPOSTAS.md).
+
+**01/12/2026, pronto para divulgar** (Caio: *"Faça 1), 2), 3) deixe super simples, falando
+sobre mim e que o projeto é uma iniciativa para trazer mais transparência ao debate público"*;
+divulgação pelo X). **Uma página por pergunta** (`web/scripts/paginas.mjs`, plugin no fim do
+`vite build`): `pergunta/<id>/` com título, descrição, `canonical` e a resposta já no HTML, e a
+imagem do cartão com a pergunta (`og/<id>.png`, feita no Chromium; o Actions instala o
+Playwright e, se falhar, fica o `og.png` geral); quem abre cai em `#pergunta/<id>` sem
+recarregar. Mais `sitemap.xml` e `robots.txt`. Cada pergunta ganhou "Compartilhar" e "Postar
+no X", com o link da página dela (`web/src/sobre.ts`). **Contador de visitas**: GoatCounter,
+sem cookie, cada troca de tela conta (`web/src/visitas.ts`, código `sacibras`). **Sobre o
+site** (`#sobre`, no menu em Consulta, no rodapé e na busca): a iniciativa, quem faz, como
+funciona e onde avisar de erro (as issues do GitHub). **Falta o Caio**: (1) criar a conta em
+goatcounter.com com o código `sacibras` (antes que outro pegue; sem ela nada é contado);
+(2) completar o "Quem faz" se quiser (hoje: "Feito por Caio, por conta própria, sem
+patrocínio nem partido"; sobrenome, profissão, o perfil do X?); (3) o Google Search Console:
+cadastrar o site e mandar o `sitemap.xml` à mão (no `github.io` o `robots.txt` não vale, só
+na raiz de um domínio); (4) o domínio próprio (muda `ENDERECO` em `web/vite.config.ts` e
+`anterior.SITE`).
 
 **26/11/2026, a pergunta "Quanto custaria o ônibus de graça?"** (Caio: *"há uma discussão
 sobre deixar os ônibus ou trens gratuitos de finais de semana, ou todos os dias [...] meça
