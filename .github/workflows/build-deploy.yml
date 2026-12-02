@@ -7,7 +7,13 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "40 12 * * 1-5" # 9h40: depois do IBGE (9h) e do Focus (segunda, 8h25)
+    # O GitHub atrasa ou pula agendamento (em 02/12/2026 a rodada de 9h40 não saiu e o PIB do
+    # 3º tri, divulgado às 9h, ficou fora do ar). Por isso há várias rodadas depois das 9h do
+    # IBGE e do Focus (segunda, 8h25), separadas o bastante para uma não cancelar a outra.
+    - cron: "17 12 * * 1-5" # 9h17
+    - cron: "47 12 * * 1-5" # 9h47
+    - cron: "37 13 * * 1-5" # 10h37
+    - cron: "37 14 * * 1-5" # 11h37
     - cron: "0 22 * * 1-5" # 19h: depois do fechamento do mercado
 
 permissions:
