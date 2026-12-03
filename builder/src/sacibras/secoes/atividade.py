@@ -5,9 +5,9 @@ from __future__ import annotations
 from datetime import date
 
 from sacibras import contas
-from sacibras.fontes import bcb_focus, fmi, ibge_projecao, ibge_sidra
+from sacibras.fontes import bcb_focus, cni, fmi, ibge_projecao, ibge_sidra
 from sacibras.modelos import decomposicoes
-from sacibras.schema import Cartao, Grafico, LinhaTabela, Secao, Tabela, VisaoTabela
+from sacibras.schema import Cartao, Grafico, LinhaRef, LinhaTabela, Secao, Tabela, VisaoTabela
 from sacibras.secoes import produtividade
 from sacibras.secoes.base import Contexto, br, cartao, grafico, periodo, serie
 from sacibras.tipos import Ponto
@@ -787,6 +787,12 @@ def montar(ctx: Contexto) -> Secao:
             graficos.append(g_hab)
     except Exception as erro:  # a conta a mais não derruba a seção
         print(f"  aviso: atividade sem o PIB por habitante: {str(erro)[:120]}")
+    try:
+        g_icei = grafico_icei(inicio)
+        if g_icei:
+            graficos.append(g_icei)
+    except Exception as erro:  # a fonte a mais não derruba a seção
+        print(f"  aviso: atividade sem o ICEI da CNI: {str(erro)[:120]}")
     resumo = (
         f"O PIB cresceu {br(tt[-1][1])} % no {trimestre} contra o trimestre anterior e "
         f"{br(aa[-1][1])} % contra um ano antes; em quatro trimestres acumula "
@@ -800,4 +806,30 @@ def montar(ctx: Contexto) -> Secao:
         graficos=graficos,
         tabelas=tabelas,
         gerado_em=ctx.agora(),
+    )
+
+
+def grafico_icei(inicio: date) -> Grafico | None:
+    """O ICEI da CNI e os dois componentes (condições atuais e expectativas), desde `inicio`.
+
+    Responde "a indústria está confiante?": mais de 50 é confiança. É pesquisa de opinião, não
+    produção: a PIM-PF (Indústria, varejo e serviços) diz o que de fato se produziu."""
+    series = cni.icei()
+    if not series["icei"]:
+        return None
+    return grafico(
+        "icei",
+        "Confiança do empresário industrial (ICEI)",
+        [
+            serie("icei", "ICEI", series["icei"], desde=inicio),
+            serie("atuais", "Condições atuais", series["atuais"], desde=inicio),
+            serie("expectativas", "Expectativas", series["expectativas"], desde=inicio),
+        ],
+        unidade="pontos (0 a 100)",
+        casas=1,
+        periodicidade="M",
+        janela_anos=10,
+        linhas=[LinhaRef(valor=50, rotulo="50 (acima, confiança)")],
+        fonte=cni.FONTE,
+        nota="Pesquisa de opinião com as empresas. Acima de 50, confiança; abaixo, falta dela.",
     )

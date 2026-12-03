@@ -234,6 +234,15 @@ LEITURAS: list[Leitura] = [
         "fecomercio.com.br e o catálogo do BC (série 4393): ver se a Fecomercio publicou "
         "termo de uso dos dados. Uma vez por ano.",
     ),
+    Leitura(
+        "Termos de uso da CNI (ICEI, na tela sem download)",
+        "licencas.CNI",
+        date(2026, 12, 3),
+        date(2027, 12, 3),
+        "portaldaindustria.com.br (rodapé da página inicial) e a página do ICEI: ver se a CNI "
+        "publicou termo de uso dos dados; se deixar reproduzir, trocar `exporta`. Uma vez "
+        "por ano.",
+    ),
     # ------------------------------------------------------------- impostos
     Leitura(
         "Reforma do consumo, ano a ano (EC 132 e LC 214)",

@@ -266,6 +266,15 @@ TERMOS: list[Termo] = [
         ("PIM-PF", "PMC", "PMS", "PIM"),
         "#atividade/mes-a-mes",
     ),
+    Termo(
+        "icei",
+        "ICEI",
+        "O Índice de Confiança do Empresário Industrial, da CNI: uma pesquisa mensal com as "
+        "empresas da indústria, de 0 a 100. Acima de 50, os empresários estão confiantes; "
+        "abaixo, não.",
+        ("ICEI", "confiança do empresário industrial"),
+        "#atividade/mes-a-mes",
+    ),
     # ---------------------------------------------------------------- trabalho
     Termo(
         "desocupacao",

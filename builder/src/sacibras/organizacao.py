@@ -705,10 +705,11 @@ AGRUPAR: dict[str, dict[str, Agrupar]] = {
             },
         ),
         "mes-a-mes": Agrupar(
-            graficos={"setores-mensais": ["confianca"]},
+            graficos={"setores-mensais": ["confianca", "icei"]},
             rotulos={
                 "setores-mensais": "Indústria, varejo e serviços",
                 "confianca": "Confiança do consumidor",
+                "icei": "Confiança da indústria",
             },
         ),
         "investimento": Agrupar(

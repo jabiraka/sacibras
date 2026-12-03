@@ -144,7 +144,33 @@ B3 = Licenca(
     citacao="B3",
 )
 
-LICENCAS: list[Licenca] = [PWT, FGV_IBRE, FECOMERCIO, B3]
+CNI = Licenca(
+    dono="Confederação Nacional da Indústria (CNI, Sistema Indústria)",
+    licenca="Sem termo de uso de dados publicado; todos os direitos reservados",
+    termos=(
+        "portaldaindustria.com.br/estatisticas/icei-indice-de-confianca-do-empresario-"
+        "industrial/ e /sondagem-industrial/; cni.portaldaindustria.com.br/pt/"
+        "politica-de-privacidade (procurado em 03/12/2026)"
+    ),
+    trecho=(
+        'As páginas do ICEI e da Sondagem Industrial só dizem "©Copyright 2024. Sistema '
+        'Indústria. Todos os direitos reservados."; não há cláusula de reprodução, de '
+        "redistribuição nem de citação, nem licença aberta. O download da série (XLSX) é livre, "
+        "sem cadastro. A política de privacidade (atualizada em 15/12/2022) trata só de dado "
+        "pessoal. O rodapé da página inicial não pôde ser lido."
+    ),
+    lida_em=date(2026, 12, 3),
+    exporta=False,
+    decisao=(
+        'Caio, 03/12/2026: "Pode incluir o CNI com citação, sem problemas." Vai à tela com a '
+        "fonte; sem CSV nem PNG, pela regra do dado privado, até a CNI dizer que pode."
+    ),
+    marca=r"\bCNI\b",
+    motivo="índice da CNI, entidade privada que não publica licença de uso",
+    citacao="CNI",
+)
+
+LICENCAS: list[Licenca] = [PWT, FGV_IBRE, FECOMERCIO, B3, CNI]
 
 
 def nao_mostra(fonte: str) -> str:

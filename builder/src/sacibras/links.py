@@ -213,6 +213,12 @@ REGRAS: list[Regra] = [
         nome="ONS, energia armazenada",
         url="https://www.ons.org.br/Paginas/resultados-da-operacao/historico-da-operacao/energia_armazenada.aspx",
     ),
+    # Aberta em 03/12/2026: a página do ICEI, com a série recente em XLSX.
+    Regra(
+        padrao=r"CNI, Índice de Confiança do Empresário Industrial",
+        nome="CNI, ICEI",
+        url="https://www.portaldaindustria.com.br/estatisticas/icei-indice-de-confianca-do-empresario-industrial/",
+    ),
     Regra(
         padrao=r"Novo Caged",
         nome="Novo Caged (MTE)",

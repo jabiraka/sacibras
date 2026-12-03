@@ -5,7 +5,7 @@ virar código; o que fica pronto sai (a história está no git e no
 [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md) da época). A ordem do que fazer agora fica no
 [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md).
 
-Última atualização: 29/11/2026 (as emendas parlamentares; antes, 20/11, os indicadores clássicos que ficaram em espera).
+Última atualização: 03/12/2026 (o ICEI da CNI e o que ficou do PMI; antes, 29/11, as emendas parlamentares; antes, 20/11, os indicadores clássicos que ficaram em espera).
 Na primeira sessão da nuvem de 15/11 entrou quase tudo o que estava aqui (PIB pela oferta e demanda privada, ciclos da Selic alinhados, riscos de mercado, dívida
 e jurídicos, estados com CAPAG, limites, previdência, exportações, RRF/Propag e capitais,
 séries novas em mercados, mundo, setor externo, trabalho, pobreza, demografia e impostos,
@@ -22,6 +22,28 @@ A v1 está no site ([PROPOSTA-EMENDAS](PROPOSTA-EMENDAS.md)). Falta:
 - Partido na época do pagamento (hoje é o mais recente).
 - Conferir o pago de 2024 contra o SIGA Brasil.
 - Gráfico em pontos por função, no lugar das barras empilhadas.
+
+## PMI e antecedentes da indústria (sessão de 03/12/2026)
+
+Pergunta do Caio: *"Temos o PMI?"* Entrou o ICEI da CNI (Atividade › Indicadores do mês, atrás
+de "Indústria, varejo e serviços"; `fontes/cni.py`, licença em `licencas.CNI`). Ficou de fora:
+
+- **PMI da S&P Global**: dado pago e com marca registrada; os termos (pmi.spglobal.com e a
+  política de citação da S&P Global Market Intelligence) deram 403 da nuvem, então a licença
+  não foi lida. Só entra com a licença lida (abrir no navegador) ou autorização da S&P.
+- **Focus de produção industrial**: o BC parou de coletar em 13/09/2021 (testado em
+  03/12/2026); por isso a indústria também não entra no "Saiu por último".
+- **Utilização da capacidade (FGV, SGS 28561)**: vedada (`licencas.FGV_IBRE`).
+- **Carga de energia (ONS, CC BY)**: testada como antecedente e descartada: correlação do
+  crescimento em 12 meses com a PIM-PF de 0,17 (2012–2026, sem 2020–21) a 0,37 (2022–2026), e
+  em set/2026 a carga subiu 4,3 % com a indústria em −2,5 %. O arquivo mensal só vai até
+  09/2026 (out e nov zerados).
+- **EPE (consumo industrial) e ANP (vendas de diesel)**: a EPE só tem resenha em PDF; o
+  endereço da ANP que tentei deu 404. Não testados a fundo.
+- **Sondagem Industrial da CNI** (utilização da capacidade da própria CNI, emprego, estoques):
+  mesma página e mesma licença do ICEI; entra se o Caio quiser.
+- **ICEI sem download**: a CNI não diz que pode reproduzir. Trocar `exporta` se ela
+  responder.
 
 ## Fora, por decisão do Caio
 

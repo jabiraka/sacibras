@@ -95,6 +95,7 @@ SINONIMOS: dict[str, list[str]] = {
     "taxa de investimento": ["fbcf", "formacao bruta de capital", "investimento produtivo"],
     "taxa de poupanca": ["poupanca do pais", "poupanca nacional", "saving rate", "poupanca bruta"],
     "industria": ["producao industrial", "fabricas", "pim"],
+    "icei": ["confianca da industria", "empresario industrial", "cni", "sondagem industrial"],
     "varejo": ["comercio", "vendas", "consumo", "lojas", "pmc"],
     "servicos": ["pms", "setor de servicos"],
     "desocupacao": ["desemprego", "emprego", "pnad", "taxa de desemprego", "mercado de trabalho"],

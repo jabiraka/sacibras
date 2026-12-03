@@ -46,7 +46,7 @@ def test_toda_serie_com_origem_privada_tem_licenca_registrada() -> None:
 
 def test_cada_licenca_tem_o_trecho_lido_e_a_data() -> None:
     for x in licencas.LICENCAS:
-        assert x.trecho and x.termos and x.lida_em <= date(2026, 11, 15)
+        assert x.trecho and x.termos and x.lida_em <= date(2026, 12, 3)
         assert x.exporta or x.motivo
 
 
@@ -73,3 +73,12 @@ def test_o_que_a_licenca_nao_deixa_mostrar_nem_vai_a_tela() -> None:
     assert licencas.tirar_o_que_nao_pode(secao) == ["x", "ibov"]
     assert [g.id for g in secao.graficos] == ["icc"]
     assert not licencas.B3.mostra and licencas.B3.decisao.startswith("Caio, 25/11/2026")
+
+
+def test_cni_vai_a_tela_com_a_fonte_e_sem_download() -> None:
+    """Caio, 03/12/2026: pode incluir o ICEI da CNI com citação; sem termo publicado, sem CSV."""
+    fonte = "CNI, Índice de Confiança do Empresário Industrial (ICEI)"
+    assert licencas.nao_mostra(fonte) == ""
+    assert licencas.sem_download(fonte).startswith("Sem download:")
+    assert licencas.CNI.mostra and not licencas.CNI.exporta
+    assert licencas.CNI.decisao.startswith("Caio, 03/12/2026")
