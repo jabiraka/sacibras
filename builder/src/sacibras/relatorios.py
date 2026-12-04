@@ -139,26 +139,27 @@ class Elasticidade:
     bruta: float
 
 
-# Nota para a imprensa "Estatísticas fiscais" de 29/10/2026 (dados de set/2026), seção 3,
-# quadro "Elasticidades da DLSP e DBGG" (o quadro é imagem no PDF; lido em 14/11/2026 em
+# Nota para a imprensa "Estatísticas fiscais" de 30/11/2026 (dados de out/2026), seção 3,
+# quadro "Elasticidades da DLSP e DBGG" (o quadro é imagem no PDF; lido em 04/12/2026 em
 # bcb.gov.br/content/estatisticas/hist_estatisticasfiscais/, arquivo
-# 202610_Texto_de_estatisticas_fiscais.pdf):
-#   Desvalorização de 1% na taxa de câmbio:   DLSP -0,07 p.p. PIB; DBGG 0,07
-#   Redução de 1 p.p. na taxa Selic:          DLSP -0,53;          DBGG -0,48
+# 202611_Texto_de_estatisticas_fiscais.pdf; na nota anterior, de 29/10, o dólar na DBGG era
+# 0,07 e a Selic, -0,48):
+#   Desvalorização de 1% na taxa de câmbio:   DLSP -0,07 p.p. PIB; DBGG 0,08
+#   Redução de 1 p.p. na taxa Selic:          DLSP -0,53;          DBGG -0,49
 #   Redução de 1 p.p. nos índices de preços:  DLSP -0,16;          DBGG -0,15
 # Notas do quadro: "2/ Impactos são simétricos no caso de valorização cambial, redução de taxa
 # Selic e aumento de índices de preços. 3/ Variação mantida por doze meses."
 # Aqui Selic e preços vão como ALTA (o sinal trocado, pela simetria da nota 2).
 # LER DE NOVO todo mês: o BC atualiza o quadro a cada nota.
-ELASTICIDADES_EM = date(2026, 9, 1)
+ELASTICIDADES_EM = date(2026, 10, 1)
 ELASTICIDADES = [
-    Elasticidade("Dólar 1 % mais caro", -0.07, 0.07),
-    Elasticidade("Selic 1 pp mais alta, por 12 meses", 0.53, 0.48),
+    Elasticidade("Dólar 1 % mais caro", -0.07, 0.08),
+    Elasticidade("Selic 1 pp mais alta, por 12 meses", 0.53, 0.49),
     Elasticidade("Índices de preços 1 pp mais altos, por 12 meses", 0.16, 0.15),
 ]
 ELASTICIDADE_DOLAR, ELASTICIDADE_SELIC, ELASTICIDADE_PRECOS = ELASTICIDADES
 FONTE_ELASTICIDADES = (
-    "Banco Central, nota para a imprensa Estatísticas fiscais de 29/10/2026, quadro "
+    "Banco Central, nota para a imprensa Estatísticas fiscais de 30/11/2026, quadro "
     "Elasticidades da DLSP e DBGG"
 )
 

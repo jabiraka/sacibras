@@ -162,8 +162,8 @@ LEITURAS: list[Leitura] = [
     Leitura(
         "Elasticidades da dívida (nota fiscal do BC)",
         "relatorios.ELASTICIDADES",
-        date(2026, 11, 14),
-        date(2026, 12, 3),
+        date(2026, 12, 4),
+        date(2027, 1, 4),
         "Nota 'Estatísticas fiscais' do BC, seção 3 (sai no fim de cada mês). Todo mês.",
     ),
     Leitura(

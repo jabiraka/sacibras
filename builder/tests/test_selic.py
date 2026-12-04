@@ -85,15 +85,15 @@ def test_corte_de_1_pp_sobe_a_inflacao_e_o_dolar_e_alivia_a_divida() -> None:
     assert e.ipca == pytest.approx(0.27) and e.ipca_outro_modelo == pytest.approx(0.24)
     assert e.dolar == pytest.approx(1.90)
     assert e.dolar_faixa == pytest.approx((0.77, 3.22))
-    # Juros −0,48; dólar 1,9 % × 0,07; inflação 0,27 × 0,15.
-    assert e.divida_pelos_juros == pytest.approx(-0.48)
-    assert e.divida_pelo_dolar == pytest.approx(0.133)
+    # Juros −0,49; dólar 1,9 % × 0,08; inflação 0,27 × 0,15.
+    assert e.divida_pelos_juros == pytest.approx(-0.49)
+    assert e.divida_pelo_dolar == pytest.approx(0.152)
     assert e.divida_pela_inflacao == pytest.approx(0.0405)
-    assert e.divida == pytest.approx(-0.3065)
+    assert e.divida == pytest.approx(-0.2975)
     # As faixas de 90 % do BC: a ponta de mais efeito na inflação é o triplo da de menos.
     assert e.ipca_faixa == pytest.approx((0.17, 0.52))
-    # Dívida: juros sem faixa, mais as pontas do dólar (× 0,07) e da inflação (× 0,15).
-    assert e.divida_faixa == pytest.approx((-0.48 + 0.0539 + 0.0255, -0.48 + 0.2254 + 0.078))
+    # Dívida: juros sem faixa, mais as pontas do dólar (× 0,08) e da inflação (× 0,15).
+    assert e.divida_faixa == pytest.approx((-0.49 + 0.0616 + 0.0255, -0.49 + 0.2576 + 0.078))
     assert e.divida_faixa[0] < e.divida < e.divida_faixa[1]
 
 
@@ -148,8 +148,8 @@ def test_o_simulador_da_selic_vai_para_a_parte_dele() -> None:
         faixa_do_ipca="faixa de 90 % do BC",
         dolar_por_pp=r.DOLAR_POR_PP_DE_SELIC,
         dolar_por_pp_faixa=r.DOLAR_POR_PP_DE_SELIC_FAIXA,
-        divida_por_pp_de_selic=0.48,
-        divida_por_1_de_dolar=0.07,
+        divida_por_pp_de_selic=0.49,
+        divida_por_1_de_dolar=0.08,
         divida_por_pp_de_precos=0.15,
         pib_em_reais=13000.0,
         fonte="x",
