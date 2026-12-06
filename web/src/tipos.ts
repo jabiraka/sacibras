@@ -431,8 +431,6 @@ export interface MetricaMundo {
   valores: Record<string, (number | null)[]>;
   /** Por país e ano: null é dado do ano; "projecao" e "nowcast" são estimativa da fonte. */
   estimativas?: Record<string, (string | null)[]>;
-  /** O mesmo número do Brasil por outra fonte, um valor por ano de `anos`. */
-  referencia?: { nome: string; fonte: string; valores: (number | null)[] } | null;
 }
 
 export interface GrupoMundo {

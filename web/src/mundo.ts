@@ -452,7 +452,6 @@ export function montarMundo(m: Mundo): HTMLElement {
       for (let i = marcas.length - 1; i >= 0 && marcas[i] !== null; i--) inicio = i;
       return inicio >= 0 && anosDe[inicio] !== undefined ? `${anosDe[inicio]}-01-01` : null;
     };
-    const referencia = metrica.referencia;
     const g: Grafico = {
       id: `mundo-${metrica.id}`,
       titulo: `${metrica.nome}: o Brasil e os escolhidos`,
@@ -474,24 +473,12 @@ export function montarMundo(m: Mundo): HTMLElement {
           cor: casa,
           pontos: serieDe(iso),
         })),
-        ...(referencia && casas.has("BRA")
-          ? [
-              {
-                id: "BRA-referencia",
-                nome: referencia.nome,
-                papel: "realizado" as const,
-                tracejado_desde: null,
-                cor: 5,
-                pontos: metrica.anos.map((a, i): [string, number | null] => [`${a}-01-01`, referencia.valores[i] ?? null]),
-              },
-            ]
-          : []),
       ],
       faixa: null,
       intervalos: [],
       linhas: [],
       janela_anos: 20,
-      fonte: referencia && casas.has("BRA") ? `${metrica.fonte}; ${referencia.fonte}` : metrica.fonte,
+      fonte: metrica.fonte,
       nota: "",
       largura: "inteira",
     };

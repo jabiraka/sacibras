@@ -21,7 +21,6 @@ from sacibras.fontes import (
     banco_mundial_pip,
     bis,
     fmi,
-    ipeadata,
     ocde_juros,
     ocde_receita,
     pnud,
@@ -29,7 +28,7 @@ from sacibras.fontes import (
     tesouro_direto,
 )
 from sacibras.modelos import risco
-from sacibras.schema import GrupoMundo, MetricaMundo, Mundo, MundoPaises, Pais, ReferenciaMundo
+from sacibras.schema import GrupoMundo, MetricaMundo, Mundo, MundoPaises, Pais
 from sacibras.secoes.base import Contexto, br
 from sacibras.tipos import Ponto
 
@@ -699,15 +698,14 @@ METRICAS_SOCIAIS_BM: list[tuple[str, str, str, str, str, int, bool | None]] = [
         False,
     ),
 ]
-# (id, linha em US$ por dia, nome, descrição, série nacional do Ipea para o Brasil)
-METRICAS_PIP: list[tuple[str, float, str, str, str]] = [
+# (id, linha em US$ por dia, nome, descrição)
+METRICAS_PIP: list[tuple[str, float, str, str]] = [
     (
         "pobreza_extrema",
         3.0,
         "Pobreza extrema (US$ 3,00/dia)",
         "Parte da população com menos de US$ 3,00 por dia, em dólares de mesmo poder de "
         "compra de 2021: a linha de pobreza extrema do Banco Mundial.",
-        "PNADS_PERCPOBRE300",
     ),
     (
         "pobreza_830",
@@ -715,12 +713,12 @@ METRICAS_PIP: list[tuple[str, float, str, str, str]] = [
         "Pobreza (US$ 8,30/dia)",
         "Parte da população com menos de US$ 8,30 por dia (PPC de 2021): a linha dos países "
         "de renda média-alta, como o Brasil.",
-        "PNADS_PERCPOBRE830",
     ),
 ]
 NOTA_PIP = (
     " Onde não há pesquisa no ano, é estimativa do Banco Mundial: projeção a partir das "
-    "pesquisas e das contas nacionais, e o ano mais novo é nowcast."
+    "pesquisas e das contas nacionais, e o ano mais novo é nowcast. Na Argentina, a pesquisa "
+    "cobre só as cidades."
 )
 NOTA_PESQUISA = (
     " Vem de pesquisas de domicílio: país sem pesquisa no ano fica em branco, e a pesquisa "
@@ -751,7 +749,6 @@ def metricas_sociais(
     bm: dict[str, dict[str, list[float | None]]],
     hdr: pnud.PorPais,
     pip: dict[str, banco_mundial_pip.PorPais] | None = None,
-    nacional: dict[str, dict[int, float]] | None = None,
 ) -> list[MetricaMundo]:
     """IDH, pobreza e desigualdade dos `paises` nos `anos`. `bm` é {indicador do Banco
     Mundial: {ISO3: valor por ano}} e `hdr` o CSV do PNUD; os últimos anos ralos saem."""
@@ -804,7 +801,7 @@ def metricas_sociais(
                 valores=valores,
             )
         )
-    for id, _linha, nome, descricao, codigo_ipea in METRICAS_PIP:
+    for id, _linha, nome, descricao in METRICAS_PIP:
         do_pip = (pip or {}).get(id, {})
         valores_pip: dict[str, list[float | None]] = {}
         marcas: dict[str, list[str | None]] = {}
@@ -819,14 +816,6 @@ def metricas_sociais(
         if not valores_pip:
             continue
         anos_m, valores_pip = sem_anos_vazios(anos, valores_pip)
-        referencia = None
-        ipea = (nacional or {}).get(id)
-        if ipea and "BRA" in valores_pip:
-            referencia = ReferenciaMundo(
-                nome="Brasil, PNAD Contínua (Ipea)",
-                fonte=f"Ipea, a partir da PNAD Contínua do IBGE ({codigo_ipea})",
-                valores=[round(ipea[a], 2) if a in ipea else None for a in anos_m],
-            )
         saida.append(
             MetricaMundo(
                 id=id,
@@ -839,7 +828,6 @@ def metricas_sociais(
                 anos=anos_m,
                 valores=valores_pip,
                 estimativas={iso: marcas[iso][: len(anos_m)] for iso in valores_pip},
-                referencia=referencia,
             )
         )
     return saida
@@ -857,15 +845,9 @@ def _sociais(ctx: Contexto, paises: list[str], anos: list[int]) -> list[MetricaM
             id: banco_mundial_pip.pobreza(linha, anos[0], anos[-1])
             for id, linha, *_ in METRICAS_PIP
         }
-        nacional: dict[str, dict[int, float]] = {}
-        for id, *_, codigo_ipea in METRICAS_PIP:
-            with contextlib.suppress(Exception):  # sem o Ipea, só não há a referência
-                nacional[id] = {
-                    d.year: v for d, v in ipeadata.serie(codigo_ipea, date(anos[0], 1, 1))
-                }
-        ctx.memo[chave] = (bm, pip, nacional)
-    bm, pip, nacional = ctx.memo[chave]
-    return metricas_sociais(paises, anos, bm, pnud.dados(), pip, nacional)
+        ctx.memo[chave] = (bm, pip)
+    bm, pip = ctx.memo[chave]
+    return metricas_sociais(paises, anos, bm, pnud.dados(), pip)
 
 
 def _carga_tributaria(ctx: Contexto, inicio: int) -> dict[str, dict[int, float]]:

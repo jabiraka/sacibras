@@ -28,12 +28,14 @@ Brasil até 2023) para a API da Plataforma de Pobreza do Banco Mundial (`fontes/
 **projeção** (interpolada ou extrapolada das pesquisas com as contas nacionais) ou **nowcast**
 (`MetricaMundo.estimativas`). Na tela (`mundo.ts`): "(projeção)" e "(nowcast)" no nome do país no
 ranking e na dica, itálico na tabela e tracejado no gráfico a partir do trecho final de
-estimativa de cada país. **Brasil por fonte nacional** (`MetricaMundo.referencia`): a PNAD
-Contínua pelo Ipea (PNADS_PERCPOBRE830 e 300) entra como linha ao lado, com a fonte no rodapé.
-**Atenção, a diferença é grande**: em 2024, 26,6 % (Ipea) contra 20,6 % (Banco Mundial) abaixo de
-US$ 8,30, e 4,8 % contra 3,0 % abaixo de US$ 3,00; métodos de renda e deflator diferentes, e a
-tela mostra as duas sem escolher. Gini e renda do topo seguem nos anos de pesquisa (WDI). Olhado a
-390 px; **falta o Caio olhar** a 1280 px e a decisão: em 2026 quase todo país é nowcast, então o
+estimativa de cada país. **Sem o Brasil por fonte nacional** (Caio: *"pode tirar o Brasil, PNAD contínua do brasil no
+mundo, vamos manter as fontes lá mesmo"*): a linha do Ipea que entrou no mesmo dia saiu; a PNAD
+fica em Trabalho e renda (em 2024, 26,6 % do Ipea contra 20,6 % do Banco Mundial abaixo de
+US$ 8,30, por método de renda e deflator). **A Argentina** (Caio: *"não tá puxando"*): o PIP só
+tem o nível urbano para ela (a pesquisa cobre as cidades) e o filtro "só nacional" a descartava;
+agora vale o nacional e, sem ele, o urbano (`banco_mundial_pip.ler`), dito na descrição. Ela
+ainda não tem serviço da dívida (o BIS não cobre) nem juro de 10 anos. Gini e renda do topo seguem nos anos de pesquisa (WDI). Olhado a
+390 e 1280 px (a Argentina adicionada no 1280); **falta o Caio olhar** a decisão: em 2026 quase todo país é nowcast, então o
 ranking abre com "(nowcast)" em quase todas as linhas (se incomodar, abrir em 2024, o último ano
 com pesquisa).
 

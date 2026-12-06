@@ -217,23 +217,23 @@ def test_le_a_pobreza_do_pip_so_no_nivel_nacional_e_marca_a_estimativa() -> None
             linha("CHN", 2024, "rural", "actual", 0.2),
             linha("CHL", 2023, "national", "projection", 0.0054),
             linha("CHL", 2024, "national", "actual", None),
+            linha("ARG", 2024, "urban", "actual", 0.1518),
+            linha("BRA", 2024, "urban", "actual", 0.5),
         ]
     )
     assert dados == {
         "BRA": {2024: (3.01, None), 2025: (2.88, "nowcast")},
         "CHL": {2023: (0.54, "projecao")},
+        "ARG": {2024: (15.18, None)},  # sem nacional, vale o urbano
     }
 
 
-def test_pobreza_do_pip_leva_o_marcador_e_o_ponto_do_brasil_pelo_ipea() -> None:
+def test_pobreza_do_pip_leva_o_marcador_da_estimativa() -> None:
     pip = {
         "pobreza_830": {"BRA": {2023: (23.3, None), 2024: (20.6, None), 2025: (19.0, "nowcast")}}
     }
-    feitas = mundo.metricas_sociais(
-        ["BRA"], [2023, 2024, 2025], {}, {}, pip, {"pobreza_830": {2023: 30.0, 2024: 26.6}}
-    )
+    feitas = mundo.metricas_sociais(["BRA"], [2023, 2024, 2025], {}, {}, pip)
     m = {x.id: x for x in feitas}["pobreza_830"]
     assert m.valores["BRA"] == [23.3, 20.6, 19.0]
     assert m.estimativas["BRA"] == [None, None, "nowcast"]
-    assert m.referencia and m.referencia.valores == [30.0, 26.6, None]
-    assert "nowcast" in m.descricao and "PIP" in m.fonte
+    assert "nowcast" in m.descricao and "PIP" in m.fonte and "Argentina" in m.descricao

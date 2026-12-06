@@ -629,13 +629,6 @@ class Pais(Modelo):
     grupo: Literal["america_latina", "avancados", "emergentes", "agregado"]
 
 
-class ReferenciaMundo(Modelo):
-    nome: str
-    fonte: str
-    valores: list[float | None]
-    """Um valor por ano de `anos` da métrica."""
-
-
 class MetricaMundo(Modelo):
     id: str
     nome: str
@@ -653,8 +646,6 @@ class MetricaMundo(Modelo):
     estimativas: dict[str, list[str | None]] = Field(default_factory=dict)
     """{iso3: um marcador por ano de `anos`} onde a fonte mistura pesquisa e estimativa:
     None é dado do ano, "projecao" e "nowcast" são estimativa da fonte."""
-    referencia: ReferenciaMundo | None = None
-    """O mesmo número do Brasil por outra fonte, para ver ao lado (Caio, 06/12/2026)."""
 
 
 class GrupoMundo(Modelo):
