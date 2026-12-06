@@ -196,3 +196,44 @@ def test_metricas_sociais_cortam_o_ano_ralo_e_citam_a_fonte() -> None:
     assert gini.anos == [2022, 2023] and "ARG" not in gini.valores
     assert gini.valores["BRA"] == [52.0, 51.0] and "pesquisas de domicílio" in gini.descricao
     assert "idh_desigualdade" not in m and "pobreza_extrema" not in m  # sem dado, sem métrica
+
+
+def test_le_a_pobreza_do_pip_so_no_nivel_nacional_e_marca_a_estimativa() -> None:
+    from sacibras.fontes import banco_mundial_pip as pip
+
+    def linha(iso: str, ano: int, nivel: str, tipo: str, h: float | None) -> dict[str, object]:
+        return {
+            "country_code": iso,
+            "reporting_year": ano,
+            "reporting_level": nivel,
+            "estimate_type": tipo,
+            "headcount": h,
+        }
+
+    dados = pip.ler(
+        [
+            linha("BRA", 2024, "national", "actual", 0.0301),
+            linha("BRA", 2025, "national", "nowcast", 0.0288),
+            linha("CHN", 2024, "rural", "actual", 0.2),
+            linha("CHL", 2023, "national", "projection", 0.0054),
+            linha("CHL", 2024, "national", "actual", None),
+        ]
+    )
+    assert dados == {
+        "BRA": {2024: (3.01, None), 2025: (2.88, "nowcast")},
+        "CHL": {2023: (0.54, "projecao")},
+    }
+
+
+def test_pobreza_do_pip_leva_o_marcador_e_o_ponto_do_brasil_pelo_ipea() -> None:
+    pip = {
+        "pobreza_830": {"BRA": {2023: (23.3, None), 2024: (20.6, None), 2025: (19.0, "nowcast")}}
+    }
+    feitas = mundo.metricas_sociais(
+        ["BRA"], [2023, 2024, 2025], {}, {}, pip, {"pobreza_830": {2023: 30.0, 2024: 26.6}}
+    )
+    m = {x.id: x for x in feitas}["pobreza_830"]
+    assert m.valores["BRA"] == [23.3, 20.6, 19.0]
+    assert m.estimativas["BRA"] == [None, None, "nowcast"]
+    assert m.referencia and m.referencia.valores == [30.0, 26.6, None]
+    assert "nowcast" in m.descricao and "PIP" in m.fonte

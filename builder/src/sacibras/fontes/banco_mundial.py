@@ -37,9 +37,8 @@ RESERVAS_MESES = "FI.RES.TOTL.MO"
 """Reservas totais, com o ouro, em meses de importação de bens e serviços; conferido em
 25/11/2026 (Brasil: 8,4 meses em 2025). É a conta que o painel fazia com os dados do FMI."""
 FONTE = "Banco Mundial, World Development Indicators"
-FONTE_POBREZA = (
-    "Banco Mundial, Poverty and Inequality Platform (pelos World Development Indicators)"
-)
+FONTE_POBREZA = "Banco Mundial, Poverty and Inequality Platform (pelo WDI)"
+FONTE_PIP = "Banco Mundial, Poverty and Inequality Platform"
 AGREGADOS = {"1W": "WLD", "ZJ": "LCN", "XD": "HIC", "OE": "OED"}
 """O `country.id` de duas letras de alguns agregados e o código de três que se pede."""
 VALIDADE = 7 * 24 * 3600

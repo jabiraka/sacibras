@@ -120,6 +120,16 @@ export function montarMundo(m: Mundo): HTMLElement {
     return j < 0 ? null : (daLista.valores[iso]?.[j] ?? null);
   };
 
+  /** Se o número do país no ano é estimativa da fonte: "projecao", "nowcast" ou null. */
+  const estimativa = (mt: MetricaMundo, iso: string, a: number): string | null => {
+    const i = mt.anos.indexOf(a);
+    if (i >= 0 && mt.valores[iso]) return mt.estimativas?.[iso]?.[i] ?? null;
+    const daLista = todos?.metricas.find((x) => x.id === mt.id);
+    const j = daLista ? daLista.anos.indexOf(a) : -1;
+    return daLista && j >= 0 ? (daLista.estimativas?.[iso]?.[j] ?? null) : null;
+  };
+  const NOME_DA_ESTIMATIVA: Record<string, string> = { projecao: "projeção", nowcast: "nowcast" };
+
   const carregarTodos = (): Promise<void> => {
     if (todos || !m.arquivo_paises) return Promise.resolve();
     carregando ??= fetch(`data/${m.arquivo_paises}`)
@@ -303,10 +313,11 @@ export function montarMundo(m: Mundo): HTMLElement {
       posicao.replaceChildren();
       return;
     }
+    const temEstimativa = Object.keys(metrica.estimativas ?? {}).length > 0;
     subRanking.textContent =
       conjunto === MEDIAS
         ? `${metrica.unidade} · média do FMI para cada grupo; toque num grupo para ver os países dele`
-        : `${metrica.unidade} · toque num país para pô-lo no gráfico ao lado`;
+        : `${metrica.unidade} · toque num país para pô-lo no gráfico ao lado${temEstimativa ? "; sem marca, é pesquisa do ano" : ""}`;
     const comValor = membros()
       .map((x) => ({ ...x, v: valor(metrica, x.iso, ano) }))
       .filter((x): x is { iso: string; marca: Marca; v: number } => x.v !== null)
@@ -321,15 +332,16 @@ export function montarMundo(m: Mundo): HTMLElement {
       const casa = casas.get(iso);
       const ehGrupo = marca === "grupo";
       const grupo = grupoDe.get(iso);
+      const tipo = estimativa(metrica, iso, ano);
       const item: LinhaDoRanking = {
         chave: iso,
-        nome: nomeDe(iso),
+        nome: tipo ? `${nomeDe(iso)} (${NOME_DA_ESTIMATIVA[tipo] ?? tipo})` : nomeDe(iso),
         valor: v,
         marca,
         posicao: ehGrupo ? null : i + 1,
         cor: casa !== undefined && iso !== "BRA" ? cor(casa) : undefined,
         abre: ehGrupo && grupo && m.arquivo_paises ? { aberto: false, quantos: grupo.membros.length } : undefined,
-        dica: `${nomeDe(iso)}: ${numero(v, metrica.casas)} ${metrica.unidade}`,
+        dica: `${nomeDe(iso)}: ${numero(v, metrica.casas)} ${metrica.unidade}${tipo ? ` (estimativa do Banco Mundial: ${NOME_DA_ESTIMATIVA[tipo] ?? tipo})` : ""}`,
       };
       itens.push(item);
       return linhaDoRanking(
@@ -431,27 +443,55 @@ export function montarMundo(m: Mundo): HTMLElement {
       const outro = daLista?.valores[iso];
       return daLista && outro ? daLista.anos.map((a, i) => [`${a}-01-01`, outro[i] ?? null]) : [];
     };
+    /** Onde começa o trecho final de estimativa do país (o tracejado), ou null. */
+    const tracejadoDe = (iso: string): string | null => {
+      const marcas = metrica.estimativas?.[iso] ?? todos?.metricas.find((x) => x.id === metrica.id)?.estimativas?.[iso];
+      const anosDe = marcas && metrica.estimativas?.[iso] ? metrica.anos : (todos?.metricas.find((x) => x.id === metrica.id)?.anos ?? []);
+      if (!marcas) return corte ? `${corte}-01-01` : null;
+      let inicio = -1;
+      for (let i = marcas.length - 1; i >= 0 && marcas[i] !== null; i--) inicio = i;
+      return inicio >= 0 && anosDe[inicio] !== undefined ? `${anosDe[inicio]}-01-01` : null;
+    };
+    const referencia = metrica.referencia;
     const g: Grafico = {
       id: `mundo-${metrica.id}`,
       titulo: `${metrica.nome}: o Brasil e os escolhidos`,
-      subtitulo: corte ? `tracejado: projeção do FMI a partir de ${corte}` : "",
+      subtitulo: corte
+        ? `tracejado: projeção do FMI a partir de ${corte}`
+        : metrica.estimativas
+          ? "tracejado: estimativa do Banco Mundial (projeção e nowcast)"
+          : "",
       tipo: "linha",
       unidade: metrica.unidade,
       casas: metrica.casas,
       periodicidade: "A",
-      series: ordenados.map(([iso, casa]) => ({
-        id: iso,
-        nome: nomeDe(iso),
-        papel: "realizado" as const,
-        tracejado_desde: corte ? `${corte}-01-01` : null,
-        cor: casa,
-        pontos: serieDe(iso),
-      })),
+      series: [
+        ...ordenados.map(([iso, casa]) => ({
+          id: iso,
+          nome: nomeDe(iso),
+          papel: "realizado" as const,
+          tracejado_desde: tracejadoDe(iso),
+          cor: casa,
+          pontos: serieDe(iso),
+        })),
+        ...(referencia && casas.has("BRA")
+          ? [
+              {
+                id: "BRA-referencia",
+                nome: referencia.nome,
+                papel: "realizado" as const,
+                tracejado_desde: null,
+                cor: 5,
+                pontos: metrica.anos.map((a, i): [string, number | null] => [`${a}-01-01`, referencia.valores[i] ?? null]),
+              },
+            ]
+          : []),
+      ],
       faixa: null,
       intervalos: [],
       linhas: [],
       janela_anos: 20,
-      fonte: metrica.fonte,
+      fonte: referencia && casas.has("BRA") ? `${metrica.fonte}; ${referencia.fonte}` : metrica.fonte,
       nota: "",
       largura: "inteira",
     };
@@ -630,7 +670,7 @@ export function montarMundo(m: Mundo): HTMLElement {
           ? `Todas as métricas em ${ano}: ${grupo.nome}, país a país`
           : `Todas as métricas em ${ano}, país a país`;
     caixaTabela.replaceChildren(
-      guardar(titulo, "Em itálico, projeção do FMI para o ano.", () => {
+      guardar(titulo, "Em itálico, estimativa para o ano (projeção do FMI; ou projeção e nowcast do Banco Mundial na pobreza).", () => {
         const rolavel = el("div", "tabela-rolavel");
         rolavel.style.maxHeight = grupo ? "70vh" : "none";
         const tabela = el("table", "dados larga");
@@ -648,7 +688,8 @@ export function montarMundo(m: Mundo): HTMLElement {
           linha.append(el("th", "", nomeDe(iso)));
           for (const mt of porTema) {
             const v = valor(mt, iso, ano);
-            linha.append(el("td", projetado(mt, ano) ? "proj" : "", v === null ? "–" : numero(v, mt.casas)));
+            const ehEstimativa = projetado(mt, ano) || estimativa(mt, iso, ano) !== null;
+            linha.append(el("td", ehEstimativa ? "proj" : "", v === null ? "–" : numero(v, mt.casas)));
           }
         };
         const titulo = (nome: string): void => {

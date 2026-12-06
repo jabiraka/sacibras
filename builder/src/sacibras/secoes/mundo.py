@@ -18,8 +18,10 @@ import pycountry
 
 from sacibras.fontes import (
     banco_mundial,
+    banco_mundial_pip,
     bis,
     fmi,
+    ipeadata,
     ocde_juros,
     ocde_receita,
     pnud,
@@ -27,7 +29,7 @@ from sacibras.fontes import (
     tesouro_direto,
 )
 from sacibras.modelos import risco
-from sacibras.schema import GrupoMundo, MetricaMundo, Mundo, MundoPaises, Pais
+from sacibras.schema import GrupoMundo, MetricaMundo, Mundo, MundoPaises, Pais, ReferenciaMundo
 from sacibras.secoes.base import Contexto, br
 from sacibras.tipos import Ponto
 
@@ -688,26 +690,6 @@ METRICAS_SOCIAIS_BM: list[tuple[str, str, str, str, str, int, bool | None]] = [
         False,
     ),
     (
-        "pobreza_extrema",
-        banco_mundial.POBREZA_EXTREMA,
-        "Pobreza extrema (US$ 3,00/dia)",
-        "Parte da população com menos de US$ 3,00 por dia, em dólares de mesmo poder de "
-        "compra de 2021: a linha de pobreza extrema do Banco Mundial.",
-        "% da população",
-        1,
-        False,
-    ),
-    (
-        "pobreza_830",
-        banco_mundial.POBREZA_UMIC,
-        "Pobreza (US$ 8,30/dia)",
-        "Parte da população com menos de US$ 8,30 por dia (PPC de 2021): a linha dos países "
-        "de renda média-alta, como o Brasil.",
-        "% da população",
-        1,
-        False,
-    ),
-    (
         "renda_topo",
         banco_mundial.RENDA_10_MAIS_RICOS,
         "Renda dos 10 % mais ricos",
@@ -717,6 +699,29 @@ METRICAS_SOCIAIS_BM: list[tuple[str, str, str, str, str, int, bool | None]] = [
         False,
     ),
 ]
+# (id, linha em US$ por dia, nome, descrição, série nacional do Ipea para o Brasil)
+METRICAS_PIP: list[tuple[str, float, str, str, str]] = [
+    (
+        "pobreza_extrema",
+        3.0,
+        "Pobreza extrema (US$ 3,00/dia)",
+        "Parte da população com menos de US$ 3,00 por dia, em dólares de mesmo poder de "
+        "compra de 2021: a linha de pobreza extrema do Banco Mundial.",
+        "PNADS_PERCPOBRE300",
+    ),
+    (
+        "pobreza_830",
+        8.3,
+        "Pobreza (US$ 8,30/dia)",
+        "Parte da população com menos de US$ 8,30 por dia (PPC de 2021): a linha dos países "
+        "de renda média-alta, como o Brasil.",
+        "PNADS_PERCPOBRE830",
+    ),
+]
+NOTA_PIP = (
+    " Onde não há pesquisa no ano, é estimativa do Banco Mundial: projeção a partir das "
+    "pesquisas e das contas nacionais, e o ano mais novo é nowcast."
+)
 NOTA_PESQUISA = (
     " Vem de pesquisas de domicílio: país sem pesquisa no ano fica em branco, e a pesquisa "
     "nem sempre mede igual (renda em uns, consumo em outros)."
@@ -745,6 +750,8 @@ def metricas_sociais(
     anos: list[int],
     bm: dict[str, dict[str, list[float | None]]],
     hdr: pnud.PorPais,
+    pip: dict[str, banco_mundial_pip.PorPais] | None = None,
+    nacional: dict[str, dict[int, float]] | None = None,
 ) -> list[MetricaMundo]:
     """IDH, pobreza e desigualdade dos `paises` nos `anos`. `bm` é {indicador do Banco
     Mundial: {ISO3: valor por ano}} e `hdr` o CSV do PNUD; os últimos anos ralos saem."""
@@ -797,6 +804,44 @@ def metricas_sociais(
                 valores=valores,
             )
         )
+    for id, _linha, nome, descricao, codigo_ipea in METRICAS_PIP:
+        do_pip = (pip or {}).get(id, {})
+        valores_pip: dict[str, list[float | None]] = {}
+        marcas: dict[str, list[str | None]] = {}
+        for iso in paises:
+            if iso not in do_pip:
+                continue
+            achados = [do_pip[iso].get(a) for a in anos]
+            if not any(x is not None for x in achados):
+                continue
+            valores_pip[iso] = [None if x is None else round(x[0], 2) for x in achados]
+            marcas[iso] = [None if x is None else x[1] for x in achados]
+        if not valores_pip:
+            continue
+        anos_m, valores_pip = sem_anos_vazios(anos, valores_pip)
+        referencia = None
+        ipea = (nacional or {}).get(id)
+        if ipea and "BRA" in valores_pip:
+            referencia = ReferenciaMundo(
+                nome="Brasil, PNAD Contínua (Ipea)",
+                fonte=f"Ipea, a partir da PNAD Contínua do IBGE ({codigo_ipea})",
+                valores=[round(ipea[a], 2) if a in ipea else None for a in anos_m],
+            )
+        saida.append(
+            MetricaMundo(
+                id=id,
+                nome=nome,
+                descricao=descricao + NOTA_PIP,
+                unidade="% da população",
+                casas=1,
+                maior_e_melhor=False,
+                fonte=f"{banco_mundial.FONTE_PIP} (API PIP, linha de US$ {_linha:g} por dia)",
+                anos=anos_m,
+                valores=valores_pip,
+                estimativas={iso: marcas[iso][: len(anos_m)] for iso in valores_pip},
+                referencia=referencia,
+            )
+        )
     return saida
 
 
@@ -804,11 +849,23 @@ def _sociais(ctx: Contexto, paises: list[str], anos: list[int]) -> list[MetricaM
     """Uma chamada por indicador (todos os países) para cada janela de anos."""
     chave = f"sociais_bm_{anos[0]}_{anos[-1]}"
     if chave not in ctx.memo:
-        ctx.memo[chave] = {
+        bm = {
             codigo: banco_mundial.por_ano(banco_mundial.indicador(codigo, anos[0], anos[-1]), anos)
             for _, codigo, *_ in METRICAS_SOCIAIS_BM
         }
-    return metricas_sociais(paises, anos, ctx.memo[chave], pnud.dados())
+        pip = {
+            id: banco_mundial_pip.pobreza(linha, anos[0], anos[-1])
+            for id, linha, *_ in METRICAS_PIP
+        }
+        nacional: dict[str, dict[int, float]] = {}
+        for id, *_, codigo_ipea in METRICAS_PIP:
+            with contextlib.suppress(Exception):  # sem o Ipea, só não há a referência
+                nacional[id] = {
+                    d.year: v for d, v in ipeadata.serie(codigo_ipea, date(anos[0], 1, 1))
+                }
+        ctx.memo[chave] = (bm, pip, nacional)
+    bm, pip, nacional = ctx.memo[chave]
+    return metricas_sociais(paises, anos, bm, pnud.dados(), pip, nacional)
 
 
 def _carga_tributaria(ctx: Contexto, inicio: int) -> dict[str, dict[int, float]]:
@@ -987,7 +1044,11 @@ def _todos_os_paises(
     mensais = {x.id: x for x in _metricas_mensais(ctx, date(a0, 1, 1), anos_bis, None)}
     saida: list[MetricaMundo] = []
     ids_pwt = {x[0] for x in METRICAS_PWT}
-    ids_sociais = {x[0] for x in METRICAS_SOCIAIS_BM} | {x[0] for x in METRICAS_PNUD}
+    ids_sociais = (
+        {x[0] for x in METRICAS_SOCIAIS_BM}
+        | {x[0] for x in METRICAS_PNUD}
+        | {x[0] for x in METRICAS_PIP}
+    )
     for m in metricas:
         if m.id in ids_pwt or m.id in ids_sociais:
             continue

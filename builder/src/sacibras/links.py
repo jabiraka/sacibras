@@ -193,7 +193,7 @@ REGRAS: list[Regra] = [
         url="https://hdr.undp.org/data-center/documentation-and-downloads",
     ),
     Regra(
-        padrao=r"Poverty and Inequality Platform",
+        padrao=r"Poverty and Inequality Platform|\bPIP\b",
         nome="Banco Mundial, Poverty and Inequality Platform",
         url="https://pip.worldbank.org",
     ),

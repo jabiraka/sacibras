@@ -21,6 +21,22 @@ a dica dos gráficos usa a unidade curta e o "Quanto rendeu" abre com CDI e dól
 escolhe o resto. Em Estados, o mapa e o ranking ganharam a lista do período (trimestre, ano
 ou mês) em treze métricas além do PIB; as que faltam estão no [PROPOSTAS](PROPOSTAS.md).
 
+**06/12/2026, pobreza até 2026 em Brasil no mundo** (Caio: *"Opção 1) e 4), Nowcast entra na
+tela"*). A pobreza extrema e a de US$ 8,30 passaram da tabela dos WDI (só anos de pesquisa, o
+Brasil até 2023) para a API da Plataforma de Pobreza do Banco Mundial (`fontes/banco_mundial_pip.py`,
+`fill_gaps=true`, edição 20260922): 194 países até 2026, cada número marcado como pesquisa,
+**projeção** (interpolada ou extrapolada das pesquisas com as contas nacionais) ou **nowcast**
+(`MetricaMundo.estimativas`). Na tela (`mundo.ts`): "(projeção)" e "(nowcast)" no nome do país no
+ranking e na dica, itálico na tabela e tracejado no gráfico a partir do trecho final de
+estimativa de cada país. **Brasil por fonte nacional** (`MetricaMundo.referencia`): a PNAD
+Contínua pelo Ipea (PNADS_PERCPOBRE830 e 300) entra como linha ao lado, com a fonte no rodapé.
+**Atenção, a diferença é grande**: em 2024, 26,6 % (Ipea) contra 20,6 % (Banco Mundial) abaixo de
+US$ 8,30, e 4,8 % contra 3,0 % abaixo de US$ 3,00; métodos de renda e deflator diferentes, e a
+tela mostra as duas sem escolher. Gini e renda do topo seguem nos anos de pesquisa (WDI). Olhado a
+390 px; **falta o Caio olhar** a 1280 px e a decisão: em 2026 quase todo país é nowcast, então o
+ranking abre com "(nowcast)" em quase todas as linhas (se incomodar, abrir em 2024, o último ano
+com pesquisa).
+
 **06/12/2026, pobreza, desigualdade e IDH em Brasil no mundo** (Caio: *"tem como adicionar
 métricas de pobreza e IDH ou desigualdade no brasil no mundo?"*). Seis métricas, com todos os
 países ao abrir um grupo: **IDH** e **IDH ajustado à desigualdade** (PNUD, edição 2026, CC BY 3.0
@@ -30,8 +46,7 @@ Poverty and Inequality Platform; 112 países). Brasil no último ano: IDH 0,798 
 51,5, pobreza extrema 3,8 % e 23,3 % a US$ 8,30 (2023). Dois temas novos na lista ("Pobreza e
 desigualdade", "Desenvolvimento humano"; `web/src/mundo.ts`) e o verbete IDH. **Limites**: o
 dado do Banco Mundial vem de pesquisa de domicílio, então o ano mais novo fica ralo e o corte
-de `sem_anos_vazios` tira 2024 (o Brasil tem 3,0 % e 20,6 % lá; o painel de Trabalho e renda tem
-o número nacional); renda e consumo se misturam no Gini entre países, e a descrição diz. O PNUD
+de `sem_anos_vazios` tira 2024 do Gini e da renda do topo (a pobreza já vai pelo PIP, acima); renda e consumo se misturam no Gini entre países, e a descrição diz. O PNUD
 recalcula a série a cada edição: trocar `pnud.EDICAO` e reler (prazo em `leituras.py`).
 **Lista de métricas** (Caio: *"deixe o tema de outra cor ou em destaque [...] as linhas não
 podem recuar se tiver uma quebra"*): sem `optgroup` (o navegador recuava só a primeira linha das
