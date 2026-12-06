@@ -24,7 +24,11 @@ import { ligarNomesProprios, ligarTraducao, protegerNomeDeEstado } from "./tradu
 import { novoDesdeAUltimaVisita, seloNovo } from "./novidades";
 import { montarEstados } from "./estados";
 import { montarGrafico } from "./grafico";
-import { botoesDaTabela, corpoEmBarras, podeBarras } from "./tabela-export";
+import { botoesDaTabela } from "./tabela-export";
+import { vistasQueCabem, type VistaMontada } from "./tabela-vistas";
+import "./tabela-barras";
+import "./tabela-evolucao";
+import "./tabela-mapa";
 import { montarMundo } from "./mundo";
 import { montarDispersao } from "./dispersao";
 import { montarPiramide } from "./piramide";
@@ -56,6 +60,7 @@ import type {
   ComparadorSalario,
   SimuladorSelic,
   Subcategoria,
+  Historia,
   LinhaTabela,
   Tabela,
 } from "./tipos";
@@ -233,22 +238,37 @@ function montarTabela(t: Tabela): HTMLElement {
     const partes: HTMLElement[] = [];
     const visoes = t.visoes ?? [];
     let aberta = { colunas: t.colunas, linhas: t.linhas, subtitulo: t.subtitulo };
-    // "Barras": a mesma tabela, uma barra por número, quando só há número (Caio, 29/11/2026).
-    let emBarras = false;
-    const alternar = el("button", "", "Barras");
-    alternar.type = "button";
-    const pintar = (): void => {
-      const barras = emBarras && podeBarras(aberta.colunas, aberta.linhas);
-      rolavel.replaceChildren(
-        barras ? corpoEmBarras(aberta.colunas, aberta.linhas) : corpoDaTabela(aberta.colunas, aberta.linhas),
-      );
-      alternar.textContent = barras ? "Tabela" : "Barras";
-      alternar.hidden = !podeBarras(aberta.colunas, aberta.linhas);
-    };
-    alternar.addEventListener("click", () => {
-      emBarras = !emBarras;
+    // "Ver como": a tabela ou outra forma de ver o mesmo dado (`tabela-vistas.ts`). Abre na
+    // primeira vista que cabe; a escolha da pessoa vale para os outros períodos da lista.
+    let escolhida = "";
+    let montada: VistaMontada | null = null;
+    const comoVer = el("label", "escolha-campo ver-como");
+    const lista = el("select", "escolha");
+    lista.setAttribute("aria-label", "Ver como");
+    comoVer.append(el("span", "escolha-rotulo", "Ver como"), lista);
+    lista.addEventListener("change", () => {
+      escolhida = lista.value;
       pintar();
     });
+    const abertaComo = () => ({ id: t.id, titulo: t.titulo, fonte: t.fonte, nota: t.nota, ...aberta });
+    const pintar = (): void => {
+      const atual = abertaComo();
+      const cabem = t.vista === "tabela" ? [] : vistasQueCabem(atual);
+      if (!escolhida) escolhida = cabem[0]?.id ?? "tabela";
+      const vista = cabem.find((v) => v.id === escolhida);
+      lista.replaceChildren(
+        ...[{ id: "tabela", rotulo: "Tabela" }, ...cabem].map((v) => {
+          const o = el("option", "", v.rotulo);
+          o.value = v.id;
+          return o;
+        }),
+      );
+      lista.value = vista ? vista.id : "tabela";
+      comoVer.hidden = cabem.length === 0;
+      montada = vista ? vista.montar(atual) : null;
+      rolavel.classList.toggle("em-vista", Boolean(montada));
+      rolavel.replaceChildren(montada ? montada.no : corpoDaTabela(aberta.colunas, aberta.linhas));
+    };
     if (visoes.length > 1) {
       // O período numa lista suspensa (Caio, 15/11/2026: "com parâmetro pra indicar se quer
       // ver qual trimestre ou qual ano"); o subtítulo diz o que está aberto.
@@ -279,14 +299,11 @@ function montarTabela(t: Tabela): HTMLElement {
     pe.append(
       botoesDaTabela(
         () => ({
-          id: t.id,
-          titulo: t.titulo,
-          fonte: t.fonte,
-          nota: t.nota,
-          ...aberta,
-          barras: emBarras && podeBarras(aberta.colunas, aberta.linhas),
+          ...abertaComo(),
+          desenho: montada?.desenho(),
+          sub: montada?.sub?.(),
         }),
-        alternar,
+        comoVer,
       ),
     );
     partes.push(rolavel, pe);
@@ -877,6 +894,24 @@ function listaDePartes(id: string, titulo: string, partes: Subcategoria[]): HTML
 
 /** Atalhos para partes de outros assuntos que tratam do mesmo (o efeito da Selic na
  * inflação e na dívida). */
+/** A história da parte (Caio, 06/12/2026: "explicar pq o dado está ali, qual o efeito, oq
+ *  ele nos mostra"): três frases curtas, as duas últimas escritas pelo builder a partir do dado. */
+function historiaDaParte(h: Historia): HTMLElement {
+  const caixa = el("div", "historia");
+  const linhas: [string, string][] = [
+    ["Por que olhar", h.por_que],
+    ["Agora", h.agora],
+    ["O que isso faz", h.efeito],
+  ];
+  for (const [rotulo, texto] of linhas) {
+    if (!texto) continue;
+    const p = el("p", "historia-linha");
+    p.append(el("strong", "historia-rotulo", rotulo), document.createTextNode(texto));
+    caixa.append(p);
+  }
+  return caixa;
+}
+
 function vejaTambem(p: Subcategoria): HTMLElement | null {
   if (!p.veja?.length) return null;
   const bloco = el("section", "partes veja");
@@ -998,6 +1033,7 @@ function vistaAssunto(painel: Painel, id: string, peca: string, conteudo: HTMLEl
         marcarMenu(id, parte.id);
         corpo.classList.add("parte-corpo");
         if (parte.resumo) corpo.append(el("p", "secao-resumo", parte.resumo));
+        if (parte.historia?.agora) corpo.append(historiaDaParte(parte.historia));
         montarParte(s, parte, corpo, peca);
         const veja = vejaTambem(parte);
         if (veja) corpo.append(veja);

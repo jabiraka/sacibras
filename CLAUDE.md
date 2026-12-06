@@ -124,6 +124,20 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   responde**; se não responde a nenhuma, pense duas vezes antes de pôr. Pergunta nova ganha
   as palavras de busca em `palavras`. Cada pergunta sai também como página própria (`pergunta/<id>/`, com a
   imagem do cartão do X e do WhatsApp; `web/scripts/paginas.mjs`), sem nada a fazer.
+- **A história de cada parte dos Dados** (Caio, 06/12/2026: *"vamos contar histórias também
+  na apresentação de dados [...] explicar pq o dado está ali, qual o efeito, oq ele nos mostra,
+  deixe automático pro texto refletir oq o dado mostra, mas textos curtos e explicativos"*):
+  no topo de cada parte dos nove assuntos, três frases (`builder/src/sacibras/historias.py`):
+  **Por que olhar** (fixa), **Agora** (escrita dos cartões: valor, data, contra um ano antes,
+  a meta ou o maior em anos) e **O que isso faz** (escolhida pelo dado, nos três degraus:
+  mecanismo de livro-texto com "tende a", o disputado dito disputado). Parte nova ganha
+  roteiro em `ROTEIROS` (o teste cobra); cartão que falta tira só a frase que dependia dele.
+- **Tabela tem outras formas de ver** (Caio, 06/12/2026: *"acho que tem mtas tabelas [...]
+  outras formas de visualizar o mesmo dado da tabela"*): a lista "Ver como" no rodapé põe a
+  tabela ao lado das vistas que cabem nela (`web/src/tabela-vistas.ts`: Mapa, quando as
+  linhas são os 27 estados; Evolução, quando as colunas são períodos; Barras, um ranking por
+  coluna) e abre na primeira que cabe. Cada vista tem PNG próprio. `vista="tabela"` na
+  `Tabela` do builder abre na tabela, para quando o número exato é o que importa.
 - **Perguntas por tema, sem teto para o total** (Caio, 19/11/2026: *"podemos incluir mais
   perguntas com o tempo, entao é bom ter uma sessão própria ou organizar melhor as perguntas
   dentro dos temas"*): cada pergunta tem tema em `perguntas.TEMA_DE` (os temas e a ordem em

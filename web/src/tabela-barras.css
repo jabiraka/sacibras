@@ -1,0 +1,125 @@
+/* A vista "Barras" da tabela (`tabela-barras.ts`): o ranking de uma coluna. */
+.barras-vista {
+  display: grid;
+  gap: 10px;
+  padding: 4px 2px 2px;
+}
+
+.barras-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.barras-controles .escolha-campo {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.barras-controles .escolha {
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .barras-controles {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .barras-controles .escolha-campo {
+    flex: 1 1 0;
+  }
+
+  .barras-controles .escolha {
+    width: 100%;
+  }
+}
+
+.barras-lista {
+  display: grid;
+  gap: 2px;
+}
+
+.barras-grupo {
+  margin-top: 8px;
+  padding: 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.barras-fila {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, min(36%, 16rem)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+}
+
+.barras-rotulo {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.barras-rotulo.recuo {
+  padding-left: 0.9em;
+  color: var(--tinta-2);
+}
+
+.barras-pista {
+  position: relative;
+  height: 12px;
+}
+
+.barras-zero {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--eixo);
+}
+
+.barras-barra {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  min-width: 2px;
+  background: var(--verde);
+  border-radius: 0 3px 3px 0;
+}
+
+.barras-barra.negativa {
+  border-radius: 3px 0 0 3px;
+}
+
+/* Com o Brasil (ou o total) na tabela, ele sai em verde e as outras em tinta neutra. */
+.barras-lista.com-destaque .barras-barra {
+  background: var(--neutro-barra);
+}
+
+.barras-lista.com-destaque .barras-fila.destaque {
+  background: var(--verde-claro);
+  font-weight: 500;
+}
+
+.barras-lista.com-destaque .barras-fila.destaque .barras-barra {
+  background: var(--verde);
+}
+
+.barras-numero {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .barras-fila {
+    grid-template-columns: minmax(4.5rem, 40%) minmax(0, 1fr) auto;
+    gap: 6px;
+    padding-inline: 4px;
+  }
+}

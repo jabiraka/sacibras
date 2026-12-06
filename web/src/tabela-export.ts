@@ -16,12 +16,12 @@ export interface TabelaAberta {
   nota: string;
 }
 
-function celulas(l: LinhaTabela): string[] {
+export function celulas(l: LinhaTabela): string[] {
   if (l.textos?.length) return l.textos;
   return l.valores.map((v) => (v === null ? "–" : numero(v, l.casas)));
 }
 
-function rotuloDaLinha(l: LinhaTabela): string {
+export function rotuloDaLinha(l: LinhaTabela): string {
   return l.unidade ? `${l.rotulo} ${l.unidade}` : l.rotulo;
 }
 
@@ -46,58 +46,10 @@ function baixarCsv(t: TabelaAberta): void {
   URL.revokeObjectURL(a.href);
 }
 
-const LARGURA = 694; // a imagem sai a 1200 px: o resto é ampliação (`ampliar` na Figura)
+export const LARGURA = 694; // a imagem sai a 1200 px: o resto é ampliação (`ampliar` na Figura)
 
-function eMedidor(): CanvasRenderingContext2D | null {
+export function eMedidor(): CanvasRenderingContext2D | null {
   return document.createElement("canvas").getContext("2d");
-}
-
-/** A tabela cabe como barras? Só número, sem negativo, poucas linhas e colunas. */
-export function podeBarras(colunas: string[], linhas: LinhaTabela[]): boolean {
-  if (!colunas.length || colunas.length > 6 || !linhas.length || linhas.length > 12) return false;
-  let algum = false;
-  for (const l of linhas) {
-    if (l.textos?.length) return false;
-    for (const v of l.valores) {
-      if (v !== null && v < 0) return false;
-      if (v !== null) algum = true;
-    }
-  }
-  return algum;
-}
-
-/** Quanto vale o fim da barra de cada linha: o maior valor de todas, se a unidade é a mesma;
- *  senão o maior da própria linha. */
-function tetos(linhas: LinhaTabela[]): number[] {
-  const mesma = new Set(linhas.map((l) => l.unidade)).size === 1;
-  const maximo = (l: LinhaTabela) => Math.max(0, ...l.valores.map((v) => v ?? 0));
-  const global = Math.max(0, ...linhas.map(maximo));
-  return linhas.map((l) => (mesma ? global : maximo(l)) || 1);
-}
-
-/** A tabela como barras na tela: um bloco por linha, uma barra por coluna. */
-export function corpoEmBarras(colunas: string[], linhas: LinhaTabela[]): HTMLElement {
-  const raiz = el("div", "tabela-barras");
-  const teto = tetos(linhas);
-  linhas.forEach((l, k) => {
-    const bloco = el("div", "barras-linha");
-    const rotulo = el("strong", "", l.rotulo);
-    if (l.unidade) rotulo.append(el("span", "sub", ` ${l.unidade}`));
-    bloco.append(rotulo);
-    colunas.forEach((c, i) => {
-      const v = l.valores[i] ?? null;
-      const item = el("div", "barras-item");
-      const trilho = el("span", "barras-trilho");
-      const barra = el("i");
-      barra.style.width = `${v === null ? 0 : (v / (teto[k] ?? 1)) * 100}%`;
-      barra.style.background = `var(--serie-${(i % 6) + 1})`;
-      trilho.append(barra);
-      item.append(el("span", "barras-nome", c), trilho, el("span", "barras-valor", v === null ? "–" : numero(v, l.casas)));
-      bloco.append(item);
-    });
-    raiz.append(bloco);
-  });
-  return raiz;
 }
 
 /** A tabela pintada no canvas: a letra cresce até encher a largura (até 18 px; a imagem
@@ -198,78 +150,11 @@ function desenhoDaTabela(t: TabelaAberta): Desenho {
   };
 }
 
-/** A tabela como barras no canvas, igual à da tela. */
-function desenhoDasBarras(t: TabelaAberta): Desenho {
-  const tm = tema();
-  const familia = getComputedStyle(document.body).fontFamily;
-  const px = 16;
-  const fonte = (peso: number) => `${peso} ${px}px ${familia}`;
-  const medidor = eMedidor();
-  const medir = (s: string, peso: number): number => {
-    if (!medidor) return s.length * px * 0.55;
-    medidor.font = fonte(peso);
-    return medidor.measureText(s).width;
-  };
-  const teto = tetos(t.linhas);
-  const nomeW = Math.min(190, Math.max(...t.colunas.map((c) => medir(c, 400)), 40) + 12);
-  const valores = t.linhas.map((l) => l.valores.map((v) => (v === null ? "–" : numero(v, l.casas))));
-  const valW = Math.max(...valores.flat().map((s) => medir(s, 600)), 20) + 10;
-  const itemAlt = Math.round(px * 1.8);
-  const rotAlt = Math.round(px * 1.45);
-  const quebras = t.linhas.map((l) => {
-    if (!medidor) return [rotuloDaLinha(l)];
-    medidor.font = fonte(600);
-    return linhasDoTexto(medidor, rotuloDaLinha(l), LARGURA).slice(0, 3);
-  });
-  const blocos = t.linhas.map((_, k) => (quebras[k]?.length ?? 1) * rotAlt + t.colunas.length * itemAlt + 14);
-  const h = blocos.reduce((a, b) => a + b, 0);
-  return {
-    w: LARGURA,
-    h,
-    pintar: (ctx, x0, y0) => {
-      ctx.textBaseline = "middle";
-      let y = y0;
-      t.linhas.forEach((l, k) => {
-        ctx.textAlign = "left";
-        ctx.font = fonte(600);
-        ctx.fillStyle = tm.tinta;
-        for (const texto of quebras[k] ?? []) {
-          ctx.fillText(texto, x0, y + rotAlt / 2);
-          y += rotAlt;
-        }
-        const x1 = x0 + nomeW;
-        const x2 = x0 + LARGURA - valW;
-        t.colunas.forEach((c, i) => {
-          const meio = y + itemAlt / 2;
-          const v = l.valores[i] ?? null;
-          ctx.textAlign = "left";
-          ctx.font = fonte(400);
-          ctx.fillStyle = tm.tinta2;
-          ctx.fillText(c, x0, meio, nomeW - 6);
-          ctx.fillStyle = tm.fio;
-          ctx.fillRect(x1, meio - px * 0.45, x2 - x1, px * 0.9);
-          if (v !== null) {
-            ctx.fillStyle = tm.series[i % tm.series.length] ?? tm.tinta;
-            ctx.fillRect(x1, meio - px * 0.45, ((x2 - x1) * v) / (teto[k] ?? 1), px * 0.9);
-          }
-          ctx.fillStyle = tm.tinta;
-          ctx.font = fonte(600);
-          ctx.textAlign = "right";
-          ctx.fillText(valores[k]?.[i] ?? "", x0 + LARGURA, meio);
-          y += itemAlt;
-        });
-        y += 14;
-      });
-      ctx.textAlign = "left";
-    },
-  };
-}
-
-/** Os botões da tabela, na ordem dos gráficos: Tabela/Barras, CSV, PNG e Copiar. `atual` diz
- *  o que está na tela (a visão escolhida na lista e se é tabela ou barras). */
+/** Os botões da tabela, na ordem dos gráficos: Ver como, CSV, PNG e Copiar. `atual` diz o
+ *  que está na tela: a visão escolhida na lista e, se não é a tabela, o desenho da vista. */
 export function botoesDaTabela(
-  atual: () => TabelaAberta & { barras: boolean },
-  alternar: HTMLButtonElement | null,
+  atual: () => TabelaAberta & { desenho?: Desenho; sub?: string },
+  controle: HTMLElement | null,
 ): HTMLElement {
   const acoes = el("span", "acoes");
   const csv = el("button", "", "CSV");
@@ -280,17 +165,17 @@ export function botoesDaTabela(
     return {
       id: t.id,
       titulo: t.titulo,
-      sub: t.subtitulo,
+      sub: t.sub ?? t.subtitulo,
       fonte: fonteComEnderecos(`Fonte: ${t.fonte}`),
       // Na imagem só a nota curta: a longa fica na tela.
       nota: t.nota && t.nota.length <= 110 ? t.nota : undefined,
       legenda: [],
-      desenho: t.barras ? desenhoDasBarras(t) : desenhoDaTabela(t),
+      desenho: t.desenho ?? desenhoDaTabela(t),
       ampliar: true,
     };
   });
   for (const b of imagem) b.title = b.title.replace("do gráfico", "da tabela");
-  if (alternar) acoes.append(alternar);
+  if (controle) acoes.append(controle);
   acoes.append(csv, ...imagem);
   return acoes;
 }

@@ -1,0 +1,21 @@
+/* A tabela vista no tempo ("Ver como › Evolução", tabela-evolucao.ts). */
+.tabela-evolucao {
+  padding: 10px 10px 6px;
+}
+
+.evolucao-palco {
+  width: 100%;
+  min-height: 120px;
+  touch-action: pan-y;
+}
+
+.evolucao-palco svg {
+  display: block;
+  overflow: visible;
+}
+
+.evolucao-fora {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  color: var(--tinta-3);
+}

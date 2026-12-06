@@ -279,7 +279,9 @@ class Tabela(Modelo):
     """Outras tabelas parecidas no mesmo lugar, na lista "Tabela" (como `Grafico.alternativas`)."""
     rotulo_opcao: str = ""
     """O nome curto da tabela na lista; vazio, vale o título."""
-    """O nome da lista ("Período")."""
+    vista: Literal["", "tabela"] = ""
+    """"tabela": abre como tabela, sem a lista "Ver como" (`web/src/tabela-vistas.ts`); vazio,
+    abre na primeira outra forma de ver que cabe (barras, evolução, mapa)."""
 
 
 class SimuladorDivida(Modelo):
@@ -501,6 +503,15 @@ class Elo(Modelo):
     resumo: str = ""
 
 
+class Historia(Modelo):
+    """A história de uma parte dos Dados, em três frases curtas (`historias.py`): por que o dado
+    está ali (fixa), o que ele mostra agora e o efeito (as duas escritas a partir do dado)."""
+
+    por_que: str
+    agora: str
+    efeito: str = ""
+
+
 class Subcategoria(Modelo):
     """Uma parte do assunto ("Núcleos e o ritmo", na Inflação): o que abre junto, numa tela só.
 
@@ -528,6 +539,8 @@ class Subcategoria(Modelo):
     ] = Field(default_factory=list)
     veja: list[Elo] = Field(default_factory=list)
     """Atalhos para partes de outros assuntos que tratam do mesmo ("Veja também")."""
+    historia: Historia | None = None
+    """Por que o dado está aqui, o que ele mostra agora e o efeito (`historias.py`)."""
 
 
 class Divulgado(Modelo):

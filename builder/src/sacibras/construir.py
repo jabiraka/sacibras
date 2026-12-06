@@ -19,7 +19,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from sacibras import licencas, manchetes, organizacao, perguntas, rede, saiu
+from sacibras import historias, licencas, manchetes, organizacao, perguntas, rede, saiu
 from sacibras.catalogo import SGS
 from sacibras.schema import (
     AoVivo,
@@ -326,6 +326,9 @@ def construir(saida: Path, so: list[str] | None = None) -> Painel:
                 for g in achatar_graficos(secao.graficos):
                     if not g.manchete:
                         g.manchete = manchetes.do_grafico(g)
+                longas = historias.aplicar(secao)
+                if longas:
+                    print(f"  aviso: {id}: história longa em " + ", ".join(longas))
                 if sem_lugar:
                     print(
                         f"  aviso: {id}: {len(sem_lugar)} peças fora da tela (sem parte): "

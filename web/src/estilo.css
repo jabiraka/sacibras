@@ -1216,6 +1216,35 @@ main {
   text-wrap: pretty;
 }
 
+/* A história da parte: por que olhar, o que mostra agora, o que isso faz (06/12/2026). */
+.historia {
+  margin: 18px 0 0;
+  max-width: 44rem;
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--verde);
+  border-radius: 0 var(--raio) var(--raio) 0;
+  background: var(--vidro-sutil);
+}
+
+.historia-linha {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--tinta);
+  text-wrap: pretty;
+}
+
+.historia-rotulo {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+}
+
 .aviso {
   margin-top: 24px;
   border: 1px dashed var(--borda-forte);
@@ -4423,54 +4452,4 @@ details.guardado > .alternativas-barra {
 
 :root[data-tema="escuro"] select.escolha {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233ccf7d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
-
-/* A tabela vista como barras (botão "Barras" no rodapé da tabela). */
-.tabela-barras {
-  display: grid;
-  gap: 14px;
-  padding: 4px 2px 2px;
-}
-
-.barras-linha {
-  display: grid;
-  gap: 5px;
-}
-
-.barras-linha > strong {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.barras-item {
-  display: grid;
-  grid-template-columns: minmax(70px, 28%) 1fr auto;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-}
-
-.barras-nome {
-  color: var(--tinta-2);
-  overflow-wrap: anywhere;
-}
-
-.barras-trilho {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--tinta-sutil);
-  overflow: hidden;
-}
-
-.barras-trilho i {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-}
-
-.barras-valor {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  min-width: 3ch;
-  text-align: right;
 }

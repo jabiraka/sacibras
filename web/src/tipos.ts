@@ -157,6 +157,8 @@ export interface Tabela {
   /** Tabelas parecidas no mesmo lugar, na lista "Tabela". */
   alternativas?: Tabela[];
   rotulo_opcao?: string;
+  /** "tabela": abre como tabela, sem a lista "Ver como"; vazio, abre na primeira vista que cabe. */
+  vista?: string;
 }
 
 export interface SimuladorDivida {
@@ -297,6 +299,14 @@ export interface Subcategoria {
   )[];
   /** Atalhos para partes de outros assuntos ("Veja também"). */
   veja?: Elo[];
+  /** Por que o dado está aqui, o que mostra agora e o efeito (`historias.py` no builder). */
+  historia?: Historia | null;
+}
+
+export interface Historia {
+  por_que: string;
+  agora: string;
+  efeito: string;
 }
 
 export interface Elo {

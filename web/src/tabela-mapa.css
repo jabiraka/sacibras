@@ -1,0 +1,130 @@
+/* A vista "Mapa" das tabelas por estado (`tabela-mapa.ts`). */
+.tmapa-controles {
+  margin-bottom: 10px;
+}
+
+.tmapa-corpo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 28px;
+}
+
+.tmapa-mapa {
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: 26rem;
+}
+
+.tmapa-svg {
+  width: 100%;
+}
+
+.tmapa-svg svg {
+  /* A dica do Plot pinta o fundo com --plot-background: no tema escuro, o papel escuro. */
+  --plot-background: var(--superficie);
+  color: var(--tinta);
+  display: block;
+  max-width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.tmapa-escala {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  max-width: 18rem;
+  font-size: 0.75rem;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.tmapa-escala b {
+  font-weight: 400;
+}
+
+.tmapa-escala.com-zero {
+  padding-bottom: 14px;
+}
+
+/* O zero da escala divergente: um traço na régua e o "0" embaixo. */
+.tmapa-escala b {
+  position: absolute;
+  top: -3px;
+  height: 12px;
+  border-left: 1px solid var(--tinta-2);
+}
+
+.tmapa-escala b::after {
+  content: "0";
+  position: absolute;
+  top: 13px;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.tmapa-escala i {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+}
+
+.tmapa-lado {
+  flex: 1 1 13rem;
+  min-width: 0;
+  max-width: 20rem;
+  font-size: 0.875rem;
+}
+
+.tmapa-titulo {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+.tmapa-lista {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.tmapa-lista li,
+.tmapa-brasil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.tmapa-lista i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 1px solid var(--borda-forte);
+}
+
+.tmapa-lista span,
+.tmapa-brasil span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tmapa-lista strong,
+.tmapa-brasil strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.tmapa-brasil {
+  margin: 0;
+  border-top: 1px solid var(--fio);
+  padding-top: 8px;
+  font-weight: 600;
+}
