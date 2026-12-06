@@ -157,7 +157,7 @@ function largura(m: Medida, s: string, px: number, peso: number): number {
   return m.medidor.measureText(s).width;
 }
 
-function quebrar(m: Medida, s: string, px: number, peso: number, w: number, max = 3): string[] {
+function quebrar(m: Medida, s: string, px: number, peso: number, w: number, max = 6): string[] {
   if (!m.medidor) return [s];
   m.medidor.font = `${peso} ${px}px ${m.familia}`;
   const q = linhasDoTexto(m.medidor, s, Math.max(w, 30));
@@ -226,7 +226,7 @@ function afastar(desejado: number[], alturas: number[], topo: number, fundo: num
 }
 
 /** Inclinação: dois períodos, até 8 linhas. */
-function inclinacao(m: Medida, mod: Modelo, p: Painel, w: number, y0: number, out: Prim[]): number {
+function inclinacao(m: Medida, mod: Modelo, p: Painel, w: number, y0: number, out: Prim[]): number | null {
   const f = m.f;
   const [a, b] = [0, mod.periodos.length - 1];
   const ser = p.series;
@@ -237,12 +237,14 @@ function inclinacao(m: Medida, mod: Modelo, p: Painel, w: number, y0: number, ou
   const wB = Math.max(...textoB.map((s) => largura(m, s, f, 600))) + 8;
   const wRotMax = Math.max(...ser.map((s) => largura(m, s.rotulo, f, s.destaque ? 700 : 400)));
   const meio = Math.max(70, Math.min(420, w - wA - wB - wRotMax - 24, w * 0.5));
-  const x1 = wA;
+  const x1 = wA + 6;
   const x2 = x1 + meio;
-  const xr = x2 + 6 + wB;
+  const xr = x2 + 12 + wB;
   const wRot = w - xr - 2;
   const linhaAlt = f * 1.3;
-  const rots = ser.map((s) => quebrar(m, s.rotulo, f, s.destaque ? 700 : 400, wRot, 3));
+  const rots = ser.map((s) => quebrar(m, s.rotulo, f, s.destaque ? 700 : 400, wRot, 9));
+  // Rótulo que quebra em mais de duas linhas não cabe ao lado: halteres.
+  if (rots.some((q) => q.length > 2)) return null;
   const alturas = rots.map((q) => q.length * linhaAlt + 4);
   const cab = f * 1.8;
   const altura = Math.max(170, alturas.reduce((x, y) => x + y, 0) * 1.5);
@@ -279,9 +281,16 @@ function inclinacao(m: Medida, mod: Modelo, p: Painel, w: number, y0: number, ou
   }
   ser.forEach((s, i) => {
     const peso = s.destaque ? 700 : 600;
-    out.push({ k: "texto", x: x1 - 8, y: posA[i] ?? 0, s: textoA[i] ?? "", cor: "tinta", px: f, peso, ancora: "end" });
+    // Rótulo deslocado: um fio curto liga o ponto ao número.
+    if (Math.abs((posA[i] ?? 0) - (ya[i] ?? 0)) > 2 && s.valores[a] !== null) {
+      out.push({ k: "linha", pts: [[x1 - 4, ya[i] ?? 0], [x1 - 10, posA[i] ?? 0]], cor: "tinta-3", larg: 1 });
+    }
+    out.push({ k: "texto", x: x1 - 12, y: posA[i] ?? 0, s: textoA[i] ?? "", cor: "tinta", px: f, peso, ancora: "end" });
     const yb0 = (posB[i] ?? 0) - (((rots[i]?.length ?? 1) - 1) * linhaAlt) / 2;
-    out.push({ k: "texto", x: x2 + 8, y: yb0, s: textoB[i] ?? "", cor: "tinta", px: f, peso, ancora: "start" });
+    if (Math.abs(yb0 - (yb[i] ?? 0)) > 2 && s.valores[b] !== null) {
+      out.push({ k: "linha", pts: [[x2 + 4, yb[i] ?? 0], [x2 + 10, yb0]], cor: "tinta-3", larg: 1 });
+    }
+    out.push({ k: "texto", x: x2 + 13, y: yb0, s: textoB[i] ?? "", cor: "tinta", px: f, peso, ancora: "start" });
     (rots[i] ?? []).forEach((q, j) =>
       out.push({
         k: "texto",
@@ -323,7 +332,7 @@ function halteres(m: Medida, mod: Modelo, p: Painel, w: number, y0: number, out:
   const topo = y;
   const linhaAlt = f * 1.3;
   ser.forEach((s, i) => {
-    const q = quebrar(m, s.rotulo, f, s.destaque ? 700 : 400, w - 4, 3);
+    const q = quebrar(m, s.rotulo, f, s.destaque ? 700 : 400, w - 4);
     q.forEach((t, j) =>
       out.push({ k: "texto", x: 0, y: y + j * linhaAlt, s: t, cor: "tinta", px: f, peso: s.destaque ? 700 : 400, ancora: "start" }),
     );
@@ -442,7 +451,7 @@ function linhas(
   const wV = Math.max(...valores.map((v) => largura(m, v, f, 700)), largura(m, periodo, f, 600)) + 12;
   const linhaAlt = f * 1.3;
   ser.forEach((s, i) => {
-    const q = quebrar(m, s.rotulo, f, s.destaque ? 700 : 400, w - 26 - wV, 3);
+    const q = quebrar(m, s.rotulo, f, s.destaque ? 700 : 400, w - 26 - wV);
     const c = cor[i] ?? "tinta";
     out.push({ k: "linha", pts: [[0, yl], [16, yl]], cor: c, larg: s.destaque ? 3.5 : 3 });
     q.forEach((t, j) =>
@@ -478,7 +487,7 @@ function multiplos(m: Medida, mod: Modelo, p: Painel, w: number, y0: number, pro
     const fila = ser.slice(r, r + cols);
     const titulos = fila.map((s) => {
       const nome = proprio && s.escrita ? `${s.rotulo} (${s.escrita})` : s.rotulo;
-      return quebrar(m, nome, f * 0.92, s.destaque ? 700 : 600, cw, 3);
+      return quebrar(m, nome, f * 0.92, s.destaque ? 700 : 600, cw);
     });
     const tituloH = Math.max(...titulos.map((q) => q.length)) * linhaAlt;
     fila.forEach((s, c) => {
@@ -539,14 +548,14 @@ function cena(m: Medida, mod: Modelo, w: number, sel: number[]): Cena {
   const varios = mod.paineis.length > 1;
   mod.paineis.forEach((p, ip) => {
     if (varios && p.titulo) {
-      const q = quebrar(m, p.titulo, f, 700, w, 2);
+      const q = quebrar(m, p.titulo, f, 700, w);
       q.forEach((t, j) => prims.push({ k: "texto", x: 0, y: y + f * 0.7 + j * f * 1.3, s: t, cor: "tinta", px: f, peso: 700, ancora: "start" }));
       y += q.length * f * 1.3 + f * 0.6;
     }
     const dois = mod.periodos.length === 2;
     let h: number;
     if (!p.mesmaUnidade) h = multiplos(m, mod, p, w, y, true, prims);
-    else if (dois) h = p.series.length <= 8 ? inclinacao(m, mod, p, w, y, prims) : halteres(m, mod, p, w, y, prims);
+    else if (dois) h = (p.series.length <= 8 ? inclinacao(m, mod, p, w, y, prims) : null) ?? halteres(m, mod, p, w, y, prims);
     else if (p.series.length <= 6) h = linhas(m, mod, p, w, y, sel[ip] ?? mod.periodos.length - 1, prims, alvos, ip);
     else h = multiplos(m, mod, p, w, y, false, prims);
     y += h + (ip < mod.paineis.length - 1 ? f * 1.8 : 0);
