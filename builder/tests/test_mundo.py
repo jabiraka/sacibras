@@ -159,3 +159,40 @@ def test_reservas_do_banco_mundial_por_ano() -> None:
         {"countryiso3code": "", "date": "2025", "value": 1.0},
     ]
     assert banco_mundial.por_ano(linhas, [2024, 2025]) == {"BRA": [7.95, 8.42]}
+
+
+def test_le_o_csv_do_pnud_sem_os_grupos_e_sem_celula_vazia() -> None:
+    from sacibras.fontes import pnud
+
+    texto = (
+        "iso3,country,hdicode,region,hdi_2024,hdi_2025,ihdi_2024,ihdi_2025\n"
+        "BRA,Brazil,High,LAC,0.796,0.798,0.64,0.642\n"
+        "NOR,Norway,Very High,,0.96,,0.9,\n"
+        "ZZA.VHHD,Very high human development,,,0.9,0.9,0.8,0.8\n"
+    )
+    dados = pnud.ler(texto)
+    assert set(dados) == {"BRA", "NOR"}
+    assert dados["BRA"]["hdi"] == {2024: 0.796, 2025: 0.798}
+    assert dados["NOR"]["hdi"] == {2024: 0.96} and dados["NOR"]["ihdi"] == {2024: 0.9}
+
+
+def test_metricas_sociais_cortam_o_ano_ralo_e_citam_a_fonte() -> None:
+    hdr = {"BRA": {"hdi": {2023: 0.793, 2024: 0.796}}, "NOR": {"hdi": {2023: 0.96, 2024: 0.96}}}
+    bm = {
+        "SI.POV.GINI": {
+            "BRA": [52.0, 51.0, None],
+            "CHL": [None, 43.0, None],
+            "ARG": [41.0, 42.0, 40.0],
+            "COL": [50.0, 51.0, None],
+        }
+    }
+    m = {
+        x.id: x for x in mundo.metricas_sociais(["BRA", "CHL", "NOR"], [2022, 2023, 2024], bm, hdr)
+    }
+    idh = m["idh"]
+    assert idh.anos == [2022, 2023, 2024]
+    assert idh.valores["BRA"] == [None, 0.793, 0.796] and "CC BY 3.0 IGO" in idh.fonte
+    gini = m["gini"]
+    assert gini.anos == [2022, 2023] and "ARG" not in gini.valores
+    assert gini.valores["BRA"] == [52.0, 51.0] and "pesquisas de domicílio" in gini.descricao
+    assert "idh_desigualdade" not in m and "pobreza_extrema" not in m  # sem dado, sem métrica

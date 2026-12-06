@@ -16,7 +16,16 @@ from datetime import date, timedelta
 
 import pycountry
 
-from sacibras.fontes import banco_mundial, bis, fmi, ocde_juros, ocde_receita, pwt, tesouro_direto
+from sacibras.fontes import (
+    banco_mundial,
+    bis,
+    fmi,
+    ocde_juros,
+    ocde_receita,
+    pnud,
+    pwt,
+    tesouro_direto,
+)
 from sacibras.modelos import risco
 from sacibras.schema import GrupoMundo, MetricaMundo, Mundo, MundoPaises, Pais
 from sacibras.secoes.base import Contexto, br
@@ -666,6 +675,142 @@ def metricas_pwt(dados: pwt.PorPais, paises: list[str], anos: list[int]) -> list
     return saida
 
 
+# (id, indicador do Banco Mundial, nome, descrição, unidade, casas, melhor)
+METRICAS_SOCIAIS_BM: list[tuple[str, str, str, str, str, int, bool | None]] = [
+    (
+        "gini",
+        banco_mundial.GINI,
+        "Desigualdade de renda (Gini)",
+        "Índice de Gini da renda (ou do consumo, conforme a pesquisa) por pessoa: 0 é todos "
+        "com o mesmo, 100 é um só com tudo.",
+        "índice (0 a 100)",
+        1,
+        False,
+    ),
+    (
+        "pobreza_extrema",
+        banco_mundial.POBREZA_EXTREMA,
+        "Pobreza extrema (US$ 3,00/dia)",
+        "Parte da população com menos de US$ 3,00 por dia, em dólares de mesmo poder de "
+        "compra de 2021: a linha de pobreza extrema do Banco Mundial.",
+        "% da população",
+        1,
+        False,
+    ),
+    (
+        "pobreza_830",
+        banco_mundial.POBREZA_UMIC,
+        "Pobreza (US$ 8,30/dia)",
+        "Parte da população com menos de US$ 8,30 por dia (PPC de 2021): a linha dos países "
+        "de renda média-alta, como o Brasil.",
+        "% da população",
+        1,
+        False,
+    ),
+    (
+        "renda_topo",
+        banco_mundial.RENDA_10_MAIS_RICOS,
+        "Renda dos 10 % mais ricos",
+        "Parte da renda (ou do consumo) do país que fica com os 10 % do topo.",
+        "% da renda",
+        1,
+        False,
+    ),
+]
+NOTA_PESQUISA = (
+    " Vem de pesquisas de domicílio: país sem pesquisa no ano fica em branco, e a pesquisa "
+    "nem sempre mede igual (renda em uns, consumo em outros)."
+)
+# (id, campo do PNUD, nome, descrição)
+METRICAS_PNUD: list[tuple[str, str, str, str]] = [
+    (
+        "idh",
+        "hdi",
+        "IDH",
+        "Índice de Desenvolvimento Humano: junta vida longa, anos de escola e renda por "
+        "habitante, de 0 a 1. O PNUD recalcula a série toda a cada edição.",
+    ),
+    (
+        "idh_desigualdade",
+        "ihdi",
+        "IDH ajustado à desigualdade",
+        "O IDH descontado de quanto saúde, escola e renda se distribuem mal dentro do país. "
+        "Quanto mais longe do IDH, mais desigual.",
+    ),
+]
+
+
+def metricas_sociais(
+    paises: list[str],
+    anos: list[int],
+    bm: dict[str, dict[str, list[float | None]]],
+    hdr: pnud.PorPais,
+) -> list[MetricaMundo]:
+    """IDH, pobreza e desigualdade dos `paises` nos `anos`. `bm` é {indicador do Banco
+    Mundial: {ISO3: valor por ano}} e `hdr` o CSV do PNUD; os últimos anos ralos saem."""
+    saida: list[MetricaMundo] = []
+    for id, nome_pnud, nome, descricao in METRICAS_PNUD:
+        valores = {
+            iso: [
+                round(hdr[iso][nome_pnud][a], 4) if a in hdr[iso].get(nome_pnud, {}) else None
+                for a in anos
+            ]
+            for iso in paises
+            if iso in hdr
+        }
+        valores = {k: v for k, v in valores.items() if any(x is not None for x in v)}
+        if valores:
+            anos_m, valores = sem_anos_vazios(anos, valores)
+            saida.append(
+                MetricaMundo(
+                    id=id,
+                    nome=nome,
+                    descricao=descricao,
+                    unidade="índice (0 a 1)",
+                    casas=3,
+                    maior_e_melhor=True,
+                    fonte=pnud.FONTE,
+                    anos=anos_m,
+                    valores=valores,
+                )
+            )
+    for id, codigo, nome, descricao, unidade, casas, melhor in METRICAS_SOCIAIS_BM:
+        por_pais = bm.get(codigo, {})
+        valores = {
+            iso: por_pais[iso]
+            for iso in paises
+            if iso in por_pais and any(x is not None for x in por_pais[iso])
+        }
+        if not valores:
+            continue
+        anos_m, valores = sem_anos_vazios(anos, valores)
+        saida.append(
+            MetricaMundo(
+                id=id,
+                nome=nome,
+                descricao=descricao + NOTA_PESQUISA,
+                unidade=unidade,
+                casas=casas,
+                maior_e_melhor=melhor,
+                fonte=f"{banco_mundial.FONTE_POBREZA} ({codigo})",
+                anos=anos_m,
+                valores=valores,
+            )
+        )
+    return saida
+
+
+def _sociais(ctx: Contexto, paises: list[str], anos: list[int]) -> list[MetricaMundo]:
+    """Uma chamada por indicador (todos os países) para cada janela de anos."""
+    chave = f"sociais_bm_{anos[0]}_{anos[-1]}"
+    if chave not in ctx.memo:
+        ctx.memo[chave] = {
+            codigo: banco_mundial.por_ano(banco_mundial.indicador(codigo, anos[0], anos[-1]), anos)
+            for _, codigo, *_ in METRICAS_SOCIAIS_BM
+        }
+    return metricas_sociais(paises, anos, ctx.memo[chave], pnud.dados())
+
+
 def _carga_tributaria(ctx: Contexto, inicio: int) -> dict[str, dict[int, float]]:
     """{ISO3: {ano: carga tributária em % do PIB}} de todos os países da OCDE Global Revenue
     Statistics, uma chamada por rodada."""
@@ -842,8 +987,9 @@ def _todos_os_paises(
     mensais = {x.id: x for x in _metricas_mensais(ctx, date(a0, 1, 1), anos_bis, None)}
     saida: list[MetricaMundo] = []
     ids_pwt = {x[0] for x in METRICAS_PWT}
+    ids_sociais = {x[0] for x in METRICAS_SOCIAIS_BM} | {x[0] for x in METRICAS_PNUD}
     for m in metricas:
-        if m.id in ids_pwt:
+        if m.id in ids_pwt or m.id in ids_sociais:
             continue
         if m.id in mensais:
             todos = mensais[m.id].valores
@@ -885,6 +1031,9 @@ def _todos_os_paises(
         with contextlib.suppress(Exception):  # já veio na rodada: só falha se a rede caiu agora
             # Os dez anos que a lista de anos da tela oferece, não só os seis do resto.
             saida += metricas_pwt(pwt.dados(), sorted(manter), list(range(ano - 10, ano + 1)))
+    if any(m.id in ids_sociais for m in metricas):
+        with contextlib.suppress(Exception):  # já veio na rodada: só falha se a rede caiu agora
+            saida += _sociais(ctx, sorted(manter), anos_bis)
     return MundoPaises(metricas=saida, gerado_em=ctx.agora())
 
 
@@ -989,6 +1138,12 @@ def montar(ctx: Contexto) -> Mundo:
         metricas += metricas_pwt(pwt.dados(set(isos)), isos, list(range(PWT_DESDE, ano + 1)))
     except Exception as erro:
         print(f"  aviso: mundo: Penn World Table indisponível ({str(erro)[:120]})")
+
+    # Pobreza, desigualdade e IDH (Banco Mundial e PNUD). Sem eles, segue o resto.
+    try:
+        metricas += _sociais(ctx, isos, anos_bis)
+    except Exception as erro:
+        print(f"  aviso: mundo: pobreza, desigualdade e IDH indisponíveis ({str(erro)[:120]})")
 
     def do_brasil(id: str, a: int) -> float | None:
         m = next(x for x in metricas if x.id == id)

@@ -1898,6 +1898,15 @@ TERMOS: list[Termo] = [
         "#pobreza/desigualdade",
     ),
     Termo(
+        "idh",
+        "IDH",
+        "Índice de Desenvolvimento Humano, do PNUD: junta vida longa, anos de escola e renda por "
+        "habitante numa nota de 0 a 1. Acima de 0,8 é desenvolvimento humano muito alto; entre "
+        "0,7 e 0,8, alto.",
+        ("IDH", "Índice de Desenvolvimento Humano", "IDH ajustado à desigualdade"),
+        "#mundo",
+    ),
+    Termo(
         "renda-por-pessoa",
         "Renda domiciliar por pessoa",
         "Toda a renda de quem mora na casa (trabalho, aposentadoria, aluguel, programas "

@@ -4453,3 +4453,15 @@ details.guardado > .alternativas-barra {
 :root[data-tema="escuro"] select.escolha {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233ccf7d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
+
+/* Título do tema na lista de métricas: em destaque, sem recuo nas opções. */
+select.escolha option {
+  text-indent: 0;
+  padding-inline-start: 0;
+}
+select.escolha option.escolha-tema {
+  color: var(--azul);
+  background: var(--azul-fundo, rgba(60, 120, 220, 0.12));
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}

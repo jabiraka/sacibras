@@ -219,6 +219,14 @@ LEITURAS: list[Leitura] = [
         "com outro DOI: trocar `pwt.DOI` e `pwt.VERSAO`). Uma vez por ano.",
     ),
     Leitura(
+        "Licença do PNUD (CC BY 3.0 IGO) e edição nova do IDH",
+        "licencas.PNUD",
+        date(2026, 12, 6),
+        date(2027, 12, 6),
+        "hdr.undp.org/terms-use e a página de downloads: conferir a licença e se saiu edição "
+        "nova (trocar `pnud.EDICAO`). Uma vez por ano.",
+    ),
+    Leitura(
         "Termos de uso da FGV IBRE (IGP-M e capacidade instalada fora da tela)",
         "licencas.FGV_IBRE",
         date(2026, 11, 15),

@@ -72,6 +72,23 @@ PWT = Licenca(
     ),
 )
 
+PNUD = Licenca(
+    dono="Programa das Nações Unidas para o Desenvolvimento (PNUD), Human Development Report",
+    licenca="Creative Commons Atribuição 3.0 IGO (CC BY 3.0 IGO)",
+    termos="hdr.undp.org/terms-use (lido em 06/12/2026)",
+    trecho=(
+        '"All materials provided on this website are copyrighted under the Creative Commons '
+        'Attribution 3.0 IGO license." Pode copiar, redistribuir e adaptar, inclusive para uso '
+        "comercial, com o crédito, o elo da licença e o aviso de que houve mudança. Pedem ainda "
+        "que se avise que a série do IDH é recalculada a cada edição e não se compara com a de "
+        "edição anterior."
+    ),
+    lida_em=date(2026, 12, 6),
+    exporta=True,
+    marca=r"PNUD",
+    citacao="PNUD, Relatório de Desenvolvimento Humano",
+)
+
 FGV_IBRE = Licenca(
     dono="Fundação Getulio Vargas, Instituto Brasileiro de Economia (FGV IBRE)",
     licenca="Todos os direitos reservados; reproduzir pede autorização do FGV IBRE",
@@ -170,7 +187,7 @@ CNI = Licenca(
     citacao="CNI",
 )
 
-LICENCAS: list[Licenca] = [PWT, FGV_IBRE, FECOMERCIO, B3, CNI]
+LICENCAS: list[Licenca] = [PWT, PNUD, FGV_IBRE, FECOMERCIO, B3, CNI]
 
 
 def nao_mostra(fonte: str) -> str:

@@ -188,6 +188,16 @@ REGRAS: list[Regra] = [
         url="https://www.rug.nl/ggdc/productivity/pwt/",
     ),
     Regra(
+        padrao=r"PNUD|Human Development Report|Relatório de Desenvolvimento Humano",
+        nome="PNUD, Relatório de Desenvolvimento Humano",
+        url="https://hdr.undp.org/data-center/documentation-and-downloads",
+    ),
+    Regra(
+        padrao=r"Poverty and Inequality Platform",
+        nome="Banco Mundial, Poverty and Inequality Platform",
+        url="https://pip.worldbank.org",
+    ),
+    Regra(
         padrao=r"Projeções da População|Projeção da População",
         nome="IBGE, Projeções da População",
         url="https://www.ibge.gov.br/estatisticas/sociais/populacao/9109-projecao-da-populacao.html",

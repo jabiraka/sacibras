@@ -60,10 +60,18 @@ const TEMAS: Record<string, string> = {
   parte_trabalho: "Produtividade",
   retorno_capital: "Produtividade",
   preco_investimento: "Produtividade",
+  idh: "Desenvolvimento humano",
+  idh_desigualdade: "Desenvolvimento humano",
+  gini: "Pobreza e desigualdade",
+  pobreza_extrema: "Pobreza e desigualdade",
+  pobreza_830: "Pobreza e desigualdade",
+  renda_topo: "Pobreza e desigualdade",
 };
 const ORDEM_DOS_TEMAS = [
   "Atividade e emprego",
   "Produtividade",
+  "Pobreza e desigualdade",
+  "Desenvolvimento humano",
   "Preços e juros",
   "Crédito",
   "Contas públicas",

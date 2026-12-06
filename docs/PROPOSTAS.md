@@ -438,3 +438,10 @@ tarifa zero" (números lidos à mão, `relatorios.TARIFA_*`). Ficou:
 - **Um número nacional**: a POF 2017-18 dá R$ 60,47 por família por mês com transporte urbano
   (≈ R$ 50 bi por ano em 2018; uns R$ 65 bi a preços de hoje, mesma quantidade de viagens).
   Entra quando sair a POF nova, como cálculo próprio com a faixa.
+
+## Pobreza e IDH no mundo (sessão de 06/12/2026)
+- Pobreza e Gini do ano mais novo (2024 e 2025): o Banco Mundial já tem o Brasil e poucos
+  países; hoje o corte do ano ralo os esconde. Opção: mostrar "último dado de cada país" no
+  ranking, dito na tela.
+- Pobreza multidimensional (MPI, PNUD/Oxford), expectativa de vida e anos de escola do mesmo CSV
+  do PNUD, e Palma (10 % do topo contra os 40 % de baixo) do Banco Mundial.

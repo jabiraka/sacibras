@@ -31,17 +31,19 @@ export function listaSuspensa(
   lista.id = id;
   const trocar = (novas: Opcao[], valor: string): void => {
     const itens: HTMLElement[] = [];
-    let titulo: HTMLOptGroupElement | null = null;
+    // Sem optgroup: o navegador recua só a primeira linha das opções do grupo. O título do
+    // tema é uma opção desabilitada, que o CSS pinta e põe em destaque.
+    let grupo: string | undefined;
     for (const o of novas) {
-      const item = el("option", "", o.rotulo);
-      item.value = o.valor;
-      if (o.grupo && titulo?.label !== o.grupo) {
-        titulo = el("optgroup");
-        titulo.label = o.grupo;
+      if (o.grupo && o.grupo !== grupo) {
+        const titulo = el("option", "escolha-tema", o.grupo);
+        titulo.disabled = true;
         itens.push(titulo);
       }
-      if (o.grupo && titulo) titulo.append(item);
-      else itens.push(item);
+      grupo = o.grupo;
+      const item = el("option", "", o.rotulo);
+      item.value = o.valor;
+      itens.push(item);
     }
     lista.replaceChildren(...itens);
     lista.value = valor;

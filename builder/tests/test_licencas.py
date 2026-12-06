@@ -46,7 +46,7 @@ def test_toda_serie_com_origem_privada_tem_licenca_registrada() -> None:
 
 def test_cada_licenca_tem_o_trecho_lido_e_a_data() -> None:
     for x in licencas.LICENCAS:
-        assert x.trecho and x.termos and x.lida_em <= date(2026, 12, 3)
+        assert x.trecho and x.termos and x.lida_em <= date(2026, 12, 6)
         assert x.exporta or x.motivo
 
 

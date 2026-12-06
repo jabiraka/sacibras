@@ -18,6 +18,13 @@ from sacibras.rede import FonteForaDoArError, baixar_json
 BASE = "https://api.worldbank.org/v2"
 GINI = "SI.POV.GINI"
 PIB_POR_HABITANTE_PPC = "NY.GDP.PCAP.PP.KD"
+POBREZA_EXTREMA = "SI.POV.DDAY"
+"""Pessoas com menos de US$ 3,00 por dia (PPC de 2021), % da população; conferido no catálogo
+da fonte 2 em 06/12/2026. Vem de pesquisas de domicílio: nem todo país tem dado todo ano."""
+POBREZA_UMIC = "SI.POV.UMIC"
+"""O mesmo, com a linha de US$ 8,30 por dia, a dos países de renda média-alta como o Brasil."""
+RENDA_10_MAIS_RICOS = "SI.DST.10TH.10"
+"""Parte da renda (ou do consumo, conforme a pesquisa) que fica com os 10 % do topo."""
 SUBALIMENTACAO = "SN.ITK.DEFC.ZS"
 """Prevalência de subalimentação (% da população), da FAO; média de três anos. Quando a FAO
 publica "menos de 2,5 %", o Banco Mundial grava 2,5."""
@@ -30,6 +37,9 @@ RESERVAS_MESES = "FI.RES.TOTL.MO"
 """Reservas totais, com o ouro, em meses de importação de bens e serviços; conferido em
 25/11/2026 (Brasil: 8,4 meses em 2025). É a conta que o painel fazia com os dados do FMI."""
 FONTE = "Banco Mundial, World Development Indicators"
+FONTE_POBREZA = (
+    "Banco Mundial, Poverty and Inequality Platform (pelos World Development Indicators)"
+)
 AGREGADOS = {"1W": "WLD", "ZJ": "LCN", "XD": "HIC", "OE": "OED"}
 """O `country.id` de duas letras de alguns agregados e o código de três que se pede."""
 VALIDADE = 7 * 24 * 3600
