@@ -108,6 +108,9 @@ function podeEvolucao(t: TabelaAberta): boolean {
   if (!soNumeros(t) || t.linhas.length > 40) return false;
   const idx = t.colunas.map((c, i) => (ePeriodo(c) ? i : -1)).filter((i) => i >= 0);
   if (idx.length < 2) return false;
+  // Só faixas ("2003–04", "2005–07"): são episódios separados (os ciclos da Selic), e uma
+  // linha de um ao outro sugeriria uma série que não existe.
+  if (idx.every((i) => /[–-]/.test(t.colunas[i] ?? ""))) return false;
   return t.linhas.some((l) => idx.filter((i) => (l.valores[i] ?? null) !== null).length >= 2);
 }
 
