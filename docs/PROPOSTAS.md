@@ -444,3 +444,25 @@ tarifa zero" (números lidos à mão, `relatorios.TARIFA_*`). Ficou:
   estima). Opção: mostrar o último dado de cada país, dito na tela.
 - Pobreza multidimensional (MPI, PNUD/Oxford), expectativa de vida e anos de escola do mesmo CSV
   do PNUD, e Palma (10 % do topo contra os 40 % de baixo) do Banco Mundial.
+
+## Juros pagos: estimativa, testada e fora
+
+09/12/2026. O pago do orçamento chega com seis meses de atraso; a tela estima o mês corrente
+mantendo o último pago de 12 meses sobre a receita de hoje (`divida.estimar_o_pago`). Testado
+fora da amostra (origens de 2021 a mai/2026, calibração sem olhar o futuro), nada ganhou dele:
+- **Correção do viés** pela mediana do erro: erro médio de 1,93 contra 2,04 pp da receita a 5
+  meses, sem significância (t < 1; uns 9 casos independentes a 5 meses, pela sobreposição dos 12
+  meses). Piora em 2021–2023 e ajuda em 2024–2026 (o viés foi de −1,4 pp): não é robusta. A
+  mediana móvel de 60 meses e o *drift* do pago foram piores.
+- **O pago pelos cupons** de NTN-B e NTN-F, do estoque por título do Tesouro Transparente
+  (`estoque-da-divida-publica-federal`, 09/2017 a 09/2026) e do IPCA: não fecha com o "juros da
+  dívida mobiliária" do orçamento (os cupons cobrem de 50 % a 121 % do pago de 12 meses; em
+  ago/2024, 47 contra 122 R$ bi). O resto deve ser a remuneração paga no resgate de LTN, LFT e
+  NTN-B Principal, que pede o preço de emissão de cada título (não testado). Usados só para
+  projetar a variação, os cupons empatam com o método atual.
+- **A faixa** de 10 % a 90 % cobriu de 59 % a 78 % dos erros de 2021 em diante, em todas as
+  variantes: no regime de juro alto o erro é maior que no histórico. Por isso a nota não promete
+  cobertura.
+Relatório e scripts da sessão de 09/12/2026 ficaram fora do repositório. Voltar a isto se o
+Tesouro publicar o pago mensal antes do arquivo semestral ou se os leilões e resgates por título
+(preço de emissão) entrarem no painel.

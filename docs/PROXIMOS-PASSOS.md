@@ -56,9 +56,8 @@ gráfico, só um ponto** (out/2026) com a barra de erro, sem linha: ligado ao ú
 desenhava uma queda que vem só da receita crescendo, num método que subestima o pago. No cartão, só a estimativa no detalhe: o valor e a data do cartão e o
 alerta seguem o oficial. A estimativa tem viés para baixo (mediana do erro −0,7 pp a 5 meses: o
 pago sobe com a Selic) que a faixa já mostra e a linha não corrige. **Cai sozinha** quando o
-Tesouro publicar a edição nova. **Em teste** (um agente, fora do repositório): a correção do
-viés calibrada sem olhar o futuro e o pago calculado pelos cupons de NTN-B e NTN-F, conferido
-contra o orçamento; entram só se errarem menos fora da amostra. **Falta o Caio olhar** o ponto e
+Tesouro publicar a edição nova. **Testadas e fora** (09/12/2026, em [PROPOSTAS](PROPOSTAS.md#juros-pagos-estimativa-testada-e-fora)):
+a correção do viés e o pago pelos cupons não erram menos fora da amostra. **Falta o Caio olhar** o ponto e
 a barra a 390 e 1280 px.
 
 **06/12/2026, pobreza até 2026 em Brasil no mundo** (Caio: *"Opção 1) e 4), Nowcast entra na
