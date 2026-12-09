@@ -514,6 +514,7 @@ def montar(ctx: Contexto) -> Secao:
             unidade="% do PIB",
             periodicidade="M",
             casas=2,
+            detalhe="por competência: o que rendeu, pago ou não",
             fonte=ctx.fonte_sgs("NFSP_JUROS_12M"),
             secao="fiscal",
             mini=120,
@@ -603,7 +604,10 @@ def montar(ctx: Contexto) -> Secao:
             periodicidade="M",
             janela_anos=10,
             fonte=ctx.fonte_sgs("NFSP_PRIMARIO_12M", "NFSP_JUROS_12M", "NFSP_NOMINAL_12M"),
-            nota="Resultado nominal = primário − juros. Setor público consolidado.",
+            nota=(
+                "Resultado nominal = primário − juros, por competência (o que rendeu, pago ou "
+                "não). Setor público consolidado."
+            ),
         ),
         grafico(
             "primario-mensal",

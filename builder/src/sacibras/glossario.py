@@ -1224,6 +1224,14 @@ TERMOS: list[Termo] = [
         "#riscos/custo",
     ),
     Termo(
+        "juros-por-competencia",
+        "Juros por competência",
+        "Os juros que a dívida rendeu no período, pagos ou não. Títulos como a LTN e a LFT só "
+        "pagam no vencimento, então parte desses juros sai do caixa depois.",
+        ("juros por competência", "por competência"),
+        "#riscos/custo",
+    ),
+    Termo(
         "receita-liquida",
         "Receita líquida da União",
         "O que o Governo Central arrecada menos o que a lei manda repassar a estados e "

@@ -35,10 +35,12 @@ from sacibras.fontes import (
     ibge_projecao,
     ons,
     tesouro_direto,
+    tesouro_execucao_divida,
     tesouro_notas,
     tesouro_rtn,
 )
 from sacibras.modelos import divida, risco
+from sacibras.rede import FonteForaDoArError
 from sacibras.schema import (
     Alerta,
     Cartao,
@@ -298,7 +300,6 @@ def _divida(ctx: Contexto, base: SimuladorDivida | None) -> tuple[Bloco, str, An
     folga = contas.subtrair(juro_divida, crescimento)
     necessario = risco.serie_do_primario_que_estabiliza(dbgg, juro_divida, crescimento)
     falta = contas.subtrair(necessario, primario)
-    juros_reais = contas.escalar(ctx.sgs("NFSP_JUROS_12M_RS", HIST), 1 / 1000)
     prazo = ctx.sgs("DIVIDA_PRAZO_MEDIO", HIST)
 
     fonte_juro = bcb_fiscal.FONTE_TAXA if oficial else f"{ctx.fonte_sgs('DBGG', 'NFSP_JUROS_12M')}"
@@ -362,18 +363,6 @@ def _divida(ctx: Contexto, base: SimuladorDivida | None) -> tuple[Bloco, str, An
             ),
             fonte=fonte_juro,
             procedencia="oficial" if oficial else "calculado",
-            secao="riscos",
-            mini=120,
-        ),
-        cartao(
-            "juros-em-reais",
-            "Juros pagos em 12 meses",
-            juros_reais,
-            unidade="R$ bilhões",
-            periodicidade="M",
-            casas=0,
-            detalhe=f"{br(juros[-1][1], 1)} % do PIB",
-            fonte=ctx.fonte_sgs("NFSP_JUROS_12M_RS", "NFSP_JUROS_12M"),
             secao="riscos",
             mini=120,
         ),
@@ -1951,67 +1940,208 @@ def _elasticidades() -> Bloco:
 # ------------------------------------------------------------------ custo e rolagem da dívida
 
 
-def _juros_sobre_receita(ctx: Contexto) -> Bloco:
-    """Juros do Governo Central sobre a receita do Governo Central, em 12 meses.
+ANOS_DA_TABELA_DE_JUROS = 7
 
-    Escolha de 15/11/2026: as duas pontas do mesmo governo, e as duas conferíveis mês a mês.
-    Juros: os nominais do Governo Federal e do Banco Central que o BC apura (SGS 4606, por
-    competência, sem o efeito do câmbio; líquidos do que se recebe de juros). Receita: a
-    líquida do Governo Central no RTN (a total menos as transferências a estados e
-    municípios). Os juros do setor público inteiro contra a carga tributária misturariam
-    governos (e a carga só sai uma vez por ano)."""
-    juros = ctx.sgs("NFSP_JUROS_GC_MES", HIST)
-    rtn = tesouro_rtn.serie_historica()
-    razao = divida.juros_sobre_receita(juros, rtn["receita_liquida"])
-    if not razao:
-        return Bloco()
-    fonte = (
-        f"{ctx.fonte_sgs('NFSP_JUROS_GC_MES')}; Tesouro Nacional, Resultado do Tesouro "
-        "Nacional (tabela 1.1, receita líquida); cálculo próprio"
+
+def pagos_no_mes(caixa: dict[str, list[Ponto]]) -> list[Ponto]:
+    """Juros mais correção que o orçamento pagou, mês a mês (R$ milhões), só onde a correção
+    vem separada do principal (2014 em diante).
+
+    Os dois juntos porque a fronteira entre eles é convenção contábil: a correção é o IPCA da
+    NTN-B e a Selic da LFT, e de 2024 em diante o Tesouro lança parte do cupom da NTN-B como
+    correção (fev/2024: 20,4 de juros e 25,4 de correção, contra 45,1 de cupom calculado; até
+    2023 o cupom ia inteiro para juros). Conferido em 09/12/2026 contra o estoque por título."""
+    correcao = dict(caixa["correcao"])
+    return [(d, v + correcao[d]) for d, v in caixa["juros"] if d in correcao]
+
+
+def tabela_de_juros(
+    caixa: dict[str, list[Ponto]],
+    competencia: list[Ponto],
+    receita: list[Ponto],
+    primario: list[Ponto],
+    por_fonte: dict[int, tuple[float, float]],
+    fonte: str,
+) -> Tabela | None:
+    """Juros pagos, acumulados e com que dinheiro, ano a ano. Cada coluna é a soma de 12 meses
+    até dezembro e, no fim, até o mês mais novo do orçamento; entradas em R$ milhões."""
+    pagos = dict(divida.soma_de_12_meses(pagos_no_mes(caixa)))
+    if not pagos:
+        return None
+    juros = dict(divida.soma_de_12_meses(caixa["juros"]))
+    correcao = dict(divida.soma_de_12_meses(caixa["correcao"]))
+    rolado = dict(divida.soma_de_12_meses(caixa["rolado"]))
+    comp = dict(divida.soma_de_12_meses(competencia))
+    rec = dict(divida.soma_de_12_meses(receita))
+    prim = dict(divida.soma_de_12_meses(primario))
+    ultimo = max(pagos)
+    datas = [d for d in sorted(pagos) if d.month == 12 and d != ultimo][-ANOS_DA_TABELA_DE_JUROS:]
+    if ultimo.month != 12:
+        datas.append(ultimo)
+    datas = [d for d in datas if all(d in m for m in (juros, correcao, rolado, comp, rec, prim))]
+    if not datas:
+        return None
+
+    def bi(mapa: dict[date, float]) -> list[float | None]:
+        return [round(mapa[d] / 1000, 1) for d in datas]
+
+    def sobre_receita(mapa: dict[date, float]) -> list[float | None]:
+        return [round(mapa[d] / rec[d] * 100, 1) for d in datas]
+
+    def com_titulos(d: date) -> float | None:
+        # A fonte é anual: só nos anos fechados.
+        total, titulos = por_fonte.get(d.year, (0.0, 0.0))
+        return round(titulos / total * 100, 0) if d.month == 12 and total else None
+
+    def com_primario(d: date) -> float:
+        return round(max(0.0, min(100.0, prim[d] / pagos[d] * 100)), 0)
+
+    reais, taxa, parte = "R$ bilhões", "% da receita", "% do pago"
+    return Tabela(
+        id="juros-pagos-ano",
+        titulo="Juros pagos, acumulados e com que dinheiro",
+        colunas=[
+            str(d.year) if d.month == 12 else f"12 meses até {periodo(d, 'M')}" for d in datas
+        ],
+        linhas=[
+            LinhaTabela(rotulo="Juros pagos", valores=bi(pagos), unidade=reais, casas=0),
+            LinhaTabela(rotulo="Pagos ÷ receita", valores=sobre_receita(pagos), unidade=taxa),
+            LinhaTabela(
+                rotulo="Acumulados (competência) ÷ receita",
+                valores=sobre_receita(comp),
+                unidade=taxa,
+            ),
+            LinhaTabela(
+                rotulo="Pagos com títulos novos",
+                valores=[com_titulos(d) for d in datas],
+                unidade=parte,
+                casas=0,
+            ),
+            LinhaTabela(
+                rotulo="Pagos com o superávit primário",
+                valores=[com_primario(d) for d in datas],
+                unidade=parte,
+                casas=0,
+            ),
+            LinhaTabela(rotulo="Juros, no orçamento", valores=bi(juros), unidade=reais, casas=0),
+            LinhaTabela(
+                rotulo="Correção, no orçamento", valores=bi(correcao), unidade=reais, casas=0
+            ),
+            LinhaTabela(rotulo="Principal rolado", valores=bi(rolado), unidade=reais, casas=0),
+        ],
+        fonte=fonte,
+        # Títulos novos: a fonte de recursos que o Tesouro carimbou no pagamento (anual).
+        # Superávit primário: o do Governo Central no ano, até o tamanho do pago; com déficit,
+        # zero. A competência é líquida do que a União recebe de juros.
+        nota=(
+            "Pagos: juros e correção do orçamento da dívida federal (de 2024, parte do cupom "
+            "vai para a correção). Principal rolado é a dívida que vence trocada por nova."
+        ),
     )
-    inicio = date(ctx.hoje.year - 20, 1, 1)
+
+
+def _juros_sobre_receita(ctx: Contexto) -> Bloco:
+    """Os juros da União sobre a receita: os pagos no ano e os acumulados (competência).
+
+    Caio, 09/12/2026: *"eles acham que quase metade da receita vai pra pagamento de juros, mas
+    quase tudo é rolado"*. Pagos: juros e correção do orçamento da dívida federal
+    (`pagos_no_mes`); acumulados: os juros por competência do BC (SGS 4606, Governo Federal e
+    Banco Central, líquidos do que se recebe), que contam o que rendeu e ainda não venceu.
+    Receita: a líquida do Governo Central no RTN. O orçamento é semestral (chega a seis meses
+    atrás) e não há estimativa do meio-tempo: testada e fora (PROPOSTAS, 09/12/2026)."""
+    competencia_mes = ctx.sgs("NFSP_JUROS_GC_MES", HIST)
+    rtn = tesouro_rtn.serie_historica()
+    caixa = tesouro_execucao_divida.serie_historica()
+    pagos_mes = pagos_no_mes(caixa)
+    pagos = divida.juros_sobre_receita(pagos_mes, rtn["receita_liquida"])
+    acumulados = divida.juros_sobre_receita(competencia_mes, rtn["receita_liquida"])
+    if not pagos or not acumulados:
+        return Bloco()
+    try:
+        por_fonte = tesouro_execucao_divida.por_fonte()
+    except FonteForaDoArError as erro:
+        print(f"    riscos: sem a execução da dívida por fonte ({str(erro)[:80]})")
+        por_fonte = {}
+    fonte = (
+        f"{tesouro_execucao_divida.FONTE}; {tesouro_execucao_divida.FONTE_POR_FONTE}; "
+        f"{ctx.fonte_sgs('NFSP_JUROS_GC_MES')}; Tesouro Nacional, Resultado do Tesouro "
+        "Nacional (tabela 1.1, receita líquida e primário); cálculo próprio"
+    )
+    quando = pagos[-1][0]
+    na_data = dict(acumulados).get(quando)
+    detalhe = f"acumulados (competência): {br(na_data, 0)} %" if na_data is not None else ""
+    em_reais = contas.escalar(divida.soma_de_12_meses(pagos_mes), 1 / 1000)
+    fechados = [
+        a
+        for a, (total, _) in por_fonte.items()
+        if total and (a < quando.year or (a == quando.year and quando.month == 12))
+    ]
+    if fechados:
+        total, titulos = por_fonte[max(fechados)]
+        com_titulos = f"{br(titulos / total * 100, 0)} % com títulos novos em {max(fechados)}"
+    else:
+        com_titulos = ""
+    inicio = date(2014, 12, 1)  # a correção só vem separada de 2014
     bloco = Bloco()
-    bloco.cartoes.append(
+    bloco.cartoes += [
         cartao(
             "juros-sobre-receita",
-            "Juros sobre a receita da União",
-            razao,
+            "Juros pagos sobre a receita da União",
+            pagos,
             unidade="%",
             periodicidade="M",
             casas=0,
-            detalhe="juros ÷ receita líquida, 12 meses",
+            detalhe=detalhe,
             fonte=fonte,
             procedencia="calculado",
             secao="riscos",
             mini=120,
-        )
-    )
+        ),
+        cartao(
+            "juros-em-reais",
+            "Juros pagos em 12 meses",
+            em_reais,
+            unidade="R$ bilhões",
+            periodicidade="M",
+            casas=0,
+            detalhe=com_titulos,
+            fonte=f"{tesouro_execucao_divida.FONTE}; {tesouro_execucao_divida.FONTE_POR_FONTE}",
+            secao="riscos",
+            mini=120,
+        ),
+    ]
     bloco.graficos.append(
         grafico(
             "juros-sobre-receita",
             "Quanto da receita da União vai para os juros",
-            [serie("razao", "Juros ÷ receita líquida, 12 meses", razao, desde=inicio)],
+            [
+                serie("pagos", "Pagos no ano", pagos, desde=inicio),
+                serie("acumulados", "Acumulados (competência)", acumulados, desde=inicio),
+            ],
             unidade="% da receita líquida",
             casas=0,
             periodicidade="M",
-            janela_anos=20,
             fonte=fonte,
-            # Juros: pagos menos recebidos (reservas, empréstimos), com o swap cambial. Receita:
-            # a arrecadação menos o que a lei manda repassar a estados e municípios. As duas
-            # pontas são do mesmo governo, que tem quase toda a dívida; as agências de risco
-            # olham a mesma razão.
+            # Pagos: juros e correção do orçamento, 12 meses ÷ receita líquida do Governo
+            # Central. Acumulados: o que a dívida rendeu, pago ou não; a diferença se paga quando
+            # os títulos vencem (LTN e LFT só pagam no vencimento).
             nota=(
-                "Juros líquidos do Governo Federal e do Banco Central ÷ receita líquida do "
-                "Governo Central, em 12 meses. Quanto maior, mais o orçamento depende da Selic."
+                "Pagos: juros e correção que o orçamento da dívida federal pagou em 12 meses. "
+                "Acumulados: o que os juros renderam, pagos ou não; o resto sai no vencimento."
             ),
         )
     )
+    tabela = tabela_de_juros(
+        caixa, competencia_mes, rtn["receita_liquida"], rtn["primario"], por_fonte, fonte
+    )
+    if tabela:
+        bloco.tabelas.append(tabela)
     bloco.alertas.append(
         alerta(
             "juros-sobre-receita",
             FISCAL,
-            "Juros sobre a receita da União",
-            razao,
+            "Juros pagos sobre a receita da União",
+            pagos,
             pior_quando="alto",
             unidade="% da receita líquida",
             periodicidade="M",

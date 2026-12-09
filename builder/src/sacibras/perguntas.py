@@ -76,8 +76,10 @@ TEMAS: tuple[tuple[str, str], ...] = (
 19/11/2026: *"podemos incluir mais perguntas com o tempo, entao é bom ter uma sessão própria
 ou organizar melhor as perguntas dentro dos temas"*). Não há mais teto para o total: o teto é
 por tema (`MAXIMO_POR_TEMA`). Tema cheio pede tema novo ou juntar duas perguntas: com a do
-Simples (26/11/2026), Governo estava cheio e os Impostos viraram tema próprio."""
-MAXIMO_POR_TEMA = 6
+Simples (26/11/2026), Governo estava cheio e os Impostos viraram tema próprio. Sete desde
+09/12/2026 (Caio, sobre a pergunta dos juros: *"O melhor é deixar no governo, dívida e gasto.
+Adicionar mesmo"*)."""
+MAXIMO_POR_TEMA = 7
 TEMA_DE: dict[str, str] = {
     "juro-alto": "precos-juros",
     "inflacao": "precos-juros",
@@ -92,6 +94,7 @@ TEMA_DE: dict[str, str] = {
     "estatais": "contas-publicas",
     "emendas": "contas-publicas",
     "tarifa-zero": "contas-publicas",
+    "juros-receita": "contas-publicas",
     "mercado": "mercado-riscos",
     "crise": "mercado-riscos",
 }
@@ -180,10 +183,11 @@ PERGUNTAS: tuple[Definicao, ...] = (
             ),
             Bloco(
                 "Quanto custa carregar",
-                "Dívida que vence logo precisa ser trocada pelo juro do dia; quanto mais "
-                "da receita vai para juros, menos sobra para o resto.",
+                "Os juros pagos levam perto de um terço da receita, quase todos com dívida "
+                "nova; quanto mais vence logo, mais o custo segue o juro do dia.",
                 ("riscos", "juros-sobre-receita"),
                 (("riscos", "juros-sobre-receita"), ("riscos", "vence-em-12-meses")),
+                ("riscos", "juros-pagos-ano"),
             ),
             Bloco(
                 "Se uma crise se repetisse",
@@ -202,6 +206,65 @@ PERGUNTAS: tuple[Definicao, ...] = (
             "A dívida é em reais, e deixar de pagá-la é o desfecho menos provável. A conta diz "
             "que ela sobe até haver ajuste. Se o ajuste baixaria o juro, a história brasileira "
             "sugere que sim, mas isso não se mede de antemão."
+        ),
+    ),
+    Definicao(
+        "juros-receita",
+        "Metade da receita vai para os juros?",
+        "Não: no ano, a União paga em juros perto de um terço da receita, e quase todo esse "
+        "dinheiro vem de títulos novos, não de impostos. Os 40 % que circulam são os juros que a "
+        "dívida acumula, pagos ou não, e rolar não os apaga: eles viram mais dívida.",
+        (("riscos", "juros-sobre-receita"), ("riscos", "juros-em-reais"), ("fiscal", "nominal")),
+        (
+            Bloco(
+                "Os 40 %: o que os juros acumulam",
+                "A conta por competência soma o que a dívida rendeu no ano, pago ou não. "
+                "Títulos como a LTN e a LFT só pagam no vencimento: parte fica para depois.",
+                ("riscos", "juros-sobre-receita"),
+                (("riscos", "juros-sobre-receita"),),
+            ),
+            Bloco(
+                "O que sai no ano: perto de um terço",
+                "O orçamento paga juros e correção da dívida. O principal que vence e é trocado "
+                "por título novo é outra conta: rolagem não é gasto.",
+                None,
+                (("riscos", "juros-em-reais"),),
+                ("riscos", "juros-pagos-ano"),
+            ),
+            Bloco(
+                "Pago com dívida nova",
+                "Antes dos juros, o governo já gasta mais do que arrecada: não sobra imposto "
+                "para pagá-los. O déficit nominal, primário mais juros, é o que vira dívida.",
+                ("fiscal", "nominal"),
+                (("fiscal", "nominal"), ("fiscal", "primario")),
+            ),
+            Bloco(
+                "Rolar não é de graça",
+                "Juro pago com dívida nova vira dívida que rende juro. Enquanto o juro passa do "
+                "crescimento do PIB, ela sobe sozinha.",
+                ("riscos", "juro-crescimento"),
+                (("riscos", "juro-menos-crescimento"),),
+            ),
+            Bloco(
+                "E depende de quem compra",
+                "Rolar exige quem compre os títulos ao juro do dia: quanto mais vence em um "
+                "ano, mais exposto o governo fica.",
+                ("riscos", "vence-em-12-meses"),
+                (("riscos", "vence-em-12-meses"),),
+            ),
+        ),
+        (
+            "juros da dívida",
+            "metade da receita",
+            "quanto pagamos de juros",
+            "juros pagos",
+            "rolagem da dívida",
+            "refinanciamento",
+        ),
+        conclusao=(
+            "Os dois lados da conversa têm parte da razão. Do caixa não sai metade da receita "
+            "para os juros: sai perto de um terço, pago com dívida nova. Mas isso não alivia: "
+            "juro que o superávit não cobre vira dívida, e por isso ela sobe."
         ),
     ),
     Definicao(

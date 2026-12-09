@@ -103,6 +103,12 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   primário) e botões que carregam o projeto, as médias do Focus e o erro da história. Diz
   aonde a dívida chega, quando para de subir e de quanto a meta teria de ser para ela
   voltar ao nível de partida, sempre com a faixa do erro que as metas já tiveram.
+- **Juros pagos, acumulados e com que dinheiro** (Caio, 09/12/2026: *"eles acham que quase
+  metade da receita vai pra pagamento de juros, mas quase tudo é rolado"*): "pagos" é juros
+  **mais correção** do orçamento da dívida (`fontes/tesouro_execucao_divida.py`; a fronteira
+  entre os dois é contábil e mudou em 2024); "acumulados" é a competência do BC (SGS 4606, 5760),
+  o que rendeu, pago ou não; e o dinheiro do pagamento vem da execução por fonte de recursos.
+  Principal rolado não é juro nem gasto. Sem estimativa do meio-tempo (testada e fora).
 - **Fonte com o endereço exato** (Caio, 25/11/2026: *"coloque o site de onde estamos tirando a informação, o site exato"*): fonte nova ganha regra em `builder/src/sacibras/links.py` (o site põe o link e o endereço na imagem e no CSV).
 - **Fonte oficial e citada** em todo gráfico. Número de lei (meta de inflação, limites da LRF,
   reforma tributária) vem da lei lida.
@@ -142,7 +148,7 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   perguntas com o tempo, entao é bom ter uma sessão própria ou organizar melhor as perguntas
   dentro dos temas"*): cada pergunta tem tema em `perguntas.TEMA_DE` (os temas e a ordem em
   `perguntas.TEMAS`), e a entrada, o menu e o pé de cada pergunta listam por tema. O teto é
-  por tema (`MAXIMO_POR_TEMA`, seis, em teste): tema cheio pede tema novo ou juntar duas.
+  por tema (`MAXIMO_POR_TEMA`, sete desde 09/12/2026, em teste): tema cheio pede tema novo ou juntar duas.
 - **Claro onde a evidência é clara, em aberto onde ela é fraca** (Caio, 16/11/2026: *"não
   precisa ser completamente neutro, não existe isso, fale oq for mais provável com base na
   história contada [...] é melhor ser mais claro do que deixar implícito pra interpretação"*;

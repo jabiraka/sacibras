@@ -712,14 +712,6 @@ SGS: dict[str, SerieSGS] = {
     # (título, unidade, periodicidade); as outras o CKAN não lista (count 0) e foram
     # conferidas no serviço de metadados do próprio SGS (FachadaWSSGS, getUltimoValorXML:
     # nome, unidade e periodicidade) e no dado (último ponto entre parênteses).
-    # Juros em reais: o par do 5760 (% do PIB). SGS-meta (set/2026: 1.204.960,77).
-    "NFSP_JUROS_12M_RS": SerieSGS(
-        5045,
-        "NFSP, juros nominais em 12 meses, setor público consolidado",
-        "R$ milhões",
-        "M",
-        "14/11/2026",
-    ),
     # CKAN (set/2026: 48,09 meses).
     "DIVIDA_PRAZO_MEDIO": SerieSGS(
         10618,

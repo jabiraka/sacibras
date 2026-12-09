@@ -626,7 +626,7 @@ PARTES: dict[str, list[Parte]] = {
                 "prazo-da-divida",
             ],
             graficos=["juros-sobre-receita", "vence-em-12-meses", "estresse-divida"],
-            tabelas=["estresse-episodios"],
+            tabelas=["juros-pagos-ano", "estresse-episodios"],
         ),
         Parte(
             "juridico",

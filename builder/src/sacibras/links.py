@@ -22,7 +22,13 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from sacibras.fontes import receita_gastos, receita_simples, sest, tesouro_estaduais
+from sacibras.fontes import (
+    receita_gastos,
+    receita_simples,
+    sest,
+    tesouro_estaduais,
+    tesouro_execucao_divida,
+)
 
 
 class Regra(BaseModel):
@@ -114,6 +120,12 @@ REGRAS: list[Regra] = [
         padrao=r"emendas parlamentares",
         nome="Emendas parlamentares (CGU)",
         url="https://portaldatransparencia.gov.br/download-de-dados/emendas-parlamentares",
+    ),
+    # Aberto e conferido em 09/12/2026.
+    Regra(
+        padrao=r"Execução orçamentária e financeira da dívida pública federal",
+        nome="Execução da dívida federal",
+        url=tesouro_execucao_divida.PAGINA,
     ),
     Regra(
         padrao=r"\bRTN\b|Resultado do Tesouro",

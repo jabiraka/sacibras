@@ -50,6 +50,11 @@ def _doze_meses(mensal: list[Ponto]) -> dict[date, float]:
     return saida
 
 
+def soma_de_12_meses(mensal: list[Ponto]) -> list[Ponto]:
+    """A soma dos 12 meses até cada mês, só onde os 12 meses estão seguidos na série."""
+    return sorted(_doze_meses(mensal).items())
+
+
 def juros_sobre_receita(juros_mes: list[Ponto], receita_mes: list[Ponto]) -> list[Ponto]:
     """Quanto da receita de 12 meses foi para os juros de 12 meses (%), mês a mês.
 
@@ -75,3 +80,81 @@ def parcela(parte: list[Ponto], total: list[Ponto]) -> list[Ponto]:
     """A parte como % do total, nas datas em que os dois existem."""
     todo = dict(total)
     return [(d, v / todo[d] * 100) for d, v in parte if todo.get(d)]
+
+
+# ----------------------------------------------------------------------- o pago, até hoje
+#
+# O orçamento da dívida chega com seis meses de atraso (arquivo semestral); a receita e os juros
+# por competência chegam ao mês corrente. Testado em 09/12/2026, de 2011 em diante, com
+# origens e horizontes de 1 a 12 meses: manter o último 12 meses pago e dividi-lo pela receita
+# de cada mês novo erra menos que escalar pelos juros por competência ou pelo padrão sazonal do
+# próprio pago (a 5 meses, erro médio de 1,7 pp da receita contra 2,5 e 2,1). Quanto mais
+# fundo, pior: a competência não traz informação sobre o pago além do último dado. A faixa vem
+# do erro desse mesmo método nas datas passadas.
+
+DESDE_DA_CALIBRACAO = date(2011, 1, 1)
+DESDE_DA_ERA_RECENTE = date(2021, 1, 1)
+"""Calibrada só até 2020, a faixa de 80 % cobriu 54 % a 67 % dos erros de 2021 em diante (juro
+alto, pagamento mais irregular): por isso a faixa nunca é mais estreita que a dos anos recentes."""
+MINIMO_DE_CASOS = 30
+HORIZONTE_MAXIMO = 12
+
+
+def _somar_meses(d: date, n: int) -> date:
+    m = d.month - 1 + n
+    return date(d.year + m // 12, m % 12 + 1, 1)
+
+
+def _quantil(ordenados: list[float], p: float) -> float:
+    """Quantil por interpolação linear; `ordenados` não vazio e em ordem crescente."""
+    posicao = p * (len(ordenados) - 1)
+    baixo = int(posicao)
+    alto = min(baixo + 1, len(ordenados) - 1)
+    return ordenados[baixo] + (ordenados[alto] - ordenados[baixo]) * (posicao - baixo)
+
+
+def erros_de_manter_o_ultimo(
+    pago12: dict[date, float], receita12: dict[date, float], desde: date
+) -> dict[int, list[tuple[date, float]]]:
+    """{meses à frente: [(mês de origem, estimativa − realizado)]}, em pp da receita.
+
+    A estimativa é o pago de 12 meses da origem sobre a receita de 12 meses do mês de destino,
+    que é o que se sabe hoje; o realizado é o pago que veio depois."""
+    saida: dict[int, list[tuple[date, float]]] = {h: [] for h in range(1, HORIZONTE_MAXIMO + 1)}
+    for origem in sorted(pago12):
+        if origem < desde:
+            continue
+        for h in saida:
+            alvo = _somar_meses(origem, h)
+            if alvo in pago12 and receita12.get(alvo):
+                saida[h].append((origem, (pago12[origem] - pago12[alvo]) / receita12[alvo] * 100))
+    return saida
+
+
+def estimar_o_pago(
+    pago12: dict[date, float], receita12: dict[date, float]
+) -> list[tuple[date, float, float, float]]:
+    """[(mês, estimativa, ponta de baixo, ponta de cima)] em % da receita, dos meses em que a
+    receita já saiu e o pago ainda não, até 12 meses depois do último pago.
+
+    As pontas são o que o erro do método deixou de fora em 80 % dos casos (do 10º ao 90º
+    percentil), na amostra toda e na dos anos recentes, a que for mais larga."""
+    if not pago12:
+        return []
+    ultimo = max(pago12)
+    todos = erros_de_manter_o_ultimo(pago12, receita12, DESDE_DA_CALIBRACAO)
+    recentes = erros_de_manter_o_ultimo(pago12, receita12, DESDE_DA_ERA_RECENTE)
+    saida = []
+    for h in range(1, HORIZONTE_MAXIMO + 1):
+        alvo = _somar_meses(ultimo, h)
+        if not receita12.get(alvo) or len(todos[h]) < MINIMO_DE_CASOS:
+            continue
+        estimativa = pago12[ultimo] / receita12[alvo] * 100
+        amostras = [sorted(e for _, e in todos[h])]
+        if len(recentes[h]) >= MINIMO_DE_CASOS // 2:
+            amostras.append(sorted(e for _, e in recentes[h]))
+        erro_baixo = min(_quantil(a, 0.1) for a in amostras)
+        erro_alto = max(_quantil(a, 0.9) for a in amostras)
+        # realizado = estimativa − erro
+        saida.append((alvo, estimativa, estimativa - erro_alto, estimativa - erro_baixo))
+    return saida
