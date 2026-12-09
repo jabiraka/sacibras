@@ -214,3 +214,45 @@ def test_soma_de_12_meses_pula_mes_que_falta() -> None:
     meses = [date(2025, m, 1) for m in range(1, 13)]
     assert divida.soma_de_12_meses([(d, 1.0) for d in meses]) == [(meses[-1], 12.0)]
     assert divida.soma_de_12_meses([(d, 1.0) for d in meses if d.month != 5]) == []
+
+
+def _pago_e_receita(meses: int) -> tuple[dict[date, float], dict[date, float]]:
+    datas = [date(2010 + m // 12, m % 12 + 1, 1) for m in range(meses)]
+    # Pago em degraus que sobem 1 % ao mês; receita 0,5 % ao mês.
+    pago = {d: 100.0 * 1.01**i for i, d in enumerate(datas)}
+    receita = {d: 400.0 * 1.005**i for i, d in enumerate(datas)}
+    return pago, receita
+
+
+def test_estimar_o_pago_mantem_o_ultimo_e_divide_pela_receita_nova() -> None:
+    pago, receita = _pago_e_receita(150)
+    ultimo = max(pago)
+    # A receita sai 3 meses depois do pago.
+    novos = [
+        date(ultimo.year + (ultimo.month + k - 1) // 12, (ultimo.month + k - 1) % 12 + 1, 1)
+        for k in (1, 2, 3)
+    ]
+    for i, d in enumerate(novos, start=1):
+        receita[d] = receita[ultimo] * 1.005**i
+    est = divida.estimar_o_pago(pago, receita)
+    assert [e[0] for e in est] == novos
+    for d, v, baixo, alto in est:
+        assert v == pytest.approx(pago[ultimo] / receita[d] * 100)
+        assert baixo <= alto
+
+
+def test_estimar_o_pago_sem_casos_suficientes_nao_estima() -> None:
+    pago, receita = _pago_e_receita(30)
+    assert divida.estimar_o_pago(pago, receita) == []
+    assert divida.estimar_o_pago({}, {}) == []
+
+
+def test_erro_de_manter_o_ultimo_e_estimativa_menos_realizado() -> None:
+    pago, receita = _pago_e_receita(40)
+    erros = divida.erros_de_manter_o_ultimo(pago, receita, date(2010, 1, 1))
+    origem, erro = erros[1][0]
+    alvo = date(origem.year + origem.month // 12, origem.month % 12 + 1, 1)
+    esperado = (pago[origem] - pago[alvo]) / receita[alvo] * 100
+    assert erro == pytest.approx(esperado)
+    # Pago sobe: manter o último subestima, o erro é negativo.
+    assert erro < 0

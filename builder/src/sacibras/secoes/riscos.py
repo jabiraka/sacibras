@@ -2027,6 +2027,14 @@ def _juros_sobre_receita(ctx: Contexto) -> Bloco:
     quando = pagos[-1][0]
     na_data = dict(por_competencia).get(quando)
     detalhe = f"com a correção da dívida: {br(na_data, 0)} %" if na_data is not None else ""
+    # O orçamento chega com seis meses de atraso; a receita, não (`divida.estimar_o_pago`).
+    estimativa = divida.estimar_o_pago(
+        dict(divida.soma_de_12_meses(caixa["juros"])),
+        dict(divida.soma_de_12_meses(rtn["receita_liquida"])),
+    )
+    if estimativa:
+        d, v, baixo, alto = estimativa[-1]
+        detalhe = f"estimativa {periodo(d, 'M')}: {br(v, 0)} % ({br(baixo, 0)} a {br(alto, 0)})"
     inicio = date(2009, 12, 1)  # o orçamento da dívida só vem de 2009 (e o 12 meses, de dez/2009)
     em_reais = contas.escalar(divida.soma_de_12_meses(caixa["juros"]), 1 / 1000)
     pib = dict(ctx.sgs("PIB_12M", HIST))
@@ -2069,7 +2077,31 @@ def _juros_sobre_receita(ctx: Contexto) -> Bloco:
             [
                 serie("pagos", "Juros pagos", pagos, desde=inicio),
                 serie("competencia", "Com a correção da dívida", por_competencia, desde=inicio),
+                *(
+                    [
+                        serie(
+                            "estimativa",
+                            "Estimativa do pago",
+                            [pagos[-1], *[(d, v) for d, v, _, _ in estimativa]],
+                            papel="previsao",
+                            tracejado_desde=pagos[-1][0],
+                        )
+                    ]
+                    if estimativa
+                    else []
+                ),
             ],
+            intervalos=(
+                [
+                    Intervalo(
+                        nome="Faixa de erro",
+                        serie="estimativa",
+                        pontos=[(d, round(b, 2), round(c, 2)) for d, _, b, c in estimativa],
+                    )
+                ]
+                if estimativa
+                else []
+            ),
             unidade="% da receita líquida",
             casas=0,
             periodicidade="M",
@@ -2079,8 +2111,13 @@ def _juros_sobre_receita(ctx: Contexto) -> Bloco:
             # soma a correção monetária da dívida: ela só se paga no vencimento e quase
             # sempre se rola com título novo. As agências olham o juro pago.
             nota=(
-                "Pagos: juros e encargos da dívida federal no orçamento. A outra linha soma a "
-                "correção monetária, que só se paga no vencimento, em geral com título novo."
+                "Pagos: juros e encargos da dívida federal; a outra linha soma a correção "
+                "monetária. Estimativa: o pago parado no último dado sobre a receita de cada "
+                "mês; desde 2011, o erro coube nas pontas em 8 de cada 10 casos."
+                if estimativa
+                else "Pagos: juros e encargos da dívida federal no orçamento. A outra linha "
+                "soma a correção monetária, que só se paga no vencimento, em geral com título "
+                "novo."
             ),
         )
     )
