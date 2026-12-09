@@ -115,6 +115,37 @@ INSS_CONTA_PROPRIA = {"433005", "48005"}
 MEI = {"433035", "48037"}
 """O DAS do MEI: quase todo é o INSS do próprio microempreendedor (5 % do mínimo)."""
 
+# O que a família recebe do governo, pelo código do item no registro Outros Rendimentos: o da POF
+# 2024-2025 (6 dígitos, `Tradutor_Rendimento_Monetário.xlsx`) e o da 2017-2018 (5 dígitos,
+# `Tradutor_Rendimento.xls` com os nomes do `Cadastro de Produtos.xls`), lidos em 09/12/2026.
+# Fica fora o que não vem do governo brasileiro: previdência privada, aposentadoria de outro
+# país, pensão alimentícia, bolsa de estudo (não diz quem paga), cesta básica em dinheiro (vem do
+# patrão), indenização de seguro.
+APOSENTADORIA = {
+    # INSS e regimes próprios, aposentadoria e pensão, com o 13º (grupos 121 e 122 do IBGE).
+    *("506001", "506002", "506003", "506004", "508001", "508002", "508003", "508004"),
+    *("54004", "54005", "54006", "54007", "55003", "55004", "55005", "55006"),
+}
+ASSISTENCIA = {
+    # Bolsa Família e o abono natalino dele, BPC, auxílio-gás, outros programas de transferência,
+    # material escolar, Auxílio Reconstrução, Volta por Cima (RS), Pé-de-Meia (e o saque),
+    # auxílio-estiagem, Garantia-Safra, Bolsa Floresta, Auxílio Mãe Guardiã, outros benefícios
+    # sociais mensais, MEI RS Calamidades, auxílio-natalidade da LOAS.
+    *("505001", "508008", "505002", "505003", "505004", "505005", "505006", "505007"),
+    *("505008", "509051", "506007", "506013", "506014", "506015", "506018", "506019", "509037"),
+    # 2017-2018: Bolsa Família/PETI, abono natalino, BPC, outros programas, auxílio a portador de
+    # deficiência, auxílio-estiagem, auxílio-morte da LOAS, ajuda de custo do SUS.
+    *("54001", "55066", "54002", "54003", "54024", "54027", "55056", "55065"),
+}
+AUXILIOS = {
+    # Seguro-desemprego, seguro-defeso, abono do PIS/Pasep, salário-família, auxílio-doença,
+    # salário-maternidade, acidente de trabalho, auxílio-reclusão, 13º desses benefícios.
+    *("506006", "506008", "504015", "503005", "506009", "506010", "506011", "506012", "508010"),
+    *("55017", "55018", "55009", "54009", "55036", "55045", "54030", "55062"),
+}
+RESTITUICAO_IR = {"509003", "55019"}
+"""A restituição do IR entra como rendimento na POF; aqui, abate o IR da família."""
+
 Chave = tuple[str, str, str]
 """(COD_UPA, NUM_DOM, NUM_UC): a unidade de consumo."""
 
@@ -143,6 +174,13 @@ class Familia:
     patrimonio: float = 0.0
     """IPTU, ITR e IPVA."""
     iof: float = 0.0
+    aposentadoria: float = 0.0
+    """Aposentadoria e pensão do INSS e dos regimes próprios (com o 13º), R$ por mês."""
+    assistencia: float = 0.0
+    """Bolsa Família, BPC, auxílio-gás, Pé-de-Meia e outros programas de governo, R$ por mês."""
+    auxilios: float = 0.0
+    """Seguro-desemprego, defeso, abono do PIS/Pasep, auxílio-doença, salário-maternidade e os
+    outros benefícios curtos da previdência pública, R$ por mês."""
     salario_privado_com_inss: float = 0.0
     """Salário bruto de empregado do setor privado com desconto de previdência: a base em que o
     patrão paga a contribuição dele (a POF 2024-2025 não pergunta pela carteira assinada; quem
@@ -418,6 +456,14 @@ def _somar(
         # separar o IR da previdência; o IBGE o põe em "Outras despesas correntes". Aqui conta
         # como imposto sobre a renda e previdência, junto, e o gráfico junta os dois blocos.
         familia.outros_descontos += _mensal(quadros, linha, layout, "V8501_DEFLA")
+        if codigo in APOSENTADORIA:
+            familia.aposentadoria += _mensal(quadros, linha, layout, "V8500_DEFLA")
+        elif codigo in ASSISTENCIA:
+            familia.assistencia += _mensal(quadros, linha, layout, "V8500_DEFLA")
+        elif codigo in AUXILIOS:
+            familia.auxilios += _mensal(quadros, linha, layout, "V8500_DEFLA")
+        elif codigo in RESTITUICAO_IR:
+            familia.ir -= _mensal(quadros, linha, layout, "V8500_DEFLA")
         return
     if registro == "coletiva":
         inss = _mensal(quadros, linha, layout, _var(layout, "V020904_DEFLA", "V1904_DEFLA"))

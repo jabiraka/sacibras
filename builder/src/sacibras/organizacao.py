@@ -380,6 +380,7 @@ PARTES: dict[str, list[Parte]] = {
                 "carga-paises",
                 "carga-bases-paises",
                 "quem-paga-decimos",
+                "quem-recebe-decimos",
                 "quem-paga-irpf",
                 "quem-paga-retido",
                 "imposto-lucro-paises",
@@ -958,10 +959,15 @@ AGRUPAR: dict[str, dict[str, Agrupar]] = {
             graficos={
                 "carga-tributaria": ["carga-crescimento"],
                 "carga-composicao": ["imposto-lucro"],
+                "imposto-por-decimo": ["liquido-por-decimo", "liquido-por-faixa"],
             },
             tabelas={
                 "carga-paises": ["carga-bases-paises", "imposto-lucro-paises"],
-                "quem-paga-decimos": ["quem-paga-irpf", "quem-paga-retido"],
+                "quem-paga-decimos": [
+                    "quem-recebe-decimos",
+                    "quem-paga-irpf",
+                    "quem-paga-retido",
+                ],
             },
             rotulos={
                 "carga-tributaria": "No tempo",
@@ -974,6 +980,10 @@ AGRUPAR: dict[str, dict[str, Agrupar]] = {
                 "carga-composicao": "Composição",
                 "imposto-lucro": "Imposto sobre o lucro",
                 "quem-paga-retido": "Retido e acerto",
+                "imposto-por-decimo": "Imposto pago",
+                "liquido-por-decimo": "Menos o que recebe",
+                "liquido-por-faixa": "Por salário mínimo",
+                "quem-recebe-decimos": "Menos o que recebe",
             },
         ),
         "reforma": Agrupar(

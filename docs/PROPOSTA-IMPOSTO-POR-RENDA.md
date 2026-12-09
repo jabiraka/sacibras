@@ -262,7 +262,7 @@ total arrecadado de cada faixa"*): cada décimo leva o imposto em R$ bi por ano,
 a faixa (as mesmas réplicas e o cenário sem o INSS do patrão), na lista "Ver" e em duas colunas
 da tabela (R$ bi e fatia do total). É o que a POF capta, a preços da POF: soma R$ 1,93 tri em
 2024-25, 77 % do que se arrecada nesses tributos (OCDE). Os 10 % mais ricos pagam 40 % do
-imposto (R$ 774 bi) e os 10 % mais pobres, 1,7 % (R$ 33 bi); em 2017-18, 41 % e 1,5 %. Não se
+imposto (R$ 774 bi; R$ 768 bi depois da restituição do IR, seção 10) e os 10 % mais pobres, 1,7 % (R$ 33 bi); em 2017-18, 41 % e 1,5 %. Não se
 escala ao total arrecadado, pelo mesmo motivo do item 1.
 
 **Na tela**: Impostos › Carga tributária e quem paga (cartão `imposto-decimos`, gráfico
@@ -271,3 +271,55 @@ escala ao total arrecadado, pelo mesmo motivo do item 1.
 
 **Fica para depois** (no PROPOSTAS): a reforma por décimo; o topo da Receita emendado à POF;
 o corte da LC 194 por produto, quando sair a TRU de 2023.
+
+## 10. Imposto menos o que se recebe, e as faixas de salário mínimo (09/12/2026)
+
+Pedido do Caio: *"sobrepor uma distribuição de pessoas por faixa de renda, e ver quem recebe mais
+do governo [...] algum 'net' de impostos"*; depois, *"só um bloco novo"* na pergunta e *"faz da
+nuvem"*.
+
+**Avaliação da proposta antes de fazer** (o que mudou dela):
+
+1. **A previdência vai dos dois lados.** A proposta punha como líquido principal "imposto −
+   assistência − auxílios", com a contribuição do INSS dentro do imposto e a aposentadoria fora.
+   É incoerente: cobra a contribuição e esquece o benefício que ela compra, e pesa contra quem
+   é velho. O CEQ tem duas convenções coerentes: a aposentadoria como transferência (a
+   contribuição é imposto) ou como salário adiado (saem as duas). A central é a primeira, a
+   mesma do gráfico do imposto; a segunda vai na lista "Ver" ("previdência à parte"). O
+   desconto `V8501` (IR e previdência juntos sobre 13º, férias e aposentadoria, uns R$ 75 por
+   família e mês contra R$ 276 de previdência) fica no imposto nas duas: a POF não o separa.
+2. **A ordem dos décimos não muda**: renda bruta por pessoa, com as transferências, a mesma do
+   gráfico do imposto (a família fica no mesmo décimo nos dois). Ordenar pela renda antes das
+   transferências, como o CEQ faz para a renda de mercado, poria os aposentados sem outra renda
+   no 1º décimo e daria outro desenho; fica no PROPOSTAS.
+3. **A restituição do IR** (código 509003; 55019 em 2017) entrava como rendimento e não abatia
+   o IR (o desenho da 4.2 pedia isso). Agora abate: o imposto do 10º décimo foi de 21,4 % para
+   21,2 % da renda em 2024-25 e de 20,8 % para 20,6 % em 2017-18; nos outros, até 0,1 pp.
+
+**O que se recebe** (`ibge_pof.APOSENTADORIA`, `ASSISTENCIA`, `AUXILIOS`, pelos tradutores de
+rendimento do IBGE): aposentadoria e pensão do INSS e dos regimes próprios; Bolsa Família, BPC,
+auxílio-gás, Pé-de-Meia e outros programas; seguro-desemprego, defeso, abono, auxílio-doença,
+salário-maternidade. Fora: previdência privada, aposentadoria de outro país, pensão alimentícia,
+bolsa de estudo (não diz quem paga). **Conferência** contra a tabela 2.1.1 do IBGE (R$ por
+família e mês, 2024-25): aposentadoria e pensão pública 1.056,21 contra 1.056,72 publicados;
+assistência 202,66 contra 200,14 dos "programas sociais federais" (a nossa soma programas
+estaduais e o Garantia-Safra).
+
+**Faixas de salário mínimo**: renda por pessoa em mínimos de R$ 1.518 (2024-25) e R$ 954
+(2017-18), os que o IBGE usa nas classes das tabelas publicadas ("Até R$ 3036" = 2 mínimos).
+
+**Resultado, líquido em % da renda, do 1º ao 10º décimo** (acima de zero, paga mais do que
+recebe): 2024-25: −4,3; −3,5; −1,1; +0,9; −1,0; +2,3; +5,8; +7,2; +10,2; +11,4. A faixa (amostra
+e INSS do patrão) fica toda abaixo de zero nos dois primeiros e toda acima do 7º ao 10º; do 3º
+ao 6º cruza o zero. Previdência à parte: −2,1 a +15,3. 2017-18: +5,5; +5,5; +3,4; +2,9; +4,9;
+−0,1; +2,9; +4,9; +4,6; +5,4, quase plano: o 1º décimo recebia 15,5 % da renda em assistência,
+contra 22,6 % em 2024-25. Por faixa (2024-25): até ½ mínimo, 10 % das pessoas, −4,4 %; ½ a 1,
+24 %, −1,3 %; 1 a 2, 32 %, +1,9 %; acima de 10, 2 %, +11,5 %. Em reais, a POF capta R$ 1,25 tri
+por ano de transferências (R$ 1,01 tri de aposentadoria e pensão) contra R$ 1,92 tri de imposto.
+
+**Na tela**: Impostos › Carga tributária e quem paga, atrás de "Imposto por décimo" na lista
+"Gráfico" ("Menos o que recebe", com "Ver": R$ bi, previdência à parte e 2017-18; e "Por salário
+mínimo", com "Ver": R$ bi e pessoas em cada faixa, e a parte das pessoas no rótulo de cada
+faixa), e a tabela `quem-recebe-decimos` atrás de "Todos os impostos" (décimos e faixas, das duas
+POFs). Na pergunta "Para onde vai o imposto, e quem paga?", o bloco "E quem recebe mais" entrou
+no lugar de "O topo da renda", que segue na outra pergunta que o usa (seis é o teto).

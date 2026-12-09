@@ -29,9 +29,9 @@
       "patronal": 1.7,
       "patrimonio": 2.9
      },
-     "total_sem_patronal": 22.63,
+     "total_sem_patronal": 22.62,
      "faixa": [
-      22.63,
+      22.62,
       24.5
      ],
      "faixa_bi": [
@@ -40,7 +40,29 @@
      ],
      "faixa_gasto": [
       16.31,
-      17.73
+      17.72
+     ],
+     "recebe": {
+      "aposentadoria": 4.25,
+      "assistencia": 22.63,
+      "auxilios": 1.03
+     },
+     "recebe_bi": {
+      "aposentadoria": 5.9,
+      "assistencia": 31.5,
+      "auxilios": 1.4
+     },
+     "contribuicao": 2.01,
+     "liquido": -4.34,
+     "liquido_sem_previdencia": -2.09,
+     "liquido_bi": -6.0,
+     "faixa_liquido": [
+      -5.66,
+      -2.87
+     ],
+     "faixa_liquido_bi": [
+      -7.9,
+      -4.0
      ]
     },
     {
@@ -77,6 +99,28 @@
      "faixa_gasto": [
       16.66,
       18.98
+     ],
+     "recebe": {
+      "aposentadoria": 6.68,
+      "assistencia": 14.74,
+      "auxilios": 1.31
+     },
+     "recebe_bi": {
+      "aposentadoria": 15.9,
+      "assistencia": 35.1,
+      "auxilios": 3.1
+     },
+     "contribuicao": 3.29,
+     "liquido": -3.47,
+     "liquido_sem_previdencia": -0.08,
+     "liquido_bi": -8.3,
+     "faixa_liquido": [
+      -5.64,
+      -2.6
+     ],
+     "faixa_liquido_bi": [
+      -13.2,
+      -6.2
      ]
     },
     {
@@ -113,6 +157,28 @@
      "faixa_gasto": [
       18.04,
       21.81
+     ],
+     "recebe": {
+      "aposentadoria": 9.74,
+      "assistencia": 9.44,
+      "auxilios": 1.12
+     },
+     "recebe_bi": {
+      "aposentadoria": 31.5,
+      "assistencia": 30.6,
+      "auxilios": 3.6
+     },
+     "contribuicao": 4.5,
+     "liquido": -1.07,
+     "liquido_sem_previdencia": 4.17,
+     "liquido_bi": -3.4,
+     "faixa_liquido": [
+      -4.03,
+      0.02
+     ],
+     "faixa_liquido_bi": [
+      -12.7,
+      0.1
      ]
     },
     {
@@ -126,7 +192,7 @@
      },
      "em_gasto": {
       "consumo": 13.89,
-      "renda": 2.98,
+      "renda": 2.97,
       "patronal": 3.84,
       "patrimonio": 1.89
      },
@@ -140,7 +206,7 @@
      "total_sem_patronal": 16.68,
      "faixa": [
       16.68,
-      19.87
+      19.86
      ],
      "faixa_bi": [
       66.3,
@@ -148,7 +214,29 @@
      ],
      "faixa_gasto": [
       18.76,
-      23.03
+      23.02
+     ],
+     "recebe": {
+      "aposentadoria": 10.93,
+      "assistencia": 6.48,
+      "auxilios": 1.12
+     },
+     "recebe_bi": {
+      "aposentadoria": 44.9,
+      "assistencia": 26.6,
+      "auxilios": 4.6
+     },
+     "contribuicao": 5.34,
+     "liquido": 0.9,
+     "liquido_sem_previdencia": 6.49,
+     "liquido_bi": 3.7,
+     "faixa_liquido": [
+      -2.48,
+      1.84
+     ],
+     "faixa_liquido_bi": [
+      -9.9,
+      7.6
      ]
     },
     {
@@ -156,35 +244,57 @@
      "renda_por_pessoa": 1927,
      "em_renda": {
       "consumo": 11.41,
-      "renda": 2.97,
+      "renda": 2.95,
       "patronal": 3.39,
       "patrimonio": 1.62
      },
      "em_gasto": {
       "consumo": 14.08,
-      "renda": 3.66,
+      "renda": 3.64,
       "patronal": 4.18,
       "patrimonio": 2.0
      },
      "pessoas_mi": 21.27,
      "bi_ano": {
       "consumo": 58.1,
-      "renda": 15.1,
+      "renda": 15.0,
       "patronal": 17.3,
       "patrimonio": 8.3
      },
-     "total_sem_patronal": 16.56,
+     "total_sem_patronal": 16.54,
      "faixa": [
-      16.56,
-      19.79
+      16.54,
+      19.78
      ],
      "faixa_bi": [
       81.4,
       101.2
      ],
      "faixa_gasto": [
-      19.74,
-      24.35
+      19.72,
+      24.34
+     ],
+     "recebe": {
+      "aposentadoria": 14.52,
+      "assistencia": 4.83,
+      "auxilios": 1.03
+     },
+     "recebe_bi": {
+      "aposentadoria": 73.9,
+      "assistencia": 24.6,
+      "auxilios": 5.3
+     },
+     "contribuicao": 5.58,
+     "liquido": -1.0,
+     "liquido_sem_previdencia": 7.93,
+     "liquido_bi": -5.1,
+     "faixa_liquido": [
+      -4.55,
+      -0.02
+     ],
+     "faixa_liquido_bi": [
+      -22.4,
+      -0.1
      ]
     },
     {
@@ -192,35 +302,57 @@
      "renda_por_pessoa": 2366,
      "em_renda": {
       "consumo": 10.78,
-      "renda": 3.42,
+      "renda": 3.4,
       "patronal": 3.81,
       "patrimonio": 1.89
      },
      "em_gasto": {
       "consumo": 13.93,
-      "renda": 4.42,
+      "renda": 4.4,
       "patronal": 4.93,
       "patrimonio": 2.44
      },
      "pessoas_mi": 21.27,
      "bi_ano": {
       "consumo": 67.7,
-      "renda": 21.5,
+      "renda": 21.4,
       "patronal": 24.0,
       "patrimonio": 11.9
      },
-     "total_sem_patronal": 16.72,
+     "total_sem_patronal": 16.71,
      "faixa": [
-      16.72,
-      20.18
+      16.71,
+      20.17
      ],
      "faixa_bi": [
-      101.0,
+      100.9,
       127.1
      ],
      "faixa_gasto": [
-      20.8,
-      26.08
+      20.78,
+      26.06
+     ],
+     "recebe": {
+      "aposentadoria": 13.64,
+      "assistencia": 3.04,
+      "auxilios": 0.88
+     },
+     "recebe_bi": {
+      "aposentadoria": 85.7,
+      "assistencia": 19.1,
+      "auxilios": 5.6
+     },
+     "contribuicao": 6.33,
+     "liquido": 2.32,
+     "liquido_sem_previdencia": 9.63,
+     "liquido_bi": 14.6,
+     "faixa_liquido": [
+      -1.55,
+      3.02
+     ],
+     "faixa_liquido_bi": [
+      -9.4,
+      19.0
      ]
     },
     {
@@ -228,35 +360,57 @@
      "renda_por_pessoa": 2949,
      "em_renda": {
       "consumo": 10.45,
-      "renda": 4.52,
+      "renda": 4.48,
       "patronal": 4.08,
       "patrimonio": 1.88
      },
      "em_gasto": {
       "consumo": 13.95,
-      "renda": 6.03,
+      "renda": 5.99,
       "patronal": 5.45,
       "patrimonio": 2.51
      },
      "pessoas_mi": 21.27,
      "bi_ano": {
       "consumo": 82.0,
-      "renda": 35.5,
+      "renda": 35.2,
       "patronal": 32.0,
       "patrimonio": 14.7
      },
-     "total_sem_patronal": 17.56,
+     "total_sem_patronal": 17.52,
      "faixa": [
-      17.56,
-      21.19
+      17.52,
+      21.16
      ],
      "faixa_bi": [
-      132.2,
-      167.4
+      131.9,
+      167.1
      ],
      "faixa_gasto": [
-      22.5,
-      28.33
+      22.45,
+      28.28
+     ],
+     "recebe": {
+      "aposentadoria": 12.87,
+      "assistencia": 1.54,
+      "auxilios": 0.71
+     },
+     "recebe_bi": {
+      "aposentadoria": 101.0,
+      "assistencia": 12.1,
+      "auxilios": 5.6
+     },
+     "contribuicao": 7.03,
+     "liquido": 5.76,
+     "liquido_sem_previdencia": 11.61,
+     "liquido_bi": 45.2,
+     "faixa_liquido": [
+      1.76,
+      6.41
+     ],
+     "faixa_liquido_bi": [
+      13.2,
+      50.7
      ]
     },
     {
@@ -264,35 +418,57 @@
      "renda_por_pessoa": 3817,
      "em_renda": {
       "consumo": 10.06,
-      "renda": 5.54,
+      "renda": 5.47,
       "patronal": 3.83,
       "patrimonio": 2.12
      },
      "em_gasto": {
       "consumo": 13.99,
-      "renda": 7.7,
+      "renda": 7.61,
       "patronal": 5.33,
       "patrimonio": 2.95
      },
      "pessoas_mi": 21.27,
      "bi_ano": {
       "consumo": 102.0,
-      "renda": 56.1,
+      "renda": 55.5,
       "patronal": 38.8,
       "patrimonio": 21.5
      },
-     "total_sem_patronal": 18.43,
+     "total_sem_patronal": 18.37,
      "faixa": [
-      18.43,
-      21.99
+      18.37,
+      21.92
      ],
      "faixa_bi": [
-      179.6,
-      224.2
+      179.0,
+      223.6
      ],
      "faixa_gasto": [
-      24.64,
-      30.62
+      24.55,
+      30.52
+     ],
+     "recebe": {
+      "aposentadoria": 12.89,
+      "assistencia": 0.8,
+      "auxilios": 0.61
+     },
+     "recebe_bi": {
+      "aposentadoria": 130.6,
+      "assistencia": 8.1,
+      "auxilios": 6.1
+     },
+     "contribuicao": 7.11,
+     "liquido": 7.19,
+     "liquido_sem_previdencia": 12.98,
+     "liquido_bi": 72.9,
+     "faixa_liquido": [
+      3.49,
+      7.95
+     ],
+     "faixa_liquido_bi": [
+      34.0,
+      80.3
      ]
     },
     {
@@ -300,35 +476,57 @@
      "renda_por_pessoa": 5446,
      "em_renda": {
       "consumo": 9.41,
-      "renda": 7.42,
+      "renda": 7.31,
       "patronal": 3.54,
       "patrimonio": 2.4
      },
      "em_gasto": {
       "consumo": 13.82,
-      "renda": 10.89,
+      "renda": 10.73,
       "patronal": 5.19,
       "patrimonio": 3.53
      },
      "pessoas_mi": 21.26,
      "bi_ano": {
       "consumo": 135.5,
-      "renda": 106.9,
+      "renda": 105.3,
       "patronal": 50.9,
       "patrimonio": 34.6
      },
-     "total_sem_patronal": 19.94,
+     "total_sem_patronal": 19.83,
      "faixa": [
-      19.94,
-      23.13
+      19.83,
+      23.03
      ],
      "faixa_bi": [
-      277.0,
-      338.3
+      275.4,
+      336.6
      ],
      "faixa_gasto": [
-      28.24,
-      34.17
+      28.08,
+      34.01
+     ],
+     "recebe": {
+      "aposentadoria": 11.76,
+      "assistencia": 0.28,
+      "auxilios": 0.44
+     },
+     "recebe_bi": {
+      "aposentadoria": 169.4,
+      "assistencia": 4.1,
+      "auxilios": 6.3
+     },
+     "contribuicao": 7.24,
+     "liquido": 10.18,
+     "liquido_sem_previdencia": 14.7,
+     "liquido_bi": 146.6,
+     "faixa_liquido": [
+      6.89,
+      11.03
+     ],
+     "faixa_liquido_bi": [
+      95.7,
+      161.3
      ]
     },
     {
@@ -336,36 +534,292 @@
      "renda_por_pessoa": 13809,
      "em_renda": {
       "consumo": 6.73,
-      "renda": 9.94,
+      "renda": 9.77,
       "patronal": 2.7,
       "patrimonio": 1.99
      },
      "em_gasto": {
       "consumo": 13.69,
-      "renda": 20.22,
+      "renda": 19.86,
       "patronal": 5.48,
       "patrimonio": 4.04
      },
      "pessoas_mi": 21.28,
      "bi_ano": {
       "consumo": 244.0,
-      "renda": 360.5,
+      "renda": 354.0,
       "patronal": 97.7,
       "patrimonio": 72.1
      },
-     "total_sem_patronal": 19.18,
+     "total_sem_patronal": 19.0,
      "faixa": [
-      19.18,
-      21.96
+      19.0,
+      21.79
      ],
      "faixa_bi": [
-      676.6,
-      807.4
+      670.1,
+      800.6
      ],
      "faixa_gasto": [
-      37.96,
-      44.57
+      37.6,
+      44.22
+     ],
+     "recebe": {
+      "aposentadoria": 9.64,
+      "assistencia": 0.05,
+      "auxilios": 0.13
+     },
+     "recebe_bi": {
+      "aposentadoria": 349.6,
+      "assistencia": 1.7,
+      "auxilios": 4.8
+     },
+     "contribuicao": 5.7,
+     "liquido": 11.36,
+     "liquido_sem_previdencia": 15.31,
+     "liquido_bi": 411.8,
+     "faixa_liquido": [
+      8.9,
+      12.13
+     ],
+     "faixa_liquido_bi": [
+      314.1,
+      439.8
      ]
+    }
+   ],
+   "salario_minimo": 1518.0,
+   "faixas_sm": [
+    {
+     "de": 0.0,
+     "ate": 0.5,
+     "pessoas_pct": 10.33,
+     "pessoas_mi": 21.97,
+     "renda_por_pessoa": 545,
+     "em_renda": {
+      "consumo": 19.0,
+      "renda": 1.04,
+      "patronal": 1.27,
+      "patrimonio": 2.03
+     },
+     "bi_ano": {
+      "consumo": 27.6,
+      "renda": 1.5,
+      "patronal": 1.8,
+      "patrimonio": 3.0
+     },
+     "recebe": {
+      "aposentadoria": 4.2,
+      "assistencia": 22.55,
+      "auxilios": 1.02
+     },
+     "recebe_bi": {
+      "aposentadoria": 6.1,
+      "assistencia": 32.8,
+      "auxilios": 1.5
+     },
+     "contribuicao": 2.07,
+     "liquido": -4.43,
+     "liquido_sem_previdencia": -2.3,
+     "liquido_bi": -6.4
+    },
+    {
+     "de": 0.5,
+     "ate": 1.0,
+     "pessoas_pct": 23.63,
+     "pessoas_mi": 50.27,
+     "renda_por_pessoa": 1141,
+     "em_renda": {
+      "consumo": 13.11,
+      "renda": 1.97,
+      "patronal": 2.63,
+      "patrimonio": 1.56
+     },
+     "bi_ano": {
+      "consumo": 92.6,
+      "renda": 13.9,
+      "patronal": 18.6,
+      "patrimonio": 11.1
+     },
+     "recebe": {
+      "aposentadoria": 8.83,
+      "assistencia": 10.57,
+      "auxilios": 1.2
+     },
+     "recebe_bi": {
+      "aposentadoria": 62.4,
+      "assistencia": 74.7,
+      "auxilios": 8.5
+     },
+     "contribuicao": 4.2,
+     "liquido": -1.33,
+     "liquido_sem_previdencia": 3.3,
+     "liquido_bi": -9.4
+    },
+    {
+     "de": 1.0,
+     "ate": 2.0,
+     "pessoas_pct": 32.43,
+     "pessoas_mi": 69.0,
+     "renda_por_pessoa": 2183,
+     "em_renda": {
+      "consumo": 10.99,
+      "renda": 3.37,
+      "patronal": 3.68,
+      "patrimonio": 1.77
+     },
+     "bi_ano": {
+      "consumo": 206.3,
+      "renda": 63.3,
+      "patronal": 69.0,
+      "patrimonio": 33.3
+     },
+     "recebe": {
+      "aposentadoria": 13.42,
+      "assistencia": 3.63,
+      "auxilios": 0.92
+     },
+     "recebe_bi": {
+      "aposentadoria": 251.7,
+      "assistencia": 68.1,
+      "auxilios": 17.3
+     },
+     "contribuicao": 6.14,
+     "liquido": 1.85,
+     "liquido_sem_previdencia": 9.13,
+     "liquido_bi": 34.8
+    },
+    {
+     "de": 2.0,
+     "ate": 3.0,
+     "pessoas_pct": 14.41,
+     "pessoas_mi": 30.66,
+     "renda_por_pessoa": 3694,
+     "em_renda": {
+      "consumo": 10.12,
+      "renda": 5.41,
+      "patronal": 3.9,
+      "patrimonio": 2.07
+     },
+     "bi_ano": {
+      "consumo": 143.2,
+      "renda": 76.6,
+      "patronal": 55.2,
+      "patrimonio": 29.3
+     },
+     "recebe": {
+      "aposentadoria": 12.9,
+      "assistencia": 0.88,
+      "auxilios": 0.6
+     },
+     "recebe_bi": {
+      "aposentadoria": 182.5,
+      "assistencia": 12.4,
+      "auxilios": 8.5
+     },
+     "contribuicao": 7.16,
+     "liquido": 7.13,
+     "liquido_sem_previdencia": 12.87,
+     "liquido_bi": 100.9
+    },
+    {
+     "de": 3.0,
+     "ate": 5.0,
+     "pessoas_pct": 10.82,
+     "pessoas_mi": 23.02,
+     "renda_por_pessoa": 5781,
+     "em_renda": {
+      "consumo": 9.28,
+      "renda": 7.5,
+      "patronal": 3.47,
+      "patrimonio": 2.42
+     },
+     "bi_ano": {
+      "consumo": 153.4,
+      "renda": 124.0,
+      "patronal": 57.4,
+      "patrimonio": 40.1
+     },
+     "recebe": {
+      "aposentadoria": 11.95,
+      "assistencia": 0.26,
+      "auxilios": 0.39
+     },
+     "recebe_bi": {
+      "aposentadoria": 197.7,
+      "assistencia": 4.4,
+      "auxilios": 6.5
+     },
+     "contribuicao": 7.14,
+     "liquido": 10.06,
+     "liquido_sem_previdencia": 14.88,
+     "liquido_bi": 166.4
+    },
+    {
+     "de": 5.0,
+     "ate": 10.0,
+     "pessoas_pct": 6.12,
+     "pessoas_mi": 13.01,
+     "renda_por_pessoa": 10274,
+     "em_renda": {
+      "consumo": 8.1,
+      "renda": 10.11,
+      "patronal": 3.08,
+      "patrimonio": 2.23
+     },
+     "bi_ano": {
+      "consumo": 134.0,
+      "renda": 167.2,
+      "patronal": 50.9,
+      "patrimonio": 37.0
+     },
+     "recebe": {
+      "aposentadoria": 11.46,
+      "assistencia": 0.05,
+      "auxilios": 0.18
+     },
+     "recebe_bi": {
+      "aposentadoria": 189.7,
+      "assistencia": 0.9,
+      "auxilios": 2.9
+     },
+     "contribuicao": 6.7,
+     "liquido": 11.82,
+     "liquido_sem_previdencia": 16.58,
+     "liquido_bi": 195.6
+    },
+    {
+     "de": 10.0,
+     "ate": null,
+     "pessoas_pct": 2.26,
+     "pessoas_mi": 4.8,
+     "renda_por_pessoa": 28190,
+     "em_renda": {
+      "consumo": 4.99,
+      "renda": 9.76,
+      "patronal": 2.24,
+      "patrimonio": 1.68
+     },
+     "bi_ano": {
+      "consumo": 82.9,
+      "renda": 162.1,
+      "patronal": 37.2,
+      "patrimonio": 27.9
+     },
+     "recebe": {
+      "aposentadoria": 7.13,
+      "assistencia": 0.01,
+      "auxilios": 0.08
+     },
+     "recebe_bi": {
+      "aposentadoria": 118.3,
+      "assistencia": 0.2,
+      "auxilios": 1.3
+     },
+     "contribuicao": 4.53,
+     "liquido": 11.45,
+     "liquido_sem_previdencia": 14.05,
+     "liquido_bi": 190.2
     }
    ],
    "conferencia": {
@@ -375,9 +829,9 @@
      "capta": 82.1
     },
     "renda": {
-     "pof": 617.8,
+     "pof": 608.6,
      "arrecadado": 640.1,
-     "capta": 96.5
+     "capta": 95.1
     },
     "patronal": {
      "pof": 290.1,
@@ -510,9 +964,9 @@
       "patronal": 0.6,
       "patrimonio": 0.8
      },
-     "total_sem_patronal": 27.41,
+     "total_sem_patronal": 27.4,
      "faixa": [
-      27.41,
+      27.4,
       28.2
      ],
      "faixa_bi": [
@@ -522,6 +976,28 @@
      "faixa_gasto": [
       19.04,
       19.8
+     ],
+     "recebe": {
+      "aposentadoria": 5.57,
+      "assistencia": 15.55,
+      "auxilios": 1.58
+     },
+     "recebe_bi": {
+      "aposentadoria": 3.0,
+      "assistencia": 8.3,
+      "auxilios": 0.8
+     },
+     "contribuicao": 1.94,
+     "liquido": 5.5,
+     "liquido_sem_previdencia": 9.14,
+     "liquido_bi": 2.9,
+     "faixa_liquido": [
+      4.46,
+      5.5
+     ],
+     "faixa_liquido_bi": [
+      2.3,
+      2.9
      ]
     },
     {
@@ -558,6 +1034,28 @@
      "faixa_gasto": [
       20.37,
       22.67
+     ],
+     "recebe": {
+      "aposentadoria": 8.97,
+      "assistencia": 7.43,
+      "auxilios": 2.07
+     },
+     "recebe_bi": {
+      "aposentadoria": 9.3,
+      "assistencia": 7.7,
+      "auxilios": 2.2
+     },
+     "contribuicao": 4.11,
+     "liquido": 5.51,
+     "liquido_sem_previdencia": 10.37,
+     "liquido_bi": 5.7,
+     "faixa_liquido": [
+      3.15,
+      5.51
+     ],
+     "faixa_liquido_bi": [
+      3.2,
+      5.7
      ]
     },
     {
@@ -594,6 +1092,28 @@
      "faixa_gasto": [
       20.65,
       23.92
+     ],
+     "recebe": {
+      "aposentadoria": 12.75,
+      "assistencia": 4.45,
+      "auxilios": 1.82
+     },
+     "recebe_bi": {
+      "aposentadoria": 19.1,
+      "assistencia": 6.7,
+      "auxilios": 2.7
+     },
+     "contribuicao": 5.05,
+     "liquido": 3.41,
+     "liquido_sem_previdencia": 11.1,
+     "liquido_bi": 5.1,
+     "faixa_liquido": [
+      0.36,
+      3.41
+     ],
+     "faixa_liquido_bi": [
+      0.5,
+      5.1
      ]
     },
     {
@@ -607,7 +1127,7 @@
      },
      "em_gasto": {
       "consumo": 16.8,
-      "renda": 3.17,
+      "renda": 3.16,
       "patronal": 4.06,
       "patrimonio": 1.49
      },
@@ -630,6 +1150,28 @@
      "faixa_gasto": [
       21.46,
       25.51
+     ],
+     "recebe": {
+      "aposentadoria": 14.43,
+      "assistencia": 2.96,
+      "auxilios": 1.53
+     },
+     "recebe_bi": {
+      "aposentadoria": 28.3,
+      "assistencia": 5.8,
+      "auxilios": 3.0
+     },
+     "contribuicao": 5.72,
+     "liquido": 2.89,
+     "liquido_sem_previdencia": 11.6,
+     "liquido_bi": 5.7,
+     "faixa_liquido": [
+      -0.6,
+      2.89
+     ],
+     "faixa_liquido_bi": [
+      -1.1,
+      5.7
      ]
     },
     {
@@ -643,7 +1185,7 @@
      },
      "em_gasto": {
       "consumo": 16.73,
-      "renda": 3.7,
+      "renda": 3.69,
       "patronal": 4.66,
       "patrimonio": 1.78
      },
@@ -657,15 +1199,37 @@
      "total_sem_patronal": 19.21,
      "faixa": [
       19.21,
-      22.35
+      22.34
      ],
      "faixa_bi": [
-      46.0,
+      45.9,
       55.6
      ],
      "faixa_gasto": [
-      22.21,
-      26.87
+      22.2,
+      26.86
+     ],
+     "recebe": {
+      "aposentadoria": 13.54,
+      "assistencia": 2.29,
+      "auxilios": 1.6
+     },
+     "recebe_bi": {
+      "aposentadoria": 33.7,
+      "assistencia": 5.7,
+      "auxilios": 4.0
+     },
+     "contribuicao": 6.45,
+     "liquido": 4.91,
+     "liquido_sem_previdencia": 12.0,
+     "liquido_bi": 12.2,
+     "faixa_liquido": [
+      1.08,
+      4.91
+     ],
+     "faixa_liquido_bi": [
+      2.6,
+      12.2
      ]
     },
     {
@@ -673,27 +1237,27 @@
      "renda_por_pessoa": 1196,
      "em_renda": {
       "consumo": 12.88,
-      "renda": 3.32,
+      "renda": 3.31,
       "patronal": 3.88,
       "patrimonio": 1.36
      },
      "em_gasto": {
       "consumo": 16.64,
-      "renda": 4.29,
+      "renda": 4.28,
       "patronal": 5.01,
       "patrimonio": 1.75
      },
      "pessoas_mi": 20.71,
      "bi_ano": {
       "consumo": 39.8,
-      "renda": 10.3,
+      "renda": 10.2,
       "patronal": 12.0,
       "patrimonio": 4.2
      },
-     "total_sem_patronal": 18.27,
+     "total_sem_patronal": 18.26,
      "faixa": [
-      18.27,
-      21.44
+      18.26,
+      21.43
      ],
      "faixa_bi": [
       54.3,
@@ -701,7 +1265,29 @@
      ],
      "faixa_gasto": [
       22.68,
-      27.69
+      27.68
+     ],
+     "recebe": {
+      "aposentadoria": 18.36,
+      "assistencia": 1.97,
+      "auxilios": 1.23
+     },
+     "recebe_bi": {
+      "aposentadoria": 56.8,
+      "assistencia": 6.1,
+      "auxilios": 3.8
+     },
+     "contribuicao": 6.45,
+     "liquido": -0.13,
+     "liquido_sem_previdencia": 11.78,
+     "liquido_bi": -0.4,
+     "faixa_liquido": [
+      -4.17,
+      -0.13
+     ],
+     "faixa_liquido_bi": [
+      -12.4,
+      -0.4
      ]
     },
     {
@@ -709,35 +1295,57 @@
      "renda_por_pessoa": 1491,
      "em_renda": {
       "consumo": 12.35,
-      "renda": 3.88,
+      "renda": 3.86,
       "patronal": 3.96,
       "patrimonio": 1.32
      },
      "em_gasto": {
       "consumo": 16.28,
-      "renda": 5.12,
+      "renda": 5.09,
       "patronal": 5.23,
       "patrimonio": 1.74
      },
      "pessoas_mi": 20.71,
      "bi_ano": {
       "consumo": 47.6,
-      "renda": 15.0,
+      "renda": 14.9,
       "patronal": 15.3,
       "patrimonio": 5.1
      },
-     "total_sem_patronal": 18.27,
+     "total_sem_patronal": 18.25,
      "faixa": [
-      18.27,
-      21.51
+      18.25,
+      21.49
      ],
      "faixa_bi": [
-      67.7,
-      83.0
+      67.6,
+      82.9
      ],
      "faixa_gasto": [
-      23.14,
-      28.37
+      23.11,
+      28.34
+     ],
+     "recebe": {
+      "aposentadoria": 16.24,
+      "assistencia": 1.11,
+      "auxilios": 1.26
+     },
+     "recebe_bi": {
+      "aposentadoria": 62.6,
+      "assistencia": 4.3,
+      "auxilios": 4.8
+     },
+     "contribuicao": 6.84,
+     "liquido": 2.88,
+     "liquido_sem_previdencia": 12.28,
+     "liquido_bi": 11.1,
+     "faixa_liquido": [
+      -1.13,
+      2.88
+     ],
+     "faixa_liquido_bi": [
+      -4.2,
+      11.1
      ]
     },
     {
@@ -745,35 +1353,57 @@
      "renda_por_pessoa": 1934,
      "em_renda": {
       "consumo": 12.04,
-      "renda": 4.69,
+      "renda": 4.64,
       "patronal": 3.82,
       "patrimonio": 1.65
      },
      "em_gasto": {
       "consumo": 16.37,
-      "renda": 6.37,
+      "renda": 6.31,
       "patronal": 5.2,
       "patrimonio": 2.25
      },
      "pessoas_mi": 20.71,
      "bi_ano": {
       "consumo": 60.2,
-      "renda": 23.4,
+      "renda": 23.2,
       "patronal": 19.1,
       "patrimonio": 8.3
      },
-     "total_sem_patronal": 19.11,
+     "total_sem_patronal": 19.06,
      "faixa": [
-      19.11,
-      22.2
+      19.06,
+      22.16
      ],
      "faixa_bi": [
-      91.9,
-      111.0
+      91.6,
+      110.8
      ],
      "faixa_gasto": [
-      24.98,
-      30.18
+      24.92,
+      30.12
+     ],
+     "recebe": {
+      "aposentadoria": 15.65,
+      "assistencia": 0.5,
+      "auxilios": 1.09
+     },
+     "recebe_bi": {
+      "aposentadoria": 78.2,
+      "assistencia": 2.5,
+      "auxilios": 5.5
+     },
+     "contribuicao": 6.93,
+     "liquido": 4.92,
+     "liquido_sem_previdencia": 13.64,
+     "liquido_bi": 24.6,
+     "faixa_liquido": [
+      1.14,
+      4.92
+     ],
+     "faixa_liquido_bi": [
+      5.5,
+      24.6
      ]
     },
     {
@@ -781,35 +1411,57 @@
      "renda_por_pessoa": 2818,
      "em_renda": {
       "consumo": 11.05,
-      "renda": 5.89,
+      "renda": 5.82,
       "patronal": 3.52,
       "patrimonio": 1.8
      },
      "em_gasto": {
       "consumo": 15.96,
-      "renda": 8.5,
+      "renda": 8.4,
       "patronal": 5.08,
       "patrimonio": 2.59
      },
      "pessoas_mi": 20.71,
      "bi_ano": {
       "consumo": 80.2,
-      "renda": 42.7,
+      "renda": 42.2,
       "patronal": 25.5,
       "patrimonio": 13.0
      },
-     "total_sem_patronal": 19.42,
+     "total_sem_patronal": 19.34,
      "faixa": [
-      19.42,
-      22.25
+      19.34,
+      22.18
      ],
      "faixa_bi": [
-      136.0,
-      161.5
+      135.5,
+      161.0
      ],
      "faixa_gasto": [
-      27.05,
-      32.13
+      26.95,
+      32.03
+     ],
+     "recebe": {
+      "aposentadoria": 16.81,
+      "assistencia": 0.15,
+      "auxilios": 0.58
+     },
+     "recebe_bi": {
+      "aposentadoria": 122.0,
+      "assistencia": 1.1,
+      "auxilios": 4.2
+     },
+     "contribuicao": 6.77,
+     "liquido": 4.63,
+     "liquido_sem_previdencia": 14.68,
+     "liquido_bi": 33.6,
+     "faixa_liquido": [
+      1.15,
+      4.63
+     ],
+     "faixa_liquido_bi": [
+      8.1,
+      33.6
      ]
     },
     {
@@ -817,36 +1469,292 @@
      "renda_por_pessoa": 7718,
      "em_renda": {
       "consumo": 8.21,
-      "renda": 8.89,
+      "renda": 8.75,
       "patronal": 2.19,
       "patrimonio": 1.47
      },
      "em_gasto": {
       "consumo": 15.28,
-      "renda": 16.55,
+      "renda": 16.29,
       "patronal": 4.08,
       "patrimonio": 2.74
      },
      "pessoas_mi": 20.71,
      "bi_ano": {
       "consumo": 160.9,
-      "renda": 174.3,
+      "renda": 171.6,
       "patronal": 42.9,
       "patrimonio": 28.8
      },
-     "total_sem_patronal": 18.98,
+     "total_sem_patronal": 18.84,
      "faixa": [
-      18.98,
-      20.75
+      18.84,
+      20.61
      ],
      "faixa_bi": [
-      364.1,
-      407.0
+      361.3,
+      404.3
      ],
      "faixa_gasto": [
-      34.56,
-      38.64
+      34.3,
+      38.38
+     ],
+     "recebe": {
+      "aposentadoria": 15.01,
+      "assistencia": 0.03,
+      "auxilios": 0.14
+     },
+     "recebe_bi": {
+      "aposentadoria": 294.4,
+      "assistencia": 0.5,
+      "auxilios": 2.8
+     },
+     "contribuicao": 5.06,
+     "liquido": 5.43,
+     "liquido_sem_previdencia": 15.39,
+     "liquido_bi": 106.5,
+     "faixa_liquido": [
+      3.32,
+      5.43
+     ],
+     "faixa_liquido_bi": [
+      63.6,
+      106.5
      ]
+    }
+   ],
+   "salario_minimo": 954.0,
+   "faixas_sm": [
+    {
+     "de": 0.0,
+     "ate": 0.5,
+     "pessoas_pct": 19.0,
+     "pessoas_mi": 39.36,
+     "renda_por_pessoa": 302,
+     "em_renda": {
+      "consumo": 20.44,
+      "renda": 1.55,
+      "patronal": 1.89,
+      "patrimonio": 1.6
+     },
+     "bi_ano": {
+      "consumo": 29.7,
+      "renda": 2.2,
+      "patronal": 2.7,
+      "patrimonio": 2.3
+     },
+     "recebe": {
+      "aposentadoria": 7.65,
+      "assistencia": 10.57,
+      "auxilios": 1.95
+     },
+     "recebe_bi": {
+      "aposentadoria": 11.1,
+      "assistencia": 15.3,
+      "auxilios": 2.8
+     },
+     "contribuicao": 3.19,
+     "liquido": 5.3,
+     "liquido_sem_previdencia": 9.76,
+     "liquido_bi": 7.7
+    },
+    {
+     "de": 0.5,
+     "ate": 1.0,
+     "pessoas_pct": 25.57,
+     "pessoas_mi": 52.96,
+     "renda_por_pessoa": 706,
+     "em_renda": {
+      "consumo": 14.87,
+      "renda": 2.67,
+      "patronal": 3.39,
+      "patrimonio": 1.28
+     },
+     "bi_ano": {
+      "consumo": 69.0,
+      "renda": 12.4,
+      "patronal": 15.7,
+      "patrimonio": 5.9
+     },
+     "recebe": {
+      "aposentadoria": 13.47,
+      "assistencia": 3.35,
+      "auxilios": 1.66
+     },
+     "recebe_bi": {
+      "aposentadoria": 62.5,
+      "assistencia": 15.6,
+      "auxilios": 7.7
+     },
+     "contribuicao": 5.63,
+     "liquido": 3.72,
+     "liquido_sem_previdencia": 11.56,
+     "liquido_bi": 17.3
+    },
+    {
+     "de": 1.0,
+     "ate": 2.0,
+     "pessoas_pct": 30.19,
+     "pessoas_mi": 62.53,
+     "renda_por_pessoa": 1354,
+     "em_renda": {
+      "consumo": 12.64,
+      "renda": 3.68,
+      "patronal": 3.93,
+      "patrimonio": 1.44
+     },
+     "bi_ano": {
+      "consumo": 133.6,
+      "renda": 38.9,
+      "patronal": 41.5,
+      "patrimonio": 15.2
+     },
+     "recebe": {
+      "aposentadoria": 16.45,
+      "assistencia": 1.42,
+      "auxilios": 1.29
+     },
+     "recebe_bi": {
+      "aposentadoria": 173.9,
+      "assistencia": 15.1,
+      "auxilios": 13.6
+     },
+     "contribuicao": 6.71,
+     "liquido": 2.52,
+     "liquido_sem_previdencia": 12.26,
+     "liquido_bi": 26.6
+    },
+    {
+     "de": 2.0,
+     "ate": 3.0,
+     "pessoas_pct": 11.02,
+     "pessoas_mi": 22.82,
+     "renda_por_pessoa": 2311,
+     "em_renda": {
+      "consumo": 11.61,
+      "renda": 5.09,
+      "patronal": 3.61,
+      "patrimonio": 1.72
+     },
+     "bi_ano": {
+      "consumo": 76.2,
+      "renda": 33.4,
+      "patronal": 23.7,
+      "patrimonio": 11.3
+     },
+     "recebe": {
+      "aposentadoria": 16.43,
+      "assistencia": 0.29,
+      "auxilios": 0.74
+     },
+     "recebe_bi": {
+      "aposentadoria": 107.9,
+      "assistencia": 1.9,
+      "auxilios": 4.9
+     },
+     "contribuicao": 6.76,
+     "liquido": 4.56,
+     "liquido_sem_previdencia": 14.23,
+     "liquido_bi": 30.0
+    },
+    {
+     "de": 3.0,
+     "ate": 5.0,
+     "pessoas_pct": 7.76,
+     "pessoas_mi": 16.08,
+     "renda_por_pessoa": 3617,
+     "em_renda": {
+      "consumo": 10.4,
+      "renda": 6.71,
+      "patronal": 3.28,
+      "patrimonio": 1.77
+     },
+     "bi_ano": {
+      "consumo": 75.0,
+      "renda": 48.4,
+      "patronal": 23.7,
+      "patrimonio": 12.8
+     },
+     "recebe": {
+      "aposentadoria": 16.84,
+      "assistencia": 0.07,
+      "auxilios": 0.46
+     },
+     "recebe_bi": {
+      "aposentadoria": 121.5,
+      "assistencia": 0.5,
+      "auxilios": 3.3
+     },
+     "contribuicao": 6.6,
+     "liquido": 4.79,
+     "liquido_sem_previdencia": 15.03,
+     "liquido_bi": 34.5
+    },
+    {
+     "de": 5.0,
+     "ate": 10.0,
+     "pessoas_pct": 4.52,
+     "pessoas_mi": 9.35,
+     "renda_por_pessoa": 6562,
+     "em_renda": {
+      "consumo": 9.32,
+      "renda": 9.0,
+      "patronal": 2.54,
+      "patrimonio": 1.5
+     },
+     "bi_ano": {
+      "consumo": 70.4,
+      "renda": 68.0,
+      "patronal": 19.2,
+      "patrimonio": 11.3
+     },
+     "recebe": {
+      "aposentadoria": 15.76,
+      "assistencia": 0.04,
+      "auxilios": 0.15
+     },
+     "recebe_bi": {
+      "aposentadoria": 119.1,
+      "assistencia": 0.3,
+      "auxilios": 1.1
+     },
+     "contribuicao": 5.78,
+     "liquido": 6.4,
+     "liquido_sem_previdencia": 16.39,
+     "liquido_bi": 48.4
+    },
+    {
+     "de": 10.0,
+     "ate": null,
+     "pessoas_pct": 1.94,
+     "pessoas_mi": 4.01,
+     "renda_por_pessoa": 17050,
+     "em_renda": {
+      "consumo": 6.36,
+      "renda": 9.34,
+      "patronal": 1.49,
+      "patrimonio": 1.33
+     },
+     "bi_ano": {
+      "consumo": 53.0,
+      "renda": 77.8,
+      "patronal": 12.5,
+      "patrimonio": 11.0
+     },
+     "recebe": {
+      "aposentadoria": 13.37,
+      "assistencia": 0.01,
+      "auxilios": 0.04
+     },
+     "recebe_bi": {
+      "aposentadoria": 111.4,
+      "assistencia": 0.1,
+      "auxilios": 0.3
+     },
+     "contribuicao": 3.84,
+     "liquido": 5.11,
+     "liquido_sem_previdencia": 14.64,
+     "liquido_bi": 42.6
     }
    ],
    "conferencia": {
@@ -856,9 +1764,9 @@
      "capta": 71.0
     },
     "renda": {
-     "pof": 284.7,
+     "pof": 281.1,
      "arrecadado": 335.9,
-     "capta": 84.8
+     "capta": 83.7
     },
     "patronal": {
      "pof": 139.0,

@@ -47,6 +47,15 @@ TERMOS: list[Termo] = [
         "#impostos/carga",
     ),
     Termo(
+        "imposto-liquido",
+        "Imposto líquido",
+        "O imposto que um grupo paga menos o que ele recebe do governo em dinheiro "
+        "(aposentadoria, pensão, Bolsa Família, BPC, seguro-desemprego). Acima de zero, o grupo "
+        "paga mais do que recebe; abaixo, recebe mais.",
+        ("imposto líquido", "líquido do imposto"),
+        "#impostos/carga",
+    ),
+    Termo(
         "imposto-regressivo",
         "Imposto regressivo e progressivo",
         "Regressivo é o imposto que pesa mais, em proporção da renda, em quem ganha menos; "

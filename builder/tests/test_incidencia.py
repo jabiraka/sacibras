@@ -75,6 +75,57 @@ def test_os_reais_dos_decimos_somam_o_que_a_pof_capta() -> None:
         assert sum(x.bi_ano[b] for x in d) == pytest.approx(pais[b])
 
 
+def test_o_liquido_e_imposto_menos_o_que_se_recebe() -> None:
+    familias = _familias()
+    for f in familias:
+        f.assistencia = 50.0 if f.renda <= 1000 else 0.0
+        f.aposentadoria = 0.1 * f.renda
+        f.previdencia = 0.05 * f.renda
+    d = incidencia.decimos(familias, {"A201": 10.0}, patronal=0.0)
+    # 1º décimo: rendas de 100 a 1.000, média 550; assistência de 50 = 9,09 % da renda.
+    assert d[0].recebe["assistencia"] == pytest.approx(50 / 550 * 100)
+    assert d[-1].recebe["assistencia"] == 0
+    for x in d:
+        assert x.liquido == pytest.approx(x.total - x.total_recebe)
+        # Previdência à parte: sai a contribuição (5 %) e sai a aposentadoria (10 %).
+        assert x.liquido_sem_previdencia == pytest.approx(x.liquido - 5 + 10)
+    assert d[0].liquido < d[-1].liquido
+
+
+def test_as_faixas_de_salario_minimo_somam_toda_a_gente() -> None:
+    familias = _familias()
+    faixas = incidencia.por_salario_minimo(familias, {"A201": 10.0}, salario_minimo=1000.0)
+    assert len(faixas) == len(incidencia.FAIXAS_SM)
+    assert sum(f.pessoas_pct for f in faixas) == pytest.approx(100)
+    # Rendas de 100 a 10.000 com mínimo de 1.000: 4 abaixo de ½ (100 a 400), 5 de ½ a 1, a
+    # de 10.000 na última faixa.
+    assert faixas[0].pessoas == 4 and faixas[1].pessoas == 5 and faixas[-1].pessoas == 1
+    bi = incidencia.anual_bi(familias, {"A201": 10.0})
+    assert sum(f.total_bi for f in faixas) == pytest.approx(sum(bi[b] for b in incidencia.BLOCOS))
+
+
+def test_a_faixa_do_liquido_contem_o_central() -> None:
+    familias = _familias()
+    for i, f in enumerate(familias):
+        f.replicas = [1.0 + (i % 3) * 0.1, 1.0 - (i % 2) * 0.1, 1.0]
+        f.assistencia = 30.0
+    central = incidencia.decimos(familias, {"A201": 10.0})
+    fx = incidencia.faixa(familias, {"A201": 10.0})
+    for d, inf, sup in zip(central, fx.inferior_liquido, fx.superior_liquido, strict=True):
+        assert inf <= d.liquido <= sup
+
+
+def test_os_codigos_de_transferencia_nao_se_cruzam() -> None:
+    """Os códigos de transferência não se cruzam e a restituição do IR não é transferência."""
+    from sacibras.fontes import ibge_pof
+
+    grupos = [ibge_pof.APOSENTADORIA, ibge_pof.ASSISTENCIA, ibge_pof.AUXILIOS]
+    for i, a in enumerate(grupos):
+        for b in grupos[i + 1 :]:
+            assert not a & b
+        assert not a & ibge_pof.RESTITUICAO_IR
+
+
 def test_percentil() -> None:
     assert incidencia.percentil([1, 2, 3, 4, 5], 50) == 3
     assert incidencia.percentil([1, 2], 95) == pytest.approx(1.95)
@@ -185,3 +236,37 @@ def test_a_peca_da_tela() -> None:
     assert "cálculo próprio" in g.fonte
     assert len(tabelas[0].visoes) == 2
     assert "10 %" in frase
+
+
+def test_o_liquido_guardado_fecha_e_a_faixa_o_contem() -> None:
+    for e in _edicoes():
+        assert len(e["faixas_sm"]) == len(incidencia.FAIXAS_SM)
+        assert sum(f["pessoas_pct"] for f in e["faixas_sm"]) == pytest.approx(100, abs=0.1)
+        for d in [*e["decimos"], *e["faixas_sm"]]:
+            imposto = sum(d["em_renda"].values())
+            assert d["liquido"] == pytest.approx(imposto - sum(d["recebe"].values()), abs=0.05)
+        for d in e["decimos"]:
+            assert d["faixa_liquido"][0] - 0.01 <= d["liquido"] <= d["faixa_liquido"][1] + 0.01
+        # Bolsa Família e BPC pesam mais embaixo.
+        primeiro, ultimo = e["decimos"][0], e["decimos"][-1]
+        assert primeiro["recebe"]["assistencia"] > ultimo["recebe"]["assistencia"]
+    # O texto da pergunta (09/12/2026): na POF 2024-2025, os dois décimos de baixo recebem mais
+    # do que pagam e os quatro de cima pagam mais, com toda a faixa do mesmo lado do zero. Na de
+    # 2017-2018 não era assim: o 1º décimo pagava 5,5 % da renda a mais do que recebia.
+    decimos = _edicoes()[0]["decimos"]
+    assert all(d["faixa_liquido"][1] < 0 for d in decimos[:2])
+    assert all(d["faixa_liquido"][0] > 0 for d in decimos[6:])
+
+
+def test_a_peca_do_liquido() -> None:
+    _, graficos, tabelas, frase = impostos._liquido(None)  # type: ignore[arg-type]
+    g, g_sm = graficos
+    assert [s.id for s in g.series] == ["imposto", *incidencia.TRANSFERENCIAS, "liquido"]
+    assert g.total == "liquido" and g.intervalos
+    # O que se recebe vai para baixo do zero.
+    assert all(v <= 0 for s in g.series[1:-1] for _, v in s.pontos)
+    assert len(g_sm.rotulos_x) == len(incidencia.FAIXAS_SM)
+    assert all("% das pessoas" in r for r in g_sm.rotulos_x)
+    assert any(v.id == "pessoas" for v in g_sm.variantes)
+    assert len(tabelas[0].visoes) == 4
+    assert "cálculo próprio" in g.fonte and "décimo" in frase

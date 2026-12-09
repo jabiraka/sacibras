@@ -16,41 +16,16 @@ repetido no PROXIMOS-PASSOS.
 
 A v1 está no site ([PROPOSTA-IMPOSTO-POR-RENDA](PROPOSTA-IMPOSTO-POR-RENDA.md), seção 9).
 
-**Pedido seguinte (Caio, 09/12/2026): *"sobrepor uma distribuição de pessoas por faixa de renda,
-e ver quem recebe mais do governo [...] algum 'net' de impostos e ajuda"*. Proposta, ainda não
-feita (espera o "sim"):**
+**Imposto menos o que se recebe e as faixas de salário mínimo**: feitos em 09/12/2026 (seção 10
+da proposta). Ficou de fora:
 
-- **Dá com os mesmos microdados da POF** (já baixados por `sacibras pof`). O registro "Outros
-  Rendimentos" que o leitor já abre (só para o desconto `V8501`) traz, por código de item,
-  aposentadoria e pensão (INSS e regimes próprios), BPC, Bolsa Família/Auxílio Brasil,
-  seguro-desemprego, abono e outros programas. Falta somar por grupo em `Familia`
-  (`ibge_pof._somar`, registro `outros`) e conferir os códigos no cadastro de itens.
-- **Três blocos, não um**: *previdência* (benefício contributivo: é salário adiado, não ajuda),
-  *assistência* (Bolsa Família, BPC) e *trabalho* (seguro-desemprego, abono). O "net" sai em duas
-  linhas: imposto − assistência − trabalho (o que a pergunta "quem recebe ajuda" pede) e
-  imposto − tudo (com a previdência, que no topo é grande por causa dos regimes próprios). Sem
-  separar, o décimo mais rico pareceria o que mais recebe.
-- **Pessoas por faixa**: além do décimo (10 % cada, o que já temos), a distribuição em faixas
-  fixas de renda por pessoa, em salários mínimos (até ½, ½ a 1, 1 a 2, 2 a 3, 3 a 5, 5 a 10,
-  mais de 10), com a parte da população em cada uma. Vai como variante "Ver" do gráfico e
-  colunas da tabela; o imposto, a transferência e o líquido saem por faixa também. O salário
-  mínimo é o da data de referência da POF, dito na nota.
-- **Medidas**: % da renda e R$ bi por ano, como hoje; o líquido em pontos de % da renda
-  (positivo = recebe mais do que paga). Faixa de erro pelos mesmos pesos de replicação.
-- **Conferência**: o que a POF capta de Bolsa Família e BPC contra o pago (MDS e Tesouro,
-  `fontes/` já tem o RTN); a POF costuma captar menos, e a tela diz quanto. Sem escalar ao total.
-- **Limites a dizer na tela**: só transferência em dinheiro. O gasto em espécie (SUS, escola
-  pública), que é a maior parte do que o governo "dá" nos estudos CEQ, **não entra**: a POF não
-  mede, e repartir por décimo é hipótese disputada (candidata a faixa no Laboratório, não nos
-  Dados). Gasto tributário (isenções) por décimo também fica de fora. Subsídio direto às empresas
-  não é transferência a pessoa.
-- **Na tela**: Impostos › Carga tributária e quem paga, atrás do gráfico por décimo (lista "Ver"
-  e "Gráfico"); cartão "Líquido do 1º e do 10º décimo"; bloco novo na pergunta "Para onde vai o
-  imposto, e quem paga?" (ou pergunta própria, "Quem paga mais do que recebe?", em Impostos, que
-  tem vaga). Verbetes: "transferência", "imposto líquido", "BPC".
-- **Decisões do Caio**: (1) a pergunta própria ou só o bloco; (2) o líquido principal com ou sem
-  a previdência (recomendo sem, com o outro ao lado); (3) rodar `sacibras pof` de novo na nuvem
-  (145 MB, o FTP abre) ou no PC.
+- O gasto em espécie (SUS, escola pública) por décimo: é a maior parte do que o governo "dá"
+  nos estudos CEQ, mas a POF não mede, e repartir é hipótese disputada. Se entrar, no
+  Laboratório e em faixa.
+- A ordem pela renda antes das transferências (a "renda de mercado" do CEQ): muda quem está no
+  1º décimo (aposentados sem outra renda descem). Seria uma terceira vista.
+- A conferência do Bolsa Família e do BPC da POF contra o pago (MDS, Tesouro): a POF capta
+  R$ 194 bi por ano de assistência; falta ler o pago com fonte e data.
 
 Falta, além disso:
 

@@ -339,6 +339,9 @@ export function montarGrafico(g: Grafico): HTMLElement {
     // Barras de erro (Caio, 14/11/2026: "não gostei da barra azul"): um traço fino em tinta
     // neutra, com as pontas marcadas, e a parte do meio (50 %) mais grossa quando há.
     const msPorPx = (xMax - xMin) / Math.max(1, largura - 60);
+    // No empilhado, os traços vão por cima das barras (o total passa no meio delas quando há
+    // barras para baixo do zero, como no imposto menos o que se recebe).
+    const erros: typeof marcas = [];
     for (const intervalo of g.intervalos ?? []) {
       const pontos = intervalo.pontos
         .map(([iso, a, b]) => ({ t: data(iso), a, b }))
@@ -355,7 +358,7 @@ export function montarGrafico(g: Grafico): HTMLElement {
         .map(([iso, a, b]) => ({ t: data(iso), a, b }))
         .filter((p) => p.t.getTime() >= desde);
       if (meio.length) {
-        marcas.push(
+        erros.push(
           Plot.ruleX(meio, {
             x: "t",
             y1: "a",
@@ -367,12 +370,13 @@ export function montarGrafico(g: Grafico): HTMLElement {
           }),
         );
       }
-      marcas.push(
+      erros.push(
         Plot.ruleX(pontos, { x: "t", y1: "a", y2: "b", stroke: t.tinta2, strokeWidth: 1.5 }),
         ponta("a"),
         ponta("b"),
       );
     }
+    if (!empilhado) marcas.push(...erros);
     // A linha de referência (meta, média, limite) vai pontilhada e o nome dela fica na
     // legenda: escrito no desenho, ele se misturava com as séries e cortava no celular
     // (Caio, 14/11/2026).
@@ -449,6 +453,7 @@ export function montarGrafico(g: Grafico): HTMLElement {
           );
         }
       }
+      if (empilhado) marcas.push(...erros);
     } else {
       const vMin = Math.min(...todas.map((l) => l.v));
       const vMax = Math.max(...todas.map((l) => l.v));

@@ -1998,6 +1998,292 @@ def _por_decimo(ctx: Contexto) -> Pecas:
     return cartoes, [g], [tabela], frase
 
 
+def _faixa_sm(de: float, ate: float | None) -> str:
+    """'½–1 SM' (a primeira palavra vai ao eixo do gráfico)."""
+
+    def n(x: float) -> str:
+        return "½" if x == 0.5 else br(x, 0)
+
+    return f"{n(de)}–{n(ate)} SM" if ate is not None else f"{n(de)}+ SM"
+
+
+def _liquido(ctx: Contexto) -> Pecas:
+    """O imposto de cada décimo menos o que ele recebe do governo em dinheiro (Caio,
+    09/12/2026: *"ver também quem recebe mais do governo? Ter algum 'net' de impostos"*).
+
+    Incidência líquida do método CEQ, com a previdência dos dois lados: a contribuição está no
+    imposto (como no gráfico do imposto) e a aposentadoria pública está no que se recebe. A outra
+    convenção do CEQ (previdência como salário adiado: sai a contribuição e sai a aposentadoria)
+    vai na lista "Ver". Contar a contribuição e não a aposentadoria pesaria contra quem é velho.
+
+    A ordem é a mesma do gráfico do imposto (a renda bruta por pessoa, já com as transferências):
+    a mesma família está no mesmo décimo nos dois gráficos. Saúde e escola públicas ficam fora: a
+    POF não as mede, e repartir o gasto por décimo é hipótese disputada.
+
+    Conferência (09/12/2026, POF 2024-2025, R$ por família e por mês): aposentadoria e pensão
+    pública 1.056,21 contra 1.056,72 da tabela 2.1.1 do IBGE (INSS 765,61 e regimes próprios
+    291,11; a nossa deixa fora a aposentadoria de outro país); Bolsa Família, BPC e outros
+    202,66 contra 200,14 dos "programas sociais federais" (a nossa soma os programas estaduais e
+    o Garantia-Safra, que o IBGE põe em "outras transferências").
+    """
+    dados = incidencia.ler()
+    edicoes = dados["edicoes"]
+    assert isinstance(edicoes, list)
+    if "faixas_sm" not in edicoes[0]:
+        return [], [], [], ""
+    nova, *antigas = edicoes
+    fonte = f"IBGE, {nova['nome']} (microdados) e Tabelas de Recursos e Usos; cálculo próprio"
+    decimos_rot = [f"{i}º décimo" for i in range(1, incidencia.DECIMOS + 1)]
+
+    def series(grupos: list[dict[str, Any]], reais: bool, previdencia: bool = True) -> list[Serie]:
+        def imposto(d: dict[str, Any]) -> float:
+            if reais:
+                return float(sum(d["bi_ano"].values()))
+            v = float(sum(d["em_renda"].values()))
+            return v if previdencia else v - float(d["contribuicao"])
+
+        recebe = "recebe_bi" if reais else "recebe"
+        ts = [t for t in incidencia.TRANSFERENCIAS if previdencia or t != "aposentadoria"]
+        saida = [
+            serie(
+                "imposto",
+                "Imposto" if previdencia else "Imposto sem previdência",
+                [(mes_relativo(i), round(imposto(d), 2)) for i, d in enumerate(grupos)],
+                casas=1,
+            ),
+            *(
+                serie(
+                    t,
+                    incidencia.NOMES_RECEBE[t],
+                    [(mes_relativo(i), -d[recebe][t]) for i, d in enumerate(grupos)],
+                    casas=1,
+                )
+                for t in ts
+            ),
+        ]
+        saida.append(
+            serie(
+                "liquido",
+                "Líquido",
+                [
+                    (mes_relativo(i), round(imposto(d) - sum(d[recebe][t] for t in ts), 2))
+                    for i, d in enumerate(grupos)
+                ],
+                casas=1,
+            )
+        )
+        return saida
+
+    def barras(grupos: list[dict[str, Any]], chave: str) -> list[Intervalo]:
+        return [
+            Intervalo(
+                nome="Faixa",
+                serie="liquido",
+                pontos=[(mes_relativo(i), *d[chave]) for i, d in enumerate(grupos)],
+            )
+        ]
+
+    nota = (
+        "Imposto pago menos aposentadoria, pensão e benefícios em dinheiro do governo; acima de "
+        "zero, paga mais do que recebe. Saúde e escola públicas ficam fora: a POF não as mede."
+    )
+    nota_sem = (
+        "Previdência como salário adiado: saem a contribuição (do trabalhador e do patrão) e a "
+        "aposentadoria. Fica o resto do imposto contra os benefícios que não dependem dela."
+    )
+    nota_bi = "R$ bi por ano, a preços da POF: o que ela capta, que fica abaixo do arrecadado."
+    d_nova = nova["decimos"]
+    primeiro, ultimo = d_nova[0]["liquido"], d_nova[-1]["liquido"]
+
+    def sinal(v: float) -> str:
+        return f"+{br(v)}" if v > 0 else f"−{br(-v)}"
+
+    g = grafico(
+        "liquido-por-decimo",
+        "Imposto menos o que se recebe",
+        series(d_nova, reais=False),
+        unidade="% da renda",
+        periodicidade="M",
+        fonte=fonte,
+        tipo="empilhado",
+        total="liquido",
+        eixo="meses",
+        marco="décimo de renda",
+        rotulos_x=decimos_rot,
+        intervalos=barras(d_nova, "faixa_liquido"),
+        subtitulo=f"{nova['nome']}; imposto para cima, o que recebe para baixo",
+        manchete=f"Líquido do 1º décimo: {sinal(primeiro)} % da renda; do 10º: {sinal(ultimo)} %",
+        nota=nota,
+        largura="inteira",
+    )
+    curto = nova["nome"][4:]
+    outras = [
+        variante(
+            "reais",
+            f"{curto}, R$ bi por ano",
+            "Imposto menos o que se recebe",
+            series(d_nova, reais=True),
+            unidade="R$ bilhões, por ano",
+            periodicidade="M",
+            nota=nota_bi,
+        ).model_copy(update={"intervalos": barras(d_nova, "faixa_liquido_bi")}),
+        variante(
+            "sem-previdencia",
+            f"{curto}, previdência à parte",
+            "Imposto menos o que se recebe",
+            series(d_nova, reais=False, previdencia=False),
+            unidade="% da renda",
+            periodicidade="M",
+            nota=nota_sem,
+        ).model_copy(update={"intervalos": []}),
+        *(
+            variante(
+                f"renda-{e['ano']}",
+                f"{e['nome'][4:]}, % da renda",
+                "Imposto menos o que se recebe",
+                series(e["decimos"], reais=False),
+                unidade="% da renda",
+                periodicidade="M",
+                nota=nota.split(";")[0] + ". A faixa é só a do INSS do patrão.",
+                fonte=fonte.replace(nova["nome"], e["nome"]),
+            ).model_copy(update={"intervalos": barras(e["decimos"], "faixa_liquido")})
+            for e in antigas
+        ),
+    ]
+    g = com_variantes(g, f"{curto}, % da renda", *outras, nome_da_lista="Ver")
+
+    # As faixas de salário mínimo: o eixo leva a faixa; a dica, a parte da população.
+    faixas = nova["faixas_sm"]
+    sm = nova["salario_minimo"]
+    rot_sm = [
+        f"{_faixa_sm(f['de'], f['ate'])}: {br(f['pessoas_pct'])} % das pessoas" for f in faixas
+    ]
+    pessoas = [
+        serie(
+            "pessoas",
+            "Pessoas",
+            [(mes_relativo(i), f["pessoas_pct"]) for i, f in enumerate(faixas)],
+            casas=1,
+        )
+    ]
+    g_sm = grafico(
+        "liquido-por-faixa",
+        "Imposto menos o que se recebe, por faixa",
+        series(faixas, reais=False),
+        unidade="% da renda",
+        periodicidade="M",
+        fonte=fonte,
+        tipo="empilhado",
+        total="liquido",
+        eixo="meses",
+        marco="renda por pessoa, em salários mínimos",
+        rotulos_x=rot_sm,
+        subtitulo=f"{nova['nome']}; renda por pessoa em salários mínimos de R$ {br(sm, 0)}",
+        manchete=(
+            f"Até ½ SM: {sinal(faixas[0]['liquido'])} % da renda; acima de 10 SM: "
+            f"{sinal(faixas[-1]['liquido'])} %"
+        ),
+        nota=(
+            "Renda bruta por pessoa da família, com o que ela recebe do governo. "
+            + nota.split(". ", 1)[1]
+        ),
+        largura="inteira",
+    )
+    g_sm = com_variantes(
+        g_sm,
+        f"{curto}, % da renda",
+        variante(
+            "reais",
+            f"{curto}, R$ bi por ano",
+            "Imposto menos o que se recebe, por faixa",
+            series(faixas, reais=True),
+            unidade="R$ bilhões, por ano",
+            periodicidade="M",
+            nota=nota_bi,
+        ),
+        variante(
+            "pessoas",
+            f"{curto}, pessoas em cada faixa",
+            "Pessoas por faixa de renda",
+            pessoas,
+            unidade="% das pessoas",
+            periodicidade="M",
+            nota="Parte da população em cada faixa de renda por pessoa.",
+        ),
+        nome_da_lista="Ver",
+    )
+
+    colunas = [
+        "pessoas, %",
+        "renda por pessoa, R$/mês",
+        "imposto, %",
+        *(f"{incidencia.NOMES_RECEBE[t]}, %" for t in incidencia.TRANSFERENCIAS),
+        "líquido, %",
+        "líquido, previdência à parte, %",
+        "líquido, R$ bi/ano",
+    ]
+
+    def linhas(grupos: list[dict[str, Any]], rotulos: list[str]) -> list[LinhaTabela]:
+        return [
+            LinhaTabela(
+                rotulo=rotulo,
+                valores=[
+                    round(float(d.get("pessoas_pct", 10.0)), 1),
+                    float(d["renda_por_pessoa"]),
+                    round(sum(d["em_renda"].values()), 1),
+                    *(round(d["recebe"][t], 1) for t in incidencia.TRANSFERENCIAS),
+                    round(d["liquido"], 1),
+                    round(d["liquido_sem_previdencia"], 1),
+                    round(d["liquido_bi"]),
+                ],
+                unidade="",
+                casas=1,
+            )
+            for rotulo, d in zip(rotulos, grupos, strict=True)
+        ]
+
+    def visoes(e: dict[str, Any]) -> list[VisaoTabela]:
+        rot = [_faixa_sm(f["de"], f["ate"]) for f in e["faixas_sm"]]
+        return [
+            VisaoTabela(
+                rotulo=f"{e['nome']}, décimos",
+                subtitulo=f"{e['nome']}; % da renda bruta",
+                colunas=colunas,
+                linhas=linhas(e["decimos"], decimos_rot),
+            ),
+            VisaoTabela(
+                rotulo=f"{e['nome']}, salários mínimos",
+                subtitulo=(
+                    f"{e['nome']}; renda por pessoa em mínimos de R$ {br(e['salario_minimo'], 0)}"
+                ),
+                colunas=colunas,
+                linhas=linhas(e["faixas_sm"], rot),
+            ),
+        ]
+
+    tabela = Tabela(
+        id="quem-recebe-decimos",
+        titulo="Imposto menos o que se recebe",
+        subtitulo=f"{nova['nome']}; % da renda bruta",
+        colunas=colunas,
+        linhas=linhas(d_nova, decimos_rot),
+        fonte=fonte,
+        nota=(
+            "Recebe: aposentadoria e pensão pública, Bolsa Família, BPC, seguro-desemprego e "
+            "outros benefícios em dinheiro. Líquido acima de zero: paga mais do que recebe."
+        ),
+        visoes=[v for e in edicoes for v in visoes(e)],
+        rotulo_visoes="Ver",
+        vista="tabela",
+    )
+    frase = (
+        f"Tirando o que recebe do governo em dinheiro, o 1º décimo fica com "
+        f"{sinal(primeiro)} % da renda e o 10º com {sinal(ultimo)} % ({nova['nome']}, "
+        "cálculo próprio)."
+    )
+    return [], [g, g_sm], [tabela], frase
+
+
 def _aliquotas(ctx: Contexto) -> Pecas:
     """O imposto sobre o lucro das empresas, Brasil e outros países (OCDE)."""
     por_pais = ocde_receita.imposto_sobre_lucro(inicio=2000)
@@ -2532,6 +2818,7 @@ MAIS_PARTES: list[tuple[str, Callable[[Contexto], Pecas]]] = [
     ),
     ("quem paga", _quem_paga),
     ("imposto por décimo", _por_decimo),
+    ("imposto menos o que se recebe", _liquido),
     ("dívida ativa", _divida_ativa),
     ("Simples Nacional", _simples),
     ("alíquotas", _aliquotas),

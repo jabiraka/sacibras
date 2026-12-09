@@ -43,9 +43,14 @@ export function comAlternativas<T extends ComAlternativas<T>>(
     const barra = el("div", "alternativas-barra");
     barra.append(lista);
     // No gráfico, a lista vem antes do título; na tabela guardada, logo abaixo do título.
+    // Gráfico com "Ver" (`montarComEscolha`): a lista entra no cartão de dentro, que o "Ver"
+    // redesenha levando-a junto (antes ela ficava na caixa e sumia na troca).
     const resumo = peca.querySelector(":scope > summary");
+    const cartao = peca.classList.contains("grafico-com-escolha")
+      ? (peca.firstElementChild as HTMLElement | null)
+      : null;
     if (resumo) resumo.after(barra);
-    else peca.prepend(barra);
+    else (cartao ?? peca).prepend(barra);
     trocarSuave(caixa, peca, primeira);
   }
   mostrar(principal.id, true);

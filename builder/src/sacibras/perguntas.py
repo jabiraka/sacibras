@@ -402,6 +402,14 @@ PERGUNTAS: tuple[Definicao, ...] = (
                 ("impostos", "quem-paga-decimos"),
             ),
             Bloco(
+                "E quem recebe mais",
+                "Descontado o que se recebe do governo em dinheiro, os 20 % mais pobres recebem "
+                "mais do que pagam e os 40 % de cima pagam mais. Saúde e escola ficam fora.",
+                ("impostos", "liquido-por-decimo"),
+                (),
+                ("impostos", "quem-recebe-decimos"),
+            ),
+            Bloco(
                 "Para onde vai",
                 "A União arrecada sete em cada dez reais e gasta mais com previdência e juros; "
                 "estados e municípios, com saúde, educação e, nos estados, segurança.",
@@ -415,13 +423,6 @@ PERGUNTAS: tuple[Definicao, ...] = (
                 "cobrar de alguns.",
                 ("impostos", "gasto-tributario"),
                 (("impostos", "gasto-tributario"),),
-            ),
-            Bloco(
-                "O topo da renda",
-                "Quanto da renda e dos dividendos declarados à Receita fica com a faixa "
-                "mais alta de quem declara.",
-                ("trabalho", "irpf-topo-tempo"),
-                (("trabalho", "irpf-topo-renda"), ("trabalho", "irpf-topo-dividendos")),
             ),
             Bloco(
                 "O que muda com a reforma",

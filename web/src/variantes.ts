@@ -45,6 +45,9 @@ export function montarComEscolha(g: Grafico): HTMLElement {
         casas.set(s.id, casas.size + 1);
         nomes.set(s.id, s.nome);
       }
+  // Sem fichas, a série guarda a cor que tem na primeira opção: tirar uma série numa métrica
+  // (a aposentadoria, em "previdência à parte") não passa a cor dela para a vizinha.
+  const casaDaPrimeira = new Map((variantes[0]?.series ?? []).map((s, i) => [s.id, i]));
   const ligadas = new Set(casas.keys());
   let atual = variantes[0] as VarianteGrafico;
   const caixa = el("div", "grafico-com-escolha");
@@ -99,8 +102,10 @@ export function montarComEscolha(g: Grafico): HTMLElement {
   function pintar(primeira = false): void {
     const series = atual.series
       .filter((s) => !escolhivel(s) || ligadas.has(s.id))
-      // Sem fichas, a cor segue a ordem da série, como em qualquer gráfico.
-      .map((s) => ({ ...s, cor: g.escolher_series ? (casas.get(s.id) ?? 0) : undefined }));
+      .map((s) => ({
+        ...s,
+        cor: g.escolher_series ? (casas.get(s.id) ?? 0) : casaDaPrimeira.get(s.id),
+      }));
     const vazio = series.length === 0;
     const grafico = montarGrafico({
       ...g,
@@ -121,6 +126,9 @@ export function montarComEscolha(g: Grafico): HTMLElement {
     if (cabeca) cabeca.after(barra);
     else grafico.prepend(barra);
     if (vazio) barra.after(el("p", "vazio", "Nenhum episódio escolhido: toque em um acima."));
+    // A lista "Gráfico" (`comAlternativas`) mora no cartão: passa para o novo.
+    const lista = caixa.querySelector<HTMLElement>(".alternativas-barra");
+    if (lista) grafico.prepend(lista);
     trocarSuave(caixa, grafico, primeira);
     // O menu fica onde estava: o título e a frase mudam de tamanho, a cabeça não encolhe.
     if (cabeca) {

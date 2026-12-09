@@ -49,6 +49,20 @@ NOMES = {
 }
 DECIMOS = 10
 
+TRANSFERENCIAS = ("aposentadoria", "assistencia", "auxilios")
+"""O que a família recebe do governo em dinheiro (ver `ibge_pof.APOSENTADORIA` e as outras)."""
+NOMES_RECEBE = {
+    "aposentadoria": "Aposentadoria e pensão",
+    "assistencia": "Bolsa Família, BPC e outros",
+    "auxilios": "Seguro-desemprego e auxílios",
+}
+FAIXAS_SM = ((0.0, 0.5), (0.5, 1.0), (1.0, 2.0), (2.0, 3.0), (3.0, 5.0), (5.0, 10.0), (10.0, None))
+"""Faixas de renda por pessoa, em salários mínimos do mês de referência da POF."""
+SALARIO_MINIMO_DA_POF = {2024: 1518.0, 2017: 954.0}
+"""R$ do mês a que o IBGE leva os valores (jan/2025 e jan/2018). O IBGE usa os mesmos nas
+classes de rendimento das tabelas publicadas (POF 2024-2025, tabela 2.1.1: "Até R$ 3036", dois
+mínimos), lidas em 09/12/2026."""
+
 
 @dataclass
 class Decimo:
@@ -62,6 +76,33 @@ class Decimo:
     """{bloco: % do gasto de consumo}."""
     bi_ano: dict[str, float] = field(default_factory=dict)
     """{bloco: R$ bi por ano}, o que a POF capta do décimo (a preços da POF)."""
+    recebe: dict[str, float] = field(default_factory=dict)
+    """{transferência: % da renda bruta}, o que o décimo recebe do governo."""
+    recebe_bi: dict[str, float] = field(default_factory=dict)
+    """{transferência: R$ bi por ano}."""
+    contribuicao: float = 0.0
+    """% da renda: a previdência do trabalhador e a do patrão, para a conta em que a
+    previdência é poupança (sai do imposto junto com a aposentadoria)."""
+    pessoas_pct: float = 0.0
+    """% da população no grupo (10 nos décimos)."""
+
+    @property
+    def total_recebe(self) -> float:
+        return sum(self.recebe.values())
+
+    @property
+    def liquido(self) -> float:
+        """Imposto menos o que recebe, em % da renda: positivo, paga mais do que recebe."""
+        return self.total - self.total_recebe
+
+    @property
+    def liquido_sem_previdencia(self) -> float:
+        """O mesmo, com a previdência fora dos dois lados (contribuição e aposentadoria)."""
+        return self.total - self.contribuicao - self.total_recebe + self.recebe["aposentadoria"]
+
+    @property
+    def liquido_bi(self) -> float:
+        return self.total_bi - sum(self.recebe_bi.values())
 
     @property
     def total(self) -> float:
@@ -109,35 +150,74 @@ def decimos(
     validas = [f for f in familias if f.moradores > 0 and peso_de(f) > 0]
     validas.sort(key=lambda f: f.renda / f.moradores)
     total = sum(peso_de(f) * f.moradores for f in validas)
-    somas = [
-        {"_pessoas": 0.0, "_renda": 0.0, "_renda_obs": 0.0, "_gasto": 0.0}
-        | {b: 0.0 for b in BLOCOS}
-        for _ in range(DECIMOS)
-    ]
+    grupos: list[int] = []
     acumulado = 0.0
     for f in validas:
+        meio = acumulado + peso_de(f) * f.moradores / 2
+        acumulado += peso_de(f) * f.moradores
+        grupos.append(min(int(meio / total * DECIMOS), DECIMOS - 1))
+    return _somar(validas, grupos, DECIMOS, aliquotas, patronal, peso_de)
+
+
+def por_salario_minimo(
+    familias: Sequence[Familia],
+    aliquotas: dict[str, float],
+    salario_minimo: float,
+    patronal: float = 0.20,
+) -> list[Decimo]:
+    """Um grupo por faixa de `FAIXAS_SM` (renda bruta por pessoa em salários mínimos). O
+    `numero` é a ordem da faixa, de 1."""
+    validas = [f for f in familias if f.moradores > 0 and f.peso > 0]
+    grupos = []
+    for f in validas:
+        sm = f.renda / f.moradores / salario_minimo
+        grupos.append(next(i for i, (_, ate) in enumerate(FAIXAS_SM) if ate is None or sm < ate))
+    return _somar(validas, grupos, len(FAIXAS_SM), aliquotas, patronal, lambda f: f.peso)
+
+
+def _somar(
+    familias: Sequence[Familia],
+    grupos: Sequence[int],
+    n: int,
+    aliquotas: dict[str, float],
+    patronal: float,
+    peso_de: Callable[[Familia], float],
+) -> list[Decimo]:
+    chaves = ("_pessoas", "_renda", "_renda_obs", "_gasto", "_contribuicao")
+    somas = [dict.fromkeys((*chaves, *BLOCOS, *TRANSFERENCIAS), 0.0) for _ in range(n)]
+    for f, d in zip(familias, grupos, strict=True):
         w = peso_de(f)
-        meio = acumulado + w * f.moradores / 2
-        acumulado += w * f.moradores
-        d = min(int(meio / total * DECIMOS), DECIMOS - 1)
         s = somas[d]
         imp = impostos(f, aliquotas, patronal)
         s["_pessoas"] += w * f.moradores
         s["_renda_obs"] += w * f.renda
         s["_renda"] += w * (f.renda + imp["patronal"])
         s["_gasto"] += w * sum(f.consumo.values())
+        s["_contribuicao"] += w * (f.previdencia + imp["patronal"])
         for b in BLOCOS:
             s[b] += w * imp[b]
+        for t in TRANSFERENCIAS:
+            s[t] += w * getattr(f, t)
+    pessoas = sum(s["_pessoas"] for s in somas)
     saida = []
     for i, s in enumerate(somas, start=1):
+        renda = s["_renda"]
+
+        def pct(v: float, base: float = renda) -> float:
+            return v / base * 100 if base else 0.0
+
         saida.append(
             Decimo(
                 i,
                 s["_pessoas"],
                 s["_renda_obs"] / s["_pessoas"] if s["_pessoas"] else 0.0,
-                {b: s[b] / s["_renda"] * 100 if s["_renda"] else 0.0 for b in BLOCOS},
-                {b: s[b] / s["_gasto"] * 100 if s["_gasto"] else 0.0 for b in BLOCOS},
+                {b: pct(s[b]) for b in BLOCOS},
+                {b: pct(s[b], s["_gasto"]) for b in BLOCOS},
                 {b: s[b] * 12 / 1e9 for b in BLOCOS},
+                {t: pct(s[t]) for t in TRANSFERENCIAS},
+                {t: s[t] * 12 / 1e9 for t in TRANSFERENCIAS},
+                pct(s["_contribuicao"]),
+                s["_pessoas"] / pessoas * 100 if pessoas else 0.0,
             )
         )
     return saida
@@ -171,6 +251,11 @@ class Faixa:
     inferior_bi: list[float] = field(default_factory=list)
     superior_bi: list[float] = field(default_factory=list)
     """R$ bi por ano, por décimo."""
+    inferior_liquido: list[float] = field(default_factory=list)
+    superior_liquido: list[float] = field(default_factory=list)
+    """Imposto menos o que recebe, % da renda, por décimo."""
+    inferior_liquido_bi: list[float] = field(default_factory=list)
+    superior_liquido_bi: list[float] = field(default_factory=list)
 
 
 def faixa(
@@ -184,25 +269,23 @@ def faixa(
     por_replica: list[list[Decimo]] = []
     for r in range(n):
         por_replica.append(decimos(familias, aliquotas, patronal, peso=_replica(r)))
-    inf, sup, inf_g, sup_g, inf_b, sup_b = [], [], [], [], [], []
+    medidas: list[Callable[[Decimo], float]] = [
+        lambda x: x.total,
+        lambda x: x.total_gasto,
+        lambda x: x.total_bi,
+        lambda x: x.liquido,
+        lambda x: x.liquido_bi,
+    ]
+    pontas: list[tuple[list[float], list[float]]] = [([], []) for _ in medidas]
     for d in range(DECIMOS):
-        renda = [central[d].total, sem[d].total]
-        gasto = [central[d].total_gasto, sem[d].total_gasto]
-        reais = [central[d].total_bi, sem[d].total_bi]
-        if por_replica:
-            totais = [x[d].total for x in por_replica]
-            totais_g = [x[d].total_gasto for x in por_replica]
-            totais_b = [x[d].total_bi for x in por_replica]
-            renda += [percentil(totais, 5), percentil(totais, 95)]
-            gasto += [percentil(totais_g, 5), percentil(totais_g, 95)]
-            reais += [percentil(totais_b, 5), percentil(totais_b, 95)]
-        inf.append(min(renda))
-        sup.append(max(renda))
-        inf_g.append(min(gasto))
-        sup_g.append(max(gasto))
-        inf_b.append(min(reais))
-        sup_b.append(max(reais))
-    return Faixa(inf, sup, inf_g, sup_g, inf_b, sup_b)
+        for medida, (inf, sup) in zip(medidas, pontas, strict=True):
+            valores = [medida(central[d]), medida(sem[d])]
+            if por_replica:
+                replicas = [medida(x[d]) for x in por_replica]
+                valores += [percentil(replicas, 5), percentil(replicas, 95)]
+            inf.append(min(valores))
+            sup.append(max(valores))
+    return Faixa(*(lista for par in pontas for lista in par))
 
 
 def anual_bi(familias: Sequence[Familia], aliquotas: dict[str, float]) -> dict[str, float]:
@@ -295,6 +378,8 @@ def gerar(pasta: Path, anos: Sequence[int] = (2024, 2017)) -> dict[str, object]:
         central = decimos(familias, grupos, patronal)
         fx = faixa(familias, grupos, patronal)
         sem = decimos(familias, grupos, 0.0)
+        sm = SALARIO_MINIMO_DA_POF[ano]
+        faixas_sm = por_salario_minimo(familias, grupos, sm, patronal)
         edicoes.append(
             {
                 "ano": ano,
@@ -316,8 +401,31 @@ def gerar(pasta: Path, anos: Sequence[int] = (2024, 2017)) -> dict[str, object]:
                             round(fx.inferior_gasto[i], 2),
                             round(fx.superior_gasto[i], 2),
                         ],
+                        **_recebe(d),
+                        "faixa_liquido": [
+                            round(fx.inferior_liquido[i], 2),
+                            round(fx.superior_liquido[i], 2),
+                        ],
+                        "faixa_liquido_bi": [
+                            round(fx.inferior_liquido_bi[i], 1),
+                            round(fx.superior_liquido_bi[i], 1),
+                        ],
                     }
                     for i, (d, s) in enumerate(zip(central, sem, strict=True))
+                ],
+                "salario_minimo": sm,
+                "faixas_sm": [
+                    {
+                        "de": de,
+                        "ate": ate,
+                        "pessoas_pct": round(d.pessoas_pct, 2),
+                        "pessoas_mi": round(d.pessoas / 1e6, 2),
+                        "renda_por_pessoa": round(d.renda_por_pessoa),
+                        "em_renda": {b: round(v, 2) for b, v in d.em_renda.items()},
+                        "bi_ano": {b: round(v, 1) for b, v in d.bi_ano.items()},
+                        **_recebe(d),
+                    }
+                    for (de, ate), d in zip(FAIXAS_SM, faixas_sm, strict=True)
                 ],
                 "conferencia": conferir(
                     familias, grupos, por_produto, TRU_DA_POF[ano][0], ARRECADACAO_DA_POF[ano]
@@ -326,6 +434,18 @@ def gerar(pasta: Path, anos: Sequence[int] = (2024, 2017)) -> dict[str, object]:
             }
         )
     return {"gerado_em": date.today().isoformat(), "edicoes": edicoes}
+
+
+def _recebe(d: Decimo) -> dict[str, object]:
+    """O que o grupo recebe e o líquido, para o JSON."""
+    return {
+        "recebe": {t: round(v, 2) for t, v in d.recebe.items()},
+        "recebe_bi": {t: round(v, 1) for t, v in d.recebe_bi.items()},
+        "contribuicao": round(d.contribuicao, 2),
+        "liquido": round(d.liquido, 2),
+        "liquido_sem_previdencia": round(d.liquido_sem_previdencia, 2),
+        "liquido_bi": round(d.liquido_bi, 1),
+    }
 
 
 def gravar(dados: dict[str, object], arquivo: Path = ARQUIVO) -> Path:
