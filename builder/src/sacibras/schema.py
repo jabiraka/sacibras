@@ -126,6 +126,8 @@ class VarianteGrafico(Modelo):
     nota: str = ""
     fonte: str = ""
     """Quando a métrica vem de outra fonte (o PIB, o IPCA); vazio, vale a do gráfico."""
+    intervalos: list[Intervalo] | None = None
+    """As barras de erro desta métrica; `None`, valem as do gráfico."""
 
 
 class Grafico(Modelo):
@@ -150,7 +152,12 @@ class Grafico(Modelo):
     datas. As datas dos pontos vêm de `modelos.selic.mes_relativo` (jan/2000 é o mês 0) e o
     site escreve "mês k"; não há janela de anos."""
     marco: str = ""
-    """No eixo "meses", o nome do mês zero ("mês do primeiro corte")."""
+    """No eixo "meses", o nome do mês zero ("mês do primeiro corte"). Com `rotulos_x`, o nome
+    do eixo (a primeira coluna do CSV: "décimo de renda")."""
+    rotulos_x: list[str] = Field(default_factory=list)
+    """No eixo "meses", o nome de cada ponto no lugar de "mês k": o ponto k (`mes_relativo`)
+    leva `rotulos_x[k]`. É um eixo de categorias (os décimos de renda); o eixo escreve a
+    primeira palavra ("1º"), a dica e o CSV, o nome inteiro."""
     janela_anos: float | None = None
     """Quanto de história abre na tela (o resto fica atrás do botão "máx")."""
     manchete: str = ""

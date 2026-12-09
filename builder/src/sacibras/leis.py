@@ -43,6 +43,17 @@ class FaixaDaDespesa:
     referencia: str
 
 
+# Lida em 09/12/2026 no Senado, texto atualizado (legis.senado.leg.br/norma/550088/publicacao/
+# 34619955), Lei nº 8.212, de 24/7/1991, art. 22: "A contribuição a cargo da empresa, destinada
+# à Seguridade Social, além do disposto no art. 23, é de: I - vinte por cento sobre o total das
+# remunerações pagas, devidas ou creditadas a qualquer título, durante o mês, aos segurados
+# empregados e trabalhadores avulsos que lhe prestem serviços". Os incisos II (risco do
+# trabalho, de 1 % a 3 %) e as contribuições a terceiros ficam de fora; a empresa do Simples
+# paga dentro do DAS, com outra conta.
+INSS_PATRONAL = 20.0
+"""% da folha que a empresa paga ao INSS (Lei 8.212/1991, art. 22, I)."""
+
+
 # Lida em 20/11/2026 no Senado, publicação original
 # (legis.senado.leg.br/norma/37553820/publicacao/37556723), Lei Complementar nº 200, de
 # 30/8/2023. Art. 3º: "ficam estabelecidos, para cada exercício a partir de 2024 [...] limites

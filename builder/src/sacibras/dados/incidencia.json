@@ -1,0 +1,747 @@
+{
+ "gerado_em": "2026-12-09",
+ "edicoes": [
+  {
+   "ano": 2024,
+   "nome": "POF 2024-2025",
+   "tru": "nível 68 de 2021, levado a 2023 pelo nível 12",
+   "replicas": true,
+   "decimos": [
+    {
+     "decimo": 1,
+     "renda_por_pessoa": 538,
+     "em_renda": {
+      "consumo": 19.26,
+      "renda": 1.02,
+      "patronal": 1.23,
+      "patrimonio": 2.06
+     },
+     "em_gasto": {
+      "consumo": 14.06,
+      "renda": 0.75,
+      "patronal": 0.9,
+      "patrimonio": 1.51
+     },
+     "total_sem_patronal": 22.63,
+     "faixa": [
+      22.63,
+      24.5
+     ],
+     "faixa_gasto": [
+      16.31,
+      17.73
+     ]
+    },
+    {
+     "decimo": 2,
+     "renda_por_pessoa": 915,
+     "em_renda": {
+      "consumo": 14.24,
+      "renda": 1.51,
+      "patronal": 2.05,
+      "patrimonio": 1.45
+     },
+     "em_gasto": {
+      "consumo": 13.79,
+      "renda": 1.46,
+      "patronal": 1.98,
+      "patrimonio": 1.4
+     },
+     "total_sem_patronal": 17.56,
+     "faixa": [
+      17.56,
+      19.71
+     ],
+     "faixa_gasto": [
+      16.66,
+      18.98
+     ]
+    },
+    {
+     "decimo": 3,
+     "renda_por_pessoa": 1232,
+     "em_renda": {
+      "consumo": 12.65,
+      "renda": 2.08,
+      "patronal": 2.85,
+      "patrimonio": 1.64
+     },
+     "em_gasto": {
+      "consumo": 13.94,
+      "renda": 2.29,
+      "patronal": 3.15,
+      "patrimonio": 1.81
+     },
+     "total_sem_patronal": 16.85,
+     "faixa": [
+      16.85,
+      19.81
+     ],
+     "faixa_gasto": [
+      18.04,
+      21.81
+     ]
+    },
+    {
+     "decimo": 4,
+     "renda_por_pessoa": 1556,
+     "em_renda": {
+      "consumo": 11.94,
+      "renda": 2.56,
+      "patronal": 3.3,
+      "patrimonio": 1.63
+     },
+     "em_gasto": {
+      "consumo": 13.89,
+      "renda": 2.98,
+      "patronal": 3.84,
+      "patrimonio": 1.89
+     },
+     "total_sem_patronal": 16.68,
+     "faixa": [
+      16.68,
+      19.87
+     ],
+     "faixa_gasto": [
+      18.76,
+      23.03
+     ]
+    },
+    {
+     "decimo": 5,
+     "renda_por_pessoa": 1927,
+     "em_renda": {
+      "consumo": 11.41,
+      "renda": 2.97,
+      "patronal": 3.39,
+      "patrimonio": 1.62
+     },
+     "em_gasto": {
+      "consumo": 14.08,
+      "renda": 3.66,
+      "patronal": 4.18,
+      "patrimonio": 2.0
+     },
+     "total_sem_patronal": 16.56,
+     "faixa": [
+      16.56,
+      19.79
+     ],
+     "faixa_gasto": [
+      19.74,
+      24.35
+     ]
+    },
+    {
+     "decimo": 6,
+     "renda_por_pessoa": 2366,
+     "em_renda": {
+      "consumo": 10.78,
+      "renda": 3.42,
+      "patronal": 3.81,
+      "patrimonio": 1.89
+     },
+     "em_gasto": {
+      "consumo": 13.93,
+      "renda": 4.42,
+      "patronal": 4.93,
+      "patrimonio": 2.44
+     },
+     "total_sem_patronal": 16.72,
+     "faixa": [
+      16.72,
+      20.18
+     ],
+     "faixa_gasto": [
+      20.8,
+      26.08
+     ]
+    },
+    {
+     "decimo": 7,
+     "renda_por_pessoa": 2949,
+     "em_renda": {
+      "consumo": 10.45,
+      "renda": 4.52,
+      "patronal": 4.08,
+      "patrimonio": 1.88
+     },
+     "em_gasto": {
+      "consumo": 13.95,
+      "renda": 6.03,
+      "patronal": 5.45,
+      "patrimonio": 2.51
+     },
+     "total_sem_patronal": 17.56,
+     "faixa": [
+      17.56,
+      21.19
+     ],
+     "faixa_gasto": [
+      22.5,
+      28.33
+     ]
+    },
+    {
+     "decimo": 8,
+     "renda_por_pessoa": 3817,
+     "em_renda": {
+      "consumo": 10.06,
+      "renda": 5.54,
+      "patronal": 3.83,
+      "patrimonio": 2.12
+     },
+     "em_gasto": {
+      "consumo": 13.99,
+      "renda": 7.7,
+      "patronal": 5.33,
+      "patrimonio": 2.95
+     },
+     "total_sem_patronal": 18.43,
+     "faixa": [
+      18.43,
+      21.99
+     ],
+     "faixa_gasto": [
+      24.64,
+      30.62
+     ]
+    },
+    {
+     "decimo": 9,
+     "renda_por_pessoa": 5446,
+     "em_renda": {
+      "consumo": 9.41,
+      "renda": 7.42,
+      "patronal": 3.54,
+      "patrimonio": 2.4
+     },
+     "em_gasto": {
+      "consumo": 13.82,
+      "renda": 10.89,
+      "patronal": 5.19,
+      "patrimonio": 3.53
+     },
+     "total_sem_patronal": 19.94,
+     "faixa": [
+      19.94,
+      23.13
+     ],
+     "faixa_gasto": [
+      28.24,
+      34.17
+     ]
+    },
+    {
+     "decimo": 10,
+     "renda_por_pessoa": 13809,
+     "em_renda": {
+      "consumo": 6.73,
+      "renda": 9.94,
+      "patronal": 2.7,
+      "patrimonio": 1.99
+     },
+     "em_gasto": {
+      "consumo": 13.69,
+      "renda": 20.22,
+      "patronal": 5.48,
+      "patrimonio": 4.04
+     },
+     "total_sem_patronal": 19.18,
+     "faixa": [
+      19.18,
+      21.96
+     ],
+     "faixa_gasto": [
+      37.96,
+      44.57
+     ]
+    }
+   ],
+   "conferencia": {
+    "consumo": {
+     "pof": 840.0,
+     "arrecadado": 1023.6,
+     "capta": 82.1
+    },
+    "renda": {
+     "pof": 617.8,
+     "arrecadado": 640.1,
+     "capta": 96.5
+    },
+    "patronal": {
+     "pof": 290.1,
+     "arrecadado": 674.4,
+     "capta": 43.0
+    },
+    "patrimonio": {
+     "pof": 181.5,
+     "arrecadado": 166.1,
+     "capta": 109.3
+    }
+   },
+   "aliquotas": {
+    "1102011": 3.38,
+    "1102012": 1.03,
+    "110202": 6.33,
+    "1102031": 22.96,
+    "1102032": 21.31,
+    "1102033": 21.31,
+    "1102034": 21.31,
+    "1102035": 25.51,
+    "1102036": 8.19,
+    "1102037": 8.19,
+    "110204": 17.16,
+    "110205": 27.85,
+    "110206": 17.97,
+    "110207": 20.81,
+    "110208": 10.98,
+    "110301": 21.91,
+    "110302": 21.91,
+    "110303": 21.91,
+    "110304": 24.83,
+    "110305": 19.5,
+    "110306": 19.23,
+    "110401": 16.71,
+    "110402": 33.2,
+    "110403": 20.06,
+    "110404": 9.42,
+    "110405": 22.88,
+    "110406": 16.75,
+    "110407": 9.98,
+    "110501": 27.85,
+    "110502": 27.85,
+    "110503": 27.85,
+    "110504": 27.85,
+    "110601": 16.82,
+    "110602": 7.65,
+    "110603": 7.65,
+    "110604": 7.65,
+    "110605": 7.65,
+    "110606": 7.65,
+    "110607": 7.65,
+    "110608": 7.65,
+    "110609": 16.67,
+    "110610": 7.65,
+    "110701": 5.53,
+    "110702": 5.53,
+    "110703": 5.53,
+    "110704": 7.69,
+    "110705": 19.24,
+    "110706": 5.53,
+    "110801": 19.5,
+    "110802": 18.57,
+    "110803": 7.69,
+    "110804": 23.99,
+    "110805": 21.14,
+    "1109": 38.76,
+    "111001": 9.29,
+    "111002": 9.29,
+    "111003": 10.98,
+    "111004": 9.29,
+    "111101": 23.99,
+    "111102": 10.98,
+    "111103": 17.17,
+    "111104": 8.6,
+    "111105": 3.38,
+    "111106": 9.29,
+    "1203": 13.69,
+    "A101": 10.14,
+    "A102": 13.55,
+    "A103": 8.49,
+    "A104": 17.13,
+    "A105": 8.49,
+    "A106": 9.65,
+    "A107": 16.39,
+    "A108": 15.92,
+    "A109": 20.7,
+    "A110": 13.55,
+    "A111": 13.75,
+    "A112": 25.05,
+    "A113": 21.59,
+    "A114": 17.34,
+    "A115": 17.34,
+    "A116": 17.34,
+    "A201": 18.82,
+    "A202": 18.82,
+    "A203": 18.82,
+    "A204": 18.82,
+    "A205": 18.82,
+    "A206": 18.82,
+    "A207": 18.82,
+    "A208": 18.82
+   }
+  },
+  {
+   "ano": 2017,
+   "nome": "POF 2017-2018",
+   "tru": "nível 68 de 2018",
+   "replicas": false,
+   "decimos": [
+    {
+     "decimo": 1,
+     "renda_por_pessoa": 212,
+     "em_renda": {
+      "consumo": 24.5,
+      "renda": 1.08,
+      "patronal": 1.09,
+      "patrimonio": 1.53
+     },
+     "em_gasto": {
+      "consumo": 17.2,
+      "renda": 0.76,
+      "patronal": 0.77,
+      "patrimonio": 1.07
+     },
+     "total_sem_patronal": 27.41,
+     "faixa": [
+      27.41,
+      28.2
+     ],
+     "faixa_gasto": [
+      19.04,
+      19.8
+     ]
+    },
+    {
+     "decimo": 2,
+     "renda_por_pessoa": 409,
+     "em_renda": {
+      "consumo": 18.0,
+      "renda": 1.92,
+      "patronal": 2.43,
+      "patrimonio": 1.64
+     },
+     "em_gasto": {
+      "consumo": 17.01,
+      "renda": 1.81,
+      "patronal": 2.3,
+      "patrimonio": 1.55
+     },
+     "total_sem_patronal": 22.09,
+     "faixa": [
+      22.09,
+      23.98
+     ],
+     "faixa_gasto": [
+      20.37,
+      22.67
+     ]
+    },
+    {
+     "decimo": 3,
+     "renda_por_pessoa": 582,
+     "em_renda": {
+      "consumo": 15.84,
+      "renda": 2.35,
+      "patronal": 3.06,
+      "patrimonio": 1.17
+     },
+     "em_gasto": {
+      "consumo": 16.89,
+      "renda": 2.51,
+      "patronal": 3.26,
+      "patrimonio": 1.25
+     },
+     "total_sem_patronal": 19.98,
+     "faixa": [
+      19.98,
+      22.43
+     ],
+     "faixa_gasto": [
+      20.65,
+      23.92
+     ]
+    },
+    {
+     "decimo": 4,
+     "renda_por_pessoa": 762,
+     "em_renda": {
+      "consumo": 14.36,
+      "renda": 2.71,
+      "patronal": 3.47,
+      "patrimonio": 1.28
+     },
+     "em_gasto": {
+      "consumo": 16.8,
+      "renda": 3.17,
+      "patronal": 4.06,
+      "patrimonio": 1.49
+     },
+     "total_sem_patronal": 19.0,
+     "faixa": [
+      19.0,
+      21.81
+     ],
+     "faixa_gasto": [
+      21.46,
+      25.51
+     ]
+    },
+    {
+     "decimo": 5,
+     "renda_por_pessoa": 962,
+     "em_renda": {
+      "consumo": 13.91,
+      "renda": 3.07,
+      "patronal": 3.88,
+      "patrimonio": 1.48
+     },
+     "em_gasto": {
+      "consumo": 16.73,
+      "renda": 3.7,
+      "patronal": 4.66,
+      "patrimonio": 1.78
+     },
+     "total_sem_patronal": 19.21,
+     "faixa": [
+      19.21,
+      22.35
+     ],
+     "faixa_gasto": [
+      22.21,
+      26.87
+     ]
+    },
+    {
+     "decimo": 6,
+     "renda_por_pessoa": 1196,
+     "em_renda": {
+      "consumo": 12.88,
+      "renda": 3.32,
+      "patronal": 3.88,
+      "patrimonio": 1.36
+     },
+     "em_gasto": {
+      "consumo": 16.64,
+      "renda": 4.29,
+      "patronal": 5.01,
+      "patrimonio": 1.75
+     },
+     "total_sem_patronal": 18.27,
+     "faixa": [
+      18.27,
+      21.44
+     ],
+     "faixa_gasto": [
+      22.68,
+      27.69
+     ]
+    },
+    {
+     "decimo": 7,
+     "renda_por_pessoa": 1491,
+     "em_renda": {
+      "consumo": 12.35,
+      "renda": 3.88,
+      "patronal": 3.96,
+      "patrimonio": 1.32
+     },
+     "em_gasto": {
+      "consumo": 16.28,
+      "renda": 5.12,
+      "patronal": 5.23,
+      "patrimonio": 1.74
+     },
+     "total_sem_patronal": 18.27,
+     "faixa": [
+      18.27,
+      21.51
+     ],
+     "faixa_gasto": [
+      23.14,
+      28.37
+     ]
+    },
+    {
+     "decimo": 8,
+     "renda_por_pessoa": 1934,
+     "em_renda": {
+      "consumo": 12.04,
+      "renda": 4.69,
+      "patronal": 3.82,
+      "patrimonio": 1.65
+     },
+     "em_gasto": {
+      "consumo": 16.37,
+      "renda": 6.37,
+      "patronal": 5.2,
+      "patrimonio": 2.25
+     },
+     "total_sem_patronal": 19.11,
+     "faixa": [
+      19.11,
+      22.2
+     ],
+     "faixa_gasto": [
+      24.98,
+      30.18
+     ]
+    },
+    {
+     "decimo": 9,
+     "renda_por_pessoa": 2818,
+     "em_renda": {
+      "consumo": 11.05,
+      "renda": 5.89,
+      "patronal": 3.52,
+      "patrimonio": 1.8
+     },
+     "em_gasto": {
+      "consumo": 15.96,
+      "renda": 8.5,
+      "patronal": 5.08,
+      "patrimonio": 2.59
+     },
+     "total_sem_patronal": 19.42,
+     "faixa": [
+      19.42,
+      22.25
+     ],
+     "faixa_gasto": [
+      27.05,
+      32.13
+     ]
+    },
+    {
+     "decimo": 10,
+     "renda_por_pessoa": 7718,
+     "em_renda": {
+      "consumo": 8.21,
+      "renda": 8.89,
+      "patronal": 2.19,
+      "patrimonio": 1.47
+     },
+     "em_gasto": {
+      "consumo": 15.28,
+      "renda": 16.55,
+      "patronal": 4.08,
+      "patrimonio": 2.74
+     },
+     "total_sem_patronal": 18.98,
+     "faixa": [
+      18.98,
+      20.75
+     ],
+     "faixa_gasto": [
+      34.56,
+      38.64
+     ]
+    }
+   ],
+   "conferencia": {
+    "consumo": {
+     "pof": 507.0,
+     "arrecadado": 714.4,
+     "capta": 71.0
+    },
+    "renda": {
+     "pof": 284.7,
+     "arrecadado": 335.9,
+     "capta": 84.8
+    },
+    "patronal": {
+     "pof": 139.0,
+     "arrecadado": 424.6,
+     "capta": 32.7
+    },
+    "patrimonio": {
+     "pof": 69.9,
+     "arrecadado": 98.6,
+     "capta": 70.9
+    }
+   },
+   "aliquotas": {
+    "1102011": 3.5,
+    "1102012": 1.19,
+    "110202": 6.97,
+    "1102031": 27.3,
+    "1102032": 27.89,
+    "1102033": 27.89,
+    "1102034": 27.89,
+    "1102035": 32.95,
+    "1102036": 10.13,
+    "1102037": 10.13,
+    "110204": 19.41,
+    "110205": 28.62,
+    "110206": 19.6,
+    "110207": 23.86,
+    "110208": 11.34,
+    "110301": 22.27,
+    "110302": 22.27,
+    "110303": 22.27,
+    "110304": 25.66,
+    "110305": 20.87,
+    "110306": 21.2,
+    "110401": 18.35,
+    "110402": 38.01,
+    "110403": 24.29,
+    "110404": 10.47,
+    "110405": 24.72,
+    "110406": 17.82,
+    "110407": 10.73,
+    "110501": 28.62,
+    "110502": 28.62,
+    "110503": 28.62,
+    "110504": 28.62,
+    "110601": 18.2,
+    "110602": 8.92,
+    "110603": 8.92,
+    "110604": 8.92,
+    "110605": 8.92,
+    "110606": 8.92,
+    "110607": 8.92,
+    "110608": 8.92,
+    "110609": 18.04,
+    "110610": 8.92,
+    "110701": 5.28,
+    "110702": 5.28,
+    "110703": 5.28,
+    "110704": 8.53,
+    "110705": 20.49,
+    "110706": 5.28,
+    "110801": 20.87,
+    "110802": 21.36,
+    "110803": 8.53,
+    "110804": 18.47,
+    "110805": 19.9,
+    "1109": 40.81,
+    "111001": 9.17,
+    "111002": 9.17,
+    "111003": 11.34,
+    "111004": 9.17,
+    "111101": 18.47,
+    "111102": 11.63,
+    "111103": 17.33,
+    "111104": 8.75,
+    "111105": 3.5,
+    "111106": 9.17,
+    "1203": 14.87,
+    "A101": 11.79,
+    "A102": 15.78,
+    "A103": 10.16,
+    "A104": 18.62,
+    "A105": 10.16,
+    "A106": 11.49,
+    "A107": 17.83,
+    "A108": 17.62,
+    "A109": 22.51,
+    "A110": 15.78,
+    "A111": 15.92,
+    "A112": 27.06,
+    "A113": 23.49,
+    "A114": 18.75,
+    "A115": 18.75,
+    "A116": 18.75,
+    "A201": 18.92,
+    "A202": 18.92,
+    "A203": 18.92,
+    "A204": 18.92,
+    "A205": 18.92,
+    "A206": 18.92,
+    "A207": 18.92,
+    "A208": 18.92
+   }
+  }
+ ]
+}

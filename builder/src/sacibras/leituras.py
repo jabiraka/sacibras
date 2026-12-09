@@ -44,6 +44,14 @@ LEITURAS: list[Leitura] = [
     ),
     # ------------------------------------------------------------- leis e normas
     Leitura(
+        "Contribuição do patrão ao INSS, 20 % da folha (imposto por décimo de renda)",
+        "leis.INSS_PATRONAL",
+        date(2026, 12, 9),
+        date(2027, 12, 9),
+        "Senado, Lei 8.212/1991, texto atualizado, art. 22, I. Muda pouco; reler uma vez por ano "
+        "ou se a reforma da folha andar. Trocou? Rodar `sacibras pof` de novo.",
+    ),
+    Leitura(
         "Meta de primário da LDO (o ano que vem pede a LDO nova)",
         "leis.META_PRIMARIA_2026",
         date(2026, 11, 14),

@@ -202,6 +202,23 @@ REGRAS: list[Regra] = [
         nome="IBGE, Projeções da População",
         url="https://www.ibge.gov.br/estatisticas/sociais/populacao/9109-projecao-da-populacao.html",
     ),
+    # A POF e a TRU no FTP do IBGE: as pastas abertas em 09/12/2026 (microdados da POF
+    # 2024-2025 de 27/11/2026; TRU nível 68 até 2021 e nível 12 de 2023).
+    Regra(
+        padrao=r"POF 2024-2025 \(microdados\)",
+        nome="IBGE, POF 2024-2025, microdados",
+        url="https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/",
+    ),
+    Regra(
+        padrao=r"POF 2017-2018 \(microdados\)",
+        nome="IBGE, POF 2017-2018, microdados",
+        url="https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2017_2018/Microdados/",
+    ),
+    Regra(
+        padrao=r"Tabelas de Recursos e Usos",
+        nome="IBGE, Tabelas de Recursos e Usos",
+        url="https://ftp.ibge.gov.br/Contas_Nacionais/Sistema_de_Contas_Nacionais/",
+    ),
     Regra(
         padrao=r"Contas Regionais",
         nome="IBGE, Contas Regionais",

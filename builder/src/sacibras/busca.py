@@ -186,6 +186,17 @@ SINONIMOS: dict[str, list[str]] = {
     "aliquota cheia": ["aliquota padrao", "aliquota de referencia", "iva", "26,5", "28"],
     "quem paga menos": ["aliquota reduzida", "desconto", "cashback", "cesta basica", "devolucao"],
     "quem paga": ["justica tributaria", "regressivo", "progressivo", "ricos pagam", "pobres pagam"],
+    "decimo de renda": [
+        "quem paga mais imposto",
+        "imposto dos pobres",
+        "imposto dos ricos",
+        "regressivo",
+        "progressivo",
+        "carga por renda",
+        "incidencia",
+        "decil",
+        "faixa de renda",
+    ],
     "imposto de renda por faixa": ["irpf", "leao", "aliquota efetiva", "dividendos", "super ricos"],
     "imposto sobre o lucro": ["irpj", "csll", "imposto das empresas", "corporate tax"],
     "imposto por estado": ["arrecadacao por uf", "quanto cada estado paga", "pacto federativo"],
@@ -688,6 +699,15 @@ SINONIMOS: dict[str, list[str]] = {
 # Termo em português, sem acento, como em SINONIMOS → as palavras nas outras línguas, também
 # sem acento e em minúsculas.
 OUTRAS_LINGUAS: dict[str, list[str]] = {
+    "decimo de renda": [
+        "tax incidence",
+        "tax burden by income decile",
+        "who pays taxes",
+        "incidencia tributaria por decil",
+        "quien paga impuestos",
+        "incidence fiscale",
+        "qui paie les impots",
+    ],
     "emendas": [
         "earmarks",
         "congressional amendments",

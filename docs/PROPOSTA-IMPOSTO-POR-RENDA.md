@@ -4,8 +4,9 @@ Pedido do Caio (09/12/2026): *"Não tem nenhum estudo ou artigo com essa informa
 tiver método regular, podemos fazer uma conta nossa desde que o método seja aceitável, desenhe
 algo aqui [...] e me mande a proposta depois que eu falo pro sonnet implementar"*.
 
-Este documento é o desenho. **Nada foi implementado.** As decisões abertas estão na seção 8.
-Depois que o Caio decidir, quem implementar segue as fases da seção 7.
+Este documento é o desenho. **Implementado em 09/12/2026** (Caio: *"Pode seguir seu plano e
+recomendações"*, A a D como recomendado). O que mudou em relação ao desenho está na seção 9;
+o resto vale como escrito.
 
 ## 1. O que já há e por que não basta
 
@@ -222,3 +223,43 @@ menos 95 % do gasto; a faixa contém a central; e as conferências 1 e 2 dentro 
 - **C. O cartão de `imposto-lucro` sai da vista** (vai para trás de outro gráfico) para dar lugar
   a este? É a troca "entra um, sai um" da regra do orçamento de atenção.
 - **D. A fase 3 (Leontief) e a reforma por décimo**: fazer agora, depois ou não fazer.
+
+## 9. O que foi feito (09/12/2026) e o que mudou do desenho
+
+**Decisões**: A sim (o arquivo é `builder/src/sacibras/dados/incidencia.json`, 13 KB, gerado
+por `sacibras pof`); B Dados, com "cálculo próprio"; C `imposto-lucro` atrás de
+`carga-composicao`; D Leontief feito agora; a reforma por décimo **não**, espera o "sim".
+
+**Mudanças do desenho**:
+
+1. **Sem ajuste à OCDE (4.6).** O ajuste por bloco era a parte mais frágil: o código 2200 da
+   OCDE inclui o governo como patrão (a POF capta 43 % dele) e o consumo da OCDE inclui o que
+   as empresas pagam e não repassam. A conta fica como a POF a vê, e a OCDE vira **conferência**
+   (`incidencia.conferir`, no JSON): em 2024, a POF capta 82 % do imposto do consumo, 97 % do
+   IR e da previdência, 43 % da contribuição do patrão e 109 % do patrimônio (2017: 71, 85,
+   33 e 71).
+2. **Leontief já (fase 3).** Sem ele, metade do imposto da TRU, o que cai nos insumos, sumia.
+   Modelo de preços pelas matrizes de produção, consumo intermediário e importação da própria
+   TRU nível 68 (`ibge_tru.com_insumos`); conferido: 1.330 bi chegam à demanda final contra
+   1.298 bi de imposto sobre produto.
+3. **TRU de 2021 levada a 2023** pela razão do grupo no nível 12 (`ibge_tru.levar_a`), por
+   causa da LC 194/2022 (ICMS menor em combustível, energia e telecomunicação). Limite: o corte
+   dilui no grupo (gasolina de 22,2 % para 21,1 %, quando o corte foi maior). A POF 2017 usa
+   a TRU de 2018.
+4. **A faixa** junta a amostra (200 pesos de replicação, 5 % a 95 %) e o INSS do patrão de 0 a
+   20 % (`leis.INSS_PATRONAL`). IRPJ e CSLL ficaram fora (a POF não vê o dono do capital).
+5. **Conferência 3 (contra o Ipea) não feita**: os estudos foram citados de memória e não há
+   leitura registrada. A leitura dos microdados bateu com o IBGE (consumo 2024-25: 6.302,79
+   contra 6.302,76 publicados; 2017-18: renda 5.426,70 e consumo 3.764,52, iguais).
+
+**Resultado, % da renda, do 1º ao 10º décimo**: 2024-25: 23,6; 19,2; 19,2; 19,4; 19,4; 19,9;
+20,9; 21,6; 22,8; 21,4 (consumo de 19,3 para 6,7; renda e previdência de 1,0 para 9,9).
+2017-18: 28,2; 24,0; 22,4; 21,8; 22,3; 21,4; 21,5; 22,2; 22,3; 20,8. Em % do gasto a curva
+sobe (17 % embaixo, 43 % no topo): a diferença é a da 4.8.
+
+**Na tela**: Impostos › Carga tributária e quem paga (cartão `imposto-decimos`, gráfico
+`imposto-por-decimo` com "Ver" 2024-25 % da renda, % do gasto e 2017-18, tabela
+`quem-paga-decimos`) e o bloco 2 da pergunta "Para onde vai o imposto, e quem paga?".
+
+**Fica para depois** (no PROPOSTAS): a reforma por décimo; o topo da Receita emendado à POF;
+o corte da LC 194 por produto, quando sair a TRU de 2023.

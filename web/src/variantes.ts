@@ -111,6 +111,7 @@ export function montarComEscolha(g: Grafico): HTMLElement {
       linhas: atual.linhas,
       nota: atual.nota,
       fonte: atual.fonte || g.fonte,
+      intervalos: atual.intervalos ?? g.intervalos,
       // A frase do builder fala da primeira métrica; nas outras, nada.
       manchete: atual.id === variantes[0]?.id ? g.manchete : "",
       series: vazio ? atual.series.slice(0, 0) : series,

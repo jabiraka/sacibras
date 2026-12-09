@@ -25,6 +25,7 @@ import gettext
 import math
 from collections.abc import Callable
 from datetime import date
+from typing import Any
 
 import pycountry
 
@@ -46,12 +47,15 @@ from sacibras.fontes import (
 )
 from sacibras.fontes.ocde_receita import BASES, ESFERAS
 from sacibras.fontes.receita_arrecadacao import COMPLETO_DESDE, NOMES
+from sacibras.modelos import incidencia
+from sacibras.modelos.selic import mes_relativo
 from sacibras.schema import (
     Cartao,
     Dispersao,
     EixoDispersao,
     EtapaDaReforma,
     Grafico,
+    Intervalo,
     LinhaTabela,
     MarcaDeAliquota,
     PontoDispersao,
@@ -61,6 +65,7 @@ from sacibras.schema import (
     SimuladorReforma,
     Tabela,
     TipoDeCompra,
+    VisaoTabela,
 )
 from sacibras.secoes import tarifa_zero
 from sacibras.secoes.base import (
@@ -1797,6 +1802,176 @@ def _quem_paga(ctx: Contexto) -> Pecas:
     return [], [], tabelas, frase + ("." if frase else "")
 
 
+def _por_decimo(ctx: Contexto) -> Pecas:
+    """Quanto de imposto cada décimo de renda paga, de todos os tributos (cálculo próprio sobre
+    a POF e a TRU do IBGE; o método em `modelos/incidencia.py`, o resultado em
+    `dados/incidencia.json`, refeito à mão com `sacibras pof`)."""
+    dados = incidencia.ler()
+    edicoes = dados["edicoes"]
+    assert isinstance(edicoes, list)
+    nova, *antigas = edicoes
+    rotulos = [f"{i}º décimo" for i in range(1, incidencia.DECIMOS + 1)]
+    fonte = f"IBGE, {nova['nome']} (microdados) e Tabelas de Recursos e Usos; cálculo próprio"
+
+    def series(e: dict[str, Any], medida: str) -> list[Serie]:
+        saida = [
+            serie(
+                b,
+                incidencia.NOMES[b],
+                [(mes_relativo(i), d[medida][b]) for i, d in enumerate(e["decimos"])],
+                casas=1,
+            )
+            for b in incidencia.BLOCOS
+        ]
+        saida.append(
+            serie(
+                "total",
+                "Total",
+                [
+                    (mes_relativo(i), round(sum(d[medida].values()), 2))
+                    for i, d in enumerate(e["decimos"])
+                ],
+                casas=1,
+            )
+        )
+        return saida
+
+    def barras(e: dict[str, Any], chave: str) -> list[Intervalo]:
+        return [
+            Intervalo(
+                nome="Faixa",
+                serie="total",
+                pontos=[(mes_relativo(i), *d[chave]) for i, d in enumerate(e["decimos"])],
+            )
+        ]
+
+    nota_renda = (
+        "Imposto declarado na POF mais o embutido nos preços (contas nacionais, com os "
+        "insumos). A faixa junta o erro da amostra e a dúvida sobre quem paga o INSS do patrão."
+    )
+    nota_gasto = (
+        "Em % do gasto de consumo. Embaixo, o gasto passa da renda declarada, e a conta em % "
+        "da renda pesa mais ali."
+    )
+    primeiro, ultimo = nova["decimos"][0], nova["decimos"][-1]
+
+    def total(d: dict[str, Any]) -> float:
+        return float(sum(d["em_renda"].values()))
+
+    g = grafico(
+        "imposto-por-decimo",
+        "Imposto por décimo de renda",
+        series(nova, "em_renda"),
+        unidade="% da renda",
+        periodicidade="M",
+        fonte=fonte,
+        tipo="empilhado",
+        total="total",
+        eixo="meses",
+        marco="décimo de renda",
+        rotulos_x=rotulos,
+        intervalos=barras(nova, "faixa"),
+        subtitulo=f"{nova['nome']}; do mais pobre (1º) ao mais rico (10º)",
+        manchete=(f"1º décimo: {br(total(primeiro))} % da renda; 10º: {br(total(ultimo))} %"),
+        nota=nota_renda,
+        largura="inteira",
+    )
+    outras = [
+        variante(
+            "gasto",
+            f"{nova['nome'][4:]}, % do gasto",
+            "Imposto por décimo de renda",
+            series(nova, "em_gasto"),
+            unidade="% do gasto",
+            periodicidade="M",
+            nota=nota_gasto,
+        ).model_copy(update={"intervalos": barras(nova, "faixa_gasto")})
+    ]
+    for e in antigas:
+        outras.append(
+            variante(
+                f"renda-{e['ano']}",
+                f"{e['nome'][4:]}, % da renda",
+                "Imposto por décimo de renda",
+                series(e, "em_renda"),
+                unidade="% da renda",
+                periodicidade="M",
+                nota=nota_renda.split(". ")[0] + ". A faixa é só a do INSS do patrão.",
+                fonte=fonte.replace(nova["nome"], e["nome"]),
+            ).model_copy(update={"intervalos": barras(e, "faixa")})
+        )
+    g = com_variantes(g, f"{nova['nome'][4:]}, % da renda", *outras, nome_da_lista="Ver")
+
+    cartoes = [
+        Cartao(
+            id="imposto-decimos",
+            rotulo="Imposto dos 10 % mais pobres",
+            valor=round(total(primeiro), 1),
+            unidade="% da renda",
+            casas=1,
+            referencia=date(nova["ano"], 1, 1),
+            periodicidade="A",
+            detalhe=f"10 % mais ricos: {br(total(ultimo))} %; {nova['nome']}",
+            fonte=fonte,
+            procedencia="calculado",
+            secao="impostos",
+        )
+    ]
+    colunas = [
+        "renda por pessoa, R$/mês",
+        *(f"{incidencia.NOMES[b]}, %" for b in incidencia.BLOCOS),
+        "total, %",
+        "faixa, de",
+        "faixa, até",
+    ]
+
+    def linhas(e: dict[str, Any]) -> list[LinhaTabela]:
+        return [
+            LinhaTabela(
+                rotulo=rotulo,
+                valores=[
+                    float(d["renda_por_pessoa"]),
+                    *(round(d["em_renda"][b], 1) for b in incidencia.BLOCOS),
+                    round(sum(d["em_renda"].values()), 1),
+                    round(d["faixa"][0], 1),
+                    round(d["faixa"][1], 1),
+                ],
+                unidade="",
+                casas=1,
+            )
+            for rotulo, d in zip(rotulos, e["decimos"], strict=True)
+        ]
+
+    tabela = Tabela(
+        id="quem-paga-decimos",
+        titulo="Imposto por décimo de renda, todos os tributos",
+        subtitulo=f"{nova['nome']}; em % da renda bruta",
+        colunas=colunas,
+        linhas=linhas(nova),
+        fonte=fonte,
+        nota=(
+            "Renda por pessoa da própria POF, em reais corrigidos pelo IBGE. "
+            "A POF quase não vê o 1 % mais rico."
+        ),
+        visoes=[
+            VisaoTabela(
+                rotulo=e["nome"],
+                subtitulo=f"{e['nome']}; em % da renda bruta",
+                colunas=colunas,
+                linhas=linhas(e),
+            )
+            for e in edicoes
+        ],
+        rotulo_visoes="Pesquisa",
+        vista="tabela",
+    )
+    frase = (
+        f"Somando todos os tributos, os 10 % mais pobres pagam {br(total(primeiro))} % da "
+        f"renda e os 10 % mais ricos, {br(total(ultimo))} % ({nova['nome']}, cálculo próprio)."
+    )
+    return cartoes, [g], [tabela], frase
+
+
 def _aliquotas(ctx: Contexto) -> Pecas:
     """O imposto sobre o lucro das empresas, Brasil e outros países (OCDE)."""
     por_pais = ocde_receita.imposto_sobre_lucro(inicio=2000)
@@ -1807,8 +1982,6 @@ def _aliquotas(ctx: Contexto) -> Pecas:
             contagem[a] = contagem.get(a, 0) + 1
     ano = max(a for a, n in contagem.items() if n >= 0.97 * max(contagem.values()))
     no_ano = {p: v[ano] for p, v in por_pais.items() if ano in v}
-    brasil = no_ano["BRA"]
-    acima = sum(1 for v in no_ano.values() if v > brasil)
 
     def mediana(a: int) -> float | None:
         valores = sorted(v[a] for v in por_pais.values() if a in v)
@@ -1839,19 +2012,9 @@ def _aliquotas(ctx: Contexto) -> Pecas:
         )
     )
     fonte = "OCDE, Corporate Tax Statistics (alíquotas legais do imposto sobre o lucro)"
-    cartoes = [
-        cartao(
-            "imposto-lucro",
-            "Imposto sobre o lucro das empresas",
-            [x for x in _pontos_anuais(por_pais["BRA"]) if x[0].year <= ano],
-            unidade="%",
-            casas=0,
-            periodicidade="A",
-            detalhe=f"IRPJ de 25 % mais CSLL de 9 %; {acima} de {len(no_ano)} países cobram mais",
-            fonte=fonte,
-            secao="impostos",
-        )
-    ]
+    # O cartão saiu da vista em 09/12/2026 para dar lugar ao imposto por décimo de renda
+    # (Caio: "Pode seguir seu plano e recomendações"); o gráfico e a tabela ficam.
+    cartoes: list[Cartao] = []
     graficos = [
         grafico(
             "imposto-lucro",
@@ -2342,6 +2505,7 @@ MAIS_PARTES: list[tuple[str, Callable[[Contexto], Pecas]]] = [
         ),
     ),
     ("quem paga", _quem_paga),
+    ("imposto por décimo", _por_decimo),
     ("dívida ativa", _divida_ativa),
     ("Simples Nacional", _simples),
     ("alíquotas", _aliquotas),

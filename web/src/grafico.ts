@@ -37,6 +37,7 @@ function mesRelativo(iso: string): number {
 function rotuloX(g: Grafico, iso: string): string {
   if (g.eixo !== "meses") return periodo(iso, g.periodicidade);
   const k = mesRelativo(iso);
+  if (g.rotulos_x?.length) return g.rotulos_x[k] ?? "";
   if (k === 0) return g.marco || "mês 0";
   return k > 0 ? `${k} ${k === 1 ? "mês" : "meses"} depois` : `${-k} ${k === -1 ? "mês" : "meses"} antes`;
 }
@@ -375,7 +376,7 @@ export function montarGrafico(g: Grafico): HTMLElement {
     // A linha de referência (meta, média, limite) vai pontilhada e o nome dela fica na
     // legenda: escrito no desenho, ele se misturava com as séries e cortava no celular
     // (Caio, 14/11/2026).
-    if (g.eixo === "meses") {
+    if (g.eixo === "meses" && !g.rotulos_x?.length) {
       // O zero (o mês do primeiro corte) marcado como a linha de referência.
       marcas.push(
         Plot.ruleX([new Date(Date.UTC(2000, 0, 1))], {
@@ -399,11 +400,19 @@ export function montarGrafico(g: Grafico): HTMLElement {
       const dados = empilhado
         ? todas.filter((l) => l.serie !== g.total)
         : (ts[0]?.linhas ?? []);
+      // Com rótulos no eixo (décimos, por exemplo), a barra fica centrada no ponto, onde
+      // também estão o rótulo, a linha do total e o traço da faixa.
+      const meio = 15 * 864e5;
+      const posicao = g.rotulos_x?.length
+        ? {
+            x1: (d: Linha) => new Date(d.t.getTime() - meio),
+            x2: (d: Linha) => new Date(d.t.getTime() + meio),
+          }
+        : { x: "t", interval: passo };
       marcas.push(
         Plot.rectY(dados, {
-          x: "t",
+          ...posicao,
           y: "v",
-          interval: passo,
           fill: (d: Linha) => cor(g.series.findIndex((s) => s.id === d.serie)),
           insetLeft: folga,
           insetRight: folga,
@@ -530,8 +539,9 @@ export function montarGrafico(g: Grafico): HTMLElement {
         type: "utc",
         label: null,
         // Quantos rótulos cabem: um ano ("2024") pede uns 52 px; um mês ("out/26"), uns 66.
-        ticks:
-          g.eixo === "meses"
+        ticks: g.rotulos_x?.length
+          ? g.rotulos_x.map((_, k) => new Date(Date.UTC(2000 + Math.floor(k / 12), k % 12, 1)))
+          : g.eixo === "meses"
             ? marcasDeMeses(xMin, xMax, Math.max(3, Math.floor((largura - 60) / 40)))
             : marcasDoEixo(
                 xMin,
@@ -544,6 +554,8 @@ export function montarGrafico(g: Grafico): HTMLElement {
         tickFormat: (d: Date) => {
           if (g.eixo === "meses") {
             const k = (d.getUTCFullYear() - 2000) * 12 + d.getUTCMonth();
+            // Com nomes, o eixo leva só a primeira palavra ("1º"); a dica, o nome inteiro.
+            if (g.rotulos_x?.length) return (g.rotulos_x[k] ?? "").split(" ")[0];
             return k > 0 ? `+${k}` : String(k).replace("-", "−");
           }
           if (dias > 800) return String(d.getUTCFullYear());
@@ -828,14 +840,16 @@ function baixarCsv(g: Grafico): void {
   const { isos, colunas } = matriz(g);
   const aspas = (s: string) => `"${s.replaceAll('"', '""')}"`;
   const meses = g.eixo === "meses";
-  const cabeca = meses ? "meses desde o primeiro corte" : "data";
+  const nomes = !!g.rotulos_x?.length;
+  const cabeca = nomes ? g.marco || "" : meses ? "meses desde o primeiro corte" : "data";
   const linhas = [[cabeca, ...g.series.map((s) => s.nome)].map(aspas).join(";")];
   for (const iso of isos) {
     const valores = colunas.map((c) => {
       const v = c.get(iso);
       return v === null || v === undefined ? "" : String(v).replace(".", ",");
     });
-    linhas.push([meses ? String(mesRelativo(iso)) : iso, ...valores].join(";"));
+    const x = nomes ? aspas(rotuloX(g, iso)) : meses ? String(mesRelativo(iso)) : iso;
+    linhas.push([x, ...valores].join(";"));
   }
   linhas.push("", aspas(`Unidade: ${g.unidade}`), aspas(fonteComEnderecos(`Fonte: ${g.fonte}`)));
   const blob = new Blob(["﻿" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });

@@ -194,6 +194,7 @@ def com_variantes(
         casas=g.casas,
         periodicidade=g.periodicidade,
         series=g.series,
+        intervalos=g.intervalos,
         linhas=g.linhas,
         nota=g.nota,
         fonte=g.fonte,

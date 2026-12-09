@@ -55,6 +55,13 @@ def main(argv: list[str] | None = None) -> int:
     tramitacao.add_argument(
         "--saida", type=Path, help="grava aqui a tabela do que mudou (vazio se nada mudou)"
     )
+    pof = comandos.add_parser(
+        "pof", help="imposto por décimo de renda: lê as POFs e grava dados/incidencia.json"
+    )
+    pof.add_argument(
+        "--pasta", type=Path, default=Path(".cache/pof"), help="onde baixar e abrir os zips"
+    )
+    pof.add_argument("--ano", type=int, action="append", help="só esta POF (2024 ou 2017)")
     smoke = comandos.add_parser("fontes-smoke", help="uma chamada mínima a cada fonte")
     smoke.add_argument("--markdown", action="store_true", help="imprime a tabela em Markdown")
     args = parser.parse_args(argv)
@@ -114,6 +121,13 @@ def main(argv: list[str] | None = None) -> int:
         print(tabela or "Nenhum projeto andou desde a última leitura.")
         if args.saida:
             args.saida.write_text(tabela + "\n" if tabela else "", "utf-8")
+        return 0
+
+    if args.comando == "pof":
+        from sacibras.modelos import incidencia
+
+        dados = incidencia.gerar(args.pasta, args.ano or (2024, 2017))
+        print(f"Gravado em {incidencia.gravar(dados)}")
         return 0
 
     from sacibras.fontes.smoke import rodar

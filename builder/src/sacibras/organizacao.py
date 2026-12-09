@@ -374,11 +374,12 @@ PARTES: dict[str, list[Parte]] = {
             "carga",
             "Carga tributária e quem paga",
             "Quanto se cobra, sobre o quê, e o Brasil contra os outros países.",
-            cartoes=["carga-tributaria", "carga-consumo", "ir-pessoas", "imposto-lucro"],
-            graficos=["carga-tributaria", "carga-composicao", "imposto-lucro"],
+            cartoes=["carga-tributaria", "carga-consumo", "ir-pessoas", "imposto-decimos"],
+            graficos=["carga-tributaria", "carga-composicao", "imposto-por-decimo"],
             tabelas=[
                 "carga-paises",
                 "carga-bases-paises",
+                "quem-paga-decimos",
                 "quem-paga-irpf",
                 "quem-paga-retido",
                 "imposto-lucro-paises",
@@ -954,10 +955,13 @@ AGRUPAR: dict[str, dict[str, Agrupar]] = {
             },
         ),
         "carga": Agrupar(
-            graficos={"carga-tributaria": ["carga-crescimento"]},
+            graficos={
+                "carga-tributaria": ["carga-crescimento"],
+                "carga-composicao": ["imposto-lucro"],
+            },
             tabelas={
                 "carga-paises": ["carga-bases-paises", "imposto-lucro-paises"],
-                "quem-paga-irpf": ["quem-paga-retido"],
+                "quem-paga-decimos": ["quem-paga-irpf", "quem-paga-retido"],
             },
             rotulos={
                 "carga-tributaria": "No tempo",
@@ -965,7 +969,10 @@ AGRUPAR: dict[str, dict[str, Agrupar]] = {
                 "carga-paises": "Carga e composição",
                 "carga-bases-paises": "Por base",
                 "imposto-lucro-paises": "Imposto sobre o lucro",
-                "quem-paga-irpf": "Por faixa de renda",
+                "quem-paga-decimos": "Todos os impostos",
+                "quem-paga-irpf": "Só o IR, por faixa",
+                "carga-composicao": "Composição",
+                "imposto-lucro": "Imposto sobre o lucro",
                 "quem-paga-retido": "Retido e acerto",
             },
         ),

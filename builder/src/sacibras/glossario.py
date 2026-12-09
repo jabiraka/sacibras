@@ -37,6 +37,40 @@ class Termo:
 
 
 TERMOS: list[Termo] = [
+    # ---------------------------------------------------------------- imposto por renda
+    Termo(
+        "decimo-de-renda",
+        "Décimo de renda",
+        "A população em fila, da menor para a maior renda por pessoa, cortada em dez grupos "
+        "do mesmo tamanho. O 1º décimo são os 10 % com menos renda; o 10º, os 10 % com mais.",
+        ("décimo de renda", "décimos de renda", "1º décimo", "10º décimo"),
+        "#impostos/carga",
+    ),
+    Termo(
+        "imposto-regressivo",
+        "Imposto regressivo e progressivo",
+        "Regressivo é o imposto que pesa mais, em proporção da renda, em quem ganha menos; "
+        "progressivo, o que pesa mais em quem ganha mais. O do consumo tende a ser "
+        "regressivo; o IR, progressivo.",
+        ("regressivo", "regressiva", "progressivo", "progressiva"),
+        "#impostos/carga",
+    ),
+    Termo(
+        "imposto-embutido",
+        "Imposto embutido no preço",
+        "O imposto que a empresa paga nos insumos e não recupera vai para o preço do produto "
+        "final. A conta por décimo o leva ao preço pelas contas nacionais do IBGE.",
+        ("imposto embutido", "embutido nos preços"),
+        "#impostos/carga",
+    ),
+    Termo(
+        "inss-patrao",
+        "INSS do patrão",
+        "A contribuição da empresa ao INSS: 20 % da folha de salários, pela Lei 8.212/1991, "
+        "art. 22. Quem de fato arca com ela, a empresa ou o trabalhador, é disputado.",
+        ("INSS do patrão",),
+        "#impostos/carga",
+    ),
     # ---------------------------------------------------------------- emendas
     Termo(
         "emenda-parlamentar",

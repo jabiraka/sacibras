@@ -590,9 +590,17 @@ def _carga_agora(x: Contexto) -> str:
 
 
 def _carga_efeito(x: Contexto) -> str:
+    if "imposto-decimos" not in x.cartoes:
+        return (
+            "Imposto sobre o consumo pesa mais, em proporção, para quem ganha pouco, que gasta "
+            "quase toda a renda."
+        )
+    c = x.c("imposto-decimos")
+    ricos = _numero_no_texto(c.detalhe, "mais ricos")
+    lado = f", e os mais ricos, {x.num(ricos)} %" if ricos is not None else ""
     return (
-        "Imposto sobre o consumo pesa mais, em proporção, para quem ganha pouco, que gasta "
-        "quase toda a renda."
+        f"O consumo pesa embaixo e o IR, em cima: somando tudo, os 10 % mais pobres pagam "
+        f"{x.n('imposto-decimos', curta=True)} da renda{lado} (cálculo próprio)."
     )
 
 

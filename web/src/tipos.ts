@@ -27,6 +27,8 @@ export interface VarianteGrafico {
   nota: string;
   /** Quando a métrica vem de outra fonte (o PIB, o IPCA); vazio, vale a do gráfico. */
   fonte?: string;
+  /** As barras de erro desta métrica; ausente (null), valem as do gráfico. */
+  intervalos?: Grafico["intervalos"] | null;
 }
 
 export interface Grafico {
@@ -57,6 +59,9 @@ export interface Grafico {
   eixo?: "tempo" | "meses";
   /** No eixo "meses", o nome do mês zero. */
   marco?: string;
+  /** No eixo "meses", o nome de cada ponto em vez de "mês k" (o mês k leva `rotulos_x[k]`):
+   * eixo de categorias, como os décimos de renda. */
+  rotulos_x?: string[];
   janela_anos: number | null;
   fonte: string;
   nota: string;

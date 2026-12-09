@@ -14,11 +14,16 @@ repetido no PROXIMOS-PASSOS.
 
 ## Imposto por faixa de renda (Caio, 09/12/2026)
 
-Pergunta do Caio: *"Temos uma métrica de quem paga mais imposto pela faixa de renda?"*. Só o IR
-de quem declara (`quem-paga-irpf`). Ninguém publica com regularidade a soma de todos os
-tributos por renda, então o desenho é uma conta nossa: POF 2024-2025 (microdados saíram em
-27/11/2026), alíquota por produto da TRU do IBGE e ajuste à arrecadação da OCDE. Está em
-[PROPOSTA-IMPOSTO-POR-RENDA](PROPOSTA-IMPOSTO-POR-RENDA.md). Espera as decisões A a D do Caio.
+A v1 está no site ([PROPOSTA-IMPOSTO-POR-RENDA](PROPOSTA-IMPOSTO-POR-RENDA.md), seção 9). Falta:
+
+- **A reforma do consumo por décimo** (IBS e CBS com *cashback*): é cenário montado, só com o
+  "sim" do Caio.
+- O topo: emendar os centis do IRPF à POF (a POF quase não vê o 1 % mais rico). Escolha
+  disputada; se entrar, vai como variante, não como central.
+- O corte de ICMS da LC 194/2022 por produto: hoje dilui no grupo do nível 12 da TRU. Resolve
+  sozinho quando a TRU nível 68 de 2023 sair (rodar `sacibras pof` de novo).
+- IRPJ e CSLL na faixa, rateados pela renda de capital da POF.
+- Conferir contra o estudo do Ipea na POF 2017-18, com a citação lida (não de memória).
 
 ## Emendas parlamentares (Caio, 29/11/2026)
 

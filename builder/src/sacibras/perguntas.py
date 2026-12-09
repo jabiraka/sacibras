@@ -315,7 +315,8 @@ PERGUNTAS: tuple[Definicao, ...] = (
         "imposto",
         "Para onde vai o imposto, e quem paga?",
         "O Brasil arrecada como país rico, mas cobra sobretudo no consumo, que pesa mais em "
-        "quem ganha menos. O dinheiro vai principalmente para a previdência e os juros.",
+        "quem ganha menos: os 10 % mais pobres pagam a maior fatia da renda. O dinheiro vai "
+        "principalmente para a previdência e os juros.",
         (
             ("impostos", "carga-tributaria"),
             ("impostos", "carga-consumo"),
@@ -330,11 +331,12 @@ PERGUNTAS: tuple[Definicao, ...] = (
                 (("impostos", "carga-tributaria"),),
             ),
             Bloco(
-                "Sobre o que se cobra",
-                "Imposto sobre o consumo pesa mais em quem ganha menos, que gasta quase "
-                "tudo o que recebe; imposto sobre a renda pesa mais em quem ganha mais.",
-                ("impostos", "carga-composicao"),
-                (("impostos", "carga-consumo"),),
+                "Quem paga mais",
+                "O consumo pesa mais embaixo; o IR, em cima. Somando tudo, os 10 % mais pobres "
+                "pagam a maior fatia da renda (cálculo próprio com a POF, com faixa de erro).",
+                ("impostos", "imposto-por-decimo"),
+                (("impostos", "imposto-decimos"), ("impostos", "carga-consumo")),
+                ("impostos", "quem-paga-decimos"),
             ),
             Bloco(
                 "Para onde vai",
@@ -369,6 +371,8 @@ PERGUNTAS: tuple[Definicao, ...] = (
         (
             "carga tributária",
             "quem paga imposto",
+            "quem paga mais imposto",
+            "imposto dos pobres e dos ricos",
             "gasto público",
             "reforma tributária",
             "imposto da União, dos estados e dos municípios",
