@@ -502,8 +502,9 @@ def _resultado_agora(x: Contexto) -> str:
     tipo = "déficit" if x.v("primario") < 0 else "superávit"
     return (
         f"Em 12 meses, o setor público teve {tipo} primário de "
-        f"{x.n('primario', sem_sinal=True)} e pagou {x.n('juros-divida', curta=True)} do PIB "
-        f"de juros: o déficit total é {x.n('nominal', sem_sinal=True, curta=True)} do PIB."
+        f"{x.n('primario', sem_sinal=True)} e juros por competência de "
+        f"{x.n('juros-divida', curta=True)} do PIB: o déficit total é "
+        f"{x.n('nominal', sem_sinal=True, curta=True)} do PIB."
     )
 
 
@@ -806,7 +807,7 @@ def _sustenta_efeito(x: Contexto) -> str:
 
 def _custo_agora(x: Contexto) -> str:
     return (
-        f"Os juros tomam {x.n('juros-sobre-receita', curta=True)} da receita da União, e "
+        f"Os juros pagos tomam {x.n('juros-sobre-receita', curta=True)} da receita da União, e "
         f"{x.n('vence-em-12-meses', curta=True)} da dívida vence em 12 meses."
     )
 

@@ -103,6 +103,10 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   primário) e botões que carregam o projeto, as médias do Focus e o erro da história. Diz
   aonde a dívida chega, quando para de subir e de quanto a meta teria de ser para ela
   voltar ao nível de partida, sempre com a faixa do erro que as metas já tiveram.
+- **Juro pago não é juro por competência** (Caio, 09/12/2026: *"parece que pagamos 40 % de
+  juros sobre a receita, mas não é verdade, algumas são rolagens"*): o que a tela chama de
+  "juros pagos" é o do orçamento da dívida (`fontes/tesouro_execucao_divida.py`); o do BC (SGS
+  4606, 5760) soma a correção monetária e se diz "por competência", com o pago ao lado.
 - **Fonte com o endereço exato** (Caio, 25/11/2026: *"coloque o site de onde estamos tirando a informação, o site exato"*): fonte nova ganha regra em `builder/src/sacibras/links.py` (o site põe o link e o endereço na imagem e no CSV).
 - **Fonte oficial e citada** em todo gráfico. Número de lei (meta de inflação, limites da LRF,
   reforma tributária) vem da lei lida.

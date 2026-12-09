@@ -102,7 +102,7 @@ EXPLICACOES: dict[str, Explicacao] = {
         "Numa crise, refinanciar fica caro ou difícil (o risco de rolagem).",
     ),
     "juros-sobre-receita": Explicacao(
-        "Quanto da receita líquida da União, em 12 meses, vai para os juros da dívida.",
+        "Quanto da receita líquida da União, em 12 meses, o orçamento paga de juros da dívida.",
         "Cada real em juros não paga saúde, educação ou investimento; e essa parte cresce quando a"
         " Selic sobe.",
         "Orçamento preso aos juros, pressão para cortar gastos ou subir impostos e nota de crédito"

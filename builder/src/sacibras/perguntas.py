@@ -180,10 +180,11 @@ PERGUNTAS: tuple[Definicao, ...] = (
             ),
             Bloco(
                 "Quanto custa carregar",
-                "Dívida que vence logo precisa ser trocada pelo juro do dia; quanto mais "
-                "da receita vai para juros, menos sobra para o resto.",
+                "Os juros pagos levam uma parte da receita; a correção da dívida só se "
+                "paga rolando, ao juro do dia.",
                 ("riscos", "juros-sobre-receita"),
                 (("riscos", "juros-sobre-receita"), ("riscos", "vence-em-12-meses")),
+                ("riscos", "juros-pagos-ano"),
             ),
             Bloco(
                 "Se uma crise se repetisse",

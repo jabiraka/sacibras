@@ -11,7 +11,7 @@ import openpyxl  # type: ignore[import-untyped]
 import pytest
 
 from sacibras import relatorios
-from sacibras.fontes import bcb_fiscal
+from sacibras.fontes import bcb_fiscal, tesouro_execucao_divida
 from sacibras.modelos import divida
 from sacibras.secoes import fiscal, riscos
 
@@ -164,3 +164,53 @@ def test_numeros_do_anexo_de_riscos_conferem_com_o_texto() -> None:
 def test_projecao_do_inss_fecha_receita_menos_despesa() -> None:
     for receita, despesa, necessidade in relatorios.RGPS_PROJECAO.values():
         assert despesa - receita == pytest.approx(necessidade, abs=0.015)
+
+
+def _csv_da_execucao(linhas: list[list[str]]) -> bytes:
+    cabecalho = (
+        "Exercício;Tipo de Dívida;Modalidade da Dívida;Carteira;Movimentação Financeira;"
+        "Grupo Despesa Código Grupo;Grupo Despesa Nome;Natureza Despesa Detalhada Código;"
+        "Natureza Despesa Detalhada Nome;janeiro;fevereiro;março;abril;maio;junho;julho;"
+        "agosto;setembro;outubro;novembro;dezembro;;;"
+    )
+    return "\r\n".join([cabecalho, *(";".join(x) for x in linhas)]).encode("cp1252")
+
+
+def _linha(ano: str, mov: str, nome: str, meses: list[str]) -> list[str]:
+    vazios = [" "] * (12 - len(meses))
+    return [ano, "Interna", "Mobiliária", "MERCADO", mov, "2", "X", "1", nome, *meses, *vazios]
+
+
+def test_execucao_da_divida_separa_juros_correcao_e_rolagem() -> None:
+    conteudo = _csv_da_execucao(
+        [
+            _linha("2024", "Juros e Encargos", "JUROS DA DIVIDA MOBILIARIA", ["1.000.000,00"] * 12),
+            _linha("2024", "Principal", "ATUALIZACAO MONETARIA DIVIDA MOB.REFINANCIADA", ["5,00"]),
+            _linha("2024", "Principal", "REFINANCIAMENTO PRINCIPAL DIVIDA MOBILIARIA", ["7,00"]),
+            _linha("2024", "Principal", "RESGATE DA DIVIDA MOBILIARIA", ["-", "3,00"]),
+            # Cobertura do resultado do BC: não é juro da dívida, fica de fora.
+            _linha("2024", "Juros e Encargos", "COBERTURA DO RESULTADO NEGATIVO DO BANCO", ["9"]),
+            # Antes de 2014 a correção não vem separada: não entra.
+            _linha("2012", "Principal", "ATUALIZACAO MONETARIA DA DIV.MOB.RESGATADA", ["1,00"]),
+            _linha("2025", "Juros e Encargos", "JUROS DA DIVIDA MOBILIARIA", ["2.000.000,00"] * 2),
+        ]
+    )
+    saida = tesouro_execucao_divida.ler(conteudo)
+    # O último mês com juros (fev/2025) é descartado por incompleto.
+    assert saida["juros"][-1] == (date(2025, 1, 1), 2.0)
+    assert saida["juros"][0] == (date(2024, 1, 1), 1.0)
+    assert saida["correcao"][0][0] == date(2024, 1, 1)
+    assert saida["correcao"][0][1] == pytest.approx(5e-6)
+    assert saida["rolado"][0][1] == pytest.approx(7e-6)
+    assert dict(saida["resgatado"])[date(2024, 2, 1)] == pytest.approx(3e-6)
+
+
+def test_execucao_da_divida_avisa_quando_a_coluna_some() -> None:
+    with pytest.raises(tesouro_execucao_divida.ArquivoMudouError):
+        tesouro_execucao_divida.ler("Exercício;Outra\r\n2024;1".encode("cp1252"))
+
+
+def test_soma_de_12_meses_pula_mes_que_falta() -> None:
+    meses = [date(2025, m, 1) for m in range(1, 13)]
+    assert divida.soma_de_12_meses([(d, 1.0) for d in meses]) == [(meses[-1], 12.0)]
+    assert divida.soma_de_12_meses([(d, 1.0) for d in meses if d.month != 5]) == []

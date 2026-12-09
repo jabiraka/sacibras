@@ -50,6 +50,11 @@ def _doze_meses(mensal: list[Ponto]) -> dict[date, float]:
     return saida
 
 
+def soma_de_12_meses(mensal: list[Ponto]) -> list[Ponto]:
+    """A soma dos 12 meses até cada mês, só onde os 12 meses estão seguidos na série."""
+    return sorted(_doze_meses(mensal).items())
+
+
 def juros_sobre_receita(juros_mes: list[Ponto], receita_mes: list[Ponto]) -> list[Ponto]:
     """Quanto da receita de 12 meses foi para os juros de 12 meses (%), mês a mês.
 
