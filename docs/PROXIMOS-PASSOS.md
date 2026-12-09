@@ -30,9 +30,8 @@ federal, `fontes/tesouro_execucao_divida.py`: 32 %, R$ 771 bi em 12 meses até m
 **com que dinheiro** (a execução por fonte de recursos: 90 % com títulos novos em 2025, 56 % em
 2020, quando o lucro do BC pagou parte; o superávit primário do Governo Central cobriu 0 % em
 todos os anos desde 2019, menos 2022, 8 %). Pergunta nova **"Metade da receita vai para os
-juros?"** (`juros-receita`), no tema Preços e juros, porque Governo está cheio (seis); se
-preferir lá, sai uma de Governo (a da tarifa zero, que mora em Impostos nos Dados, seria a
-candidata). **Correção do dia**: a primeira versão de hoje mostrava só a linha "juros" do
+juros?"** (`juros-receita`), em Governo: dívida e gasto, que passou a ter teto de sete (Caio:
+*"O melhor é deixar no governo, dívida e gasto. Adicionar mesmo"*). **Correção do dia**: a primeira versão de hoje mostrava só a linha "juros" do
 orçamento (17 %), mas a fronteira entre juros e correção é convenção contábil e mudou em 2024:
 até 2023 o cupom da NTN-B ia inteiro para juros; de 2024, parte dele vai para a correção (fev/2024:
 20,4 de juros e 25,4 de correção, contra 45,1 de cupom calculado do estoque por título). A
@@ -40,8 +39,11 @@ correção é o IPCA da NTN-B e a Selic da LFT: juro de verdade, e por isso o pa
 (`riscos.pagos_no_mes`, de 2014, quando a correção passa a vir separada). **Sem estimativa** do
 meio-tempo: o orçamento é semestral (vai a mai/2026) e nenhum método testado errou menos que
 repetir o último dado (PROPOSTAS, "Juros pagos: estimativa, testada e fora"). **A fonte 1400**
-("pagamento da dívida pública mobiliária federal", R$ 59 bi em 2025) ficou fora dos títulos
-novos, porque o nome não diz a origem: se for de títulos, 2025 vai a ~98 %. Testes e build de
+("pagamento da dívida pública mobiliária federal", R$ 59 bi de correção paga em 2025) fica fora
+dos títulos novos: o mais provável é o lucro do Banco Central (o nome repete a Lei 13.820/2019,
+que manda esse dinheiro "exclusivamente" para a dívida, e ela aparece em 2023, quando some a
+fonte 52 "resultado do Banco Central"); a alternativa é superávit de fundos vinculado à dívida.
+Não achei o ementário oficial das fontes de 2023 para fechar. Testes e build de
 Riscos e Contas públicas rodados; **falta o Caio olhar** a pergunta e a tabela (8 colunas) a 390
 e 1280 px.
 

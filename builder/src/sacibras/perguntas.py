@@ -76,11 +76,12 @@ TEMAS: tuple[tuple[str, str], ...] = (
 19/11/2026: *"podemos incluir mais perguntas com o tempo, entao é bom ter uma sessão própria
 ou organizar melhor as perguntas dentro dos temas"*). Não há mais teto para o total: o teto é
 por tema (`MAXIMO_POR_TEMA`). Tema cheio pede tema novo ou juntar duas perguntas: com a do
-Simples (26/11/2026), Governo estava cheio e os Impostos viraram tema próprio."""
-MAXIMO_POR_TEMA = 6
+Simples (26/11/2026), Governo estava cheio e os Impostos viraram tema próprio. Sete desde
+09/12/2026 (Caio, sobre a pergunta dos juros: *"O melhor é deixar no governo, dívida e gasto.
+Adicionar mesmo"*)."""
+MAXIMO_POR_TEMA = 7
 TEMA_DE: dict[str, str] = {
     "juro-alto": "precos-juros",
-    "juros-receita": "precos-juros",
     "inflacao": "precos-juros",
     "crescimento": "crescimento-renda",
     "emprego": "crescimento-renda",
@@ -93,6 +94,7 @@ TEMA_DE: dict[str, str] = {
     "estatais": "contas-publicas",
     "emendas": "contas-publicas",
     "tarifa-zero": "contas-publicas",
+    "juros-receita": "contas-publicas",
     "mercado": "mercado-riscos",
     "crise": "mercado-riscos",
 }

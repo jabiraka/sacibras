@@ -148,7 +148,7 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   perguntas com o tempo, entao é bom ter uma sessão própria ou organizar melhor as perguntas
   dentro dos temas"*): cada pergunta tem tema em `perguntas.TEMA_DE` (os temas e a ordem em
   `perguntas.TEMAS`), e a entrada, o menu e o pé de cada pergunta listam por tema. O teto é
-  por tema (`MAXIMO_POR_TEMA`, seis, em teste): tema cheio pede tema novo ou juntar duas.
+  por tema (`MAXIMO_POR_TEMA`, sete desde 09/12/2026, em teste): tema cheio pede tema novo ou juntar duas.
 - **Claro onde a evidência é clara, em aberto onde ela é fraca** (Caio, 16/11/2026: *"não
   precisa ser completamente neutro, não existe isso, fale oq for mais provável com base na
   história contada [...] é melhor ser mais claro do que deixar implícito pra interpretação"*;

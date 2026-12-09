@@ -154,7 +154,12 @@ def serie_historica() -> dict[str, list[Ponto]]:
 # "títulos de responsabilidade do TN" (até 2022), "refinanciamento da dívida pública federal" e
 # "demais aplicações de recursos de títulos do TN" (de 2023). As outras: o resultado do Banco
 # Central, retorno de empréstimos e, de 2023, a fonte 1400 ("pagamento da dívida pública
-# mobiliária federal"), cuja origem o nome não diz: fica do lado de fora dos títulos.
+# mobiliária federal"). A 1400 não é de títulos novos (esses são as 443 e 444); pelo nome, que
+# repete o da Lei 13.820/2019 (o resultado positivo do BC vai "exclusivamente ao pagamento da
+# DPMF"), e por aparecer em 2023, quando some a fonte 52 "resultado do Banco Central", o mais
+# provável é que seja o lucro do BC; a alternativa é o superávit de fundos vinculado à dívida
+# (a família 400 se lista sob "recursos vinculados à amortização e ao serviço da dívida").
+# Nos dois casos fica do lado de fora dos títulos. Investigado em 09/12/2026.
 CONJUNTO_FONTE = "execucao-orcamentaria-e-financeira-da-divida-publica-federal-por-fonte"
 FONTE_POR_FONTE = (
     "Tesouro Nacional, Execução orçamentária e financeira da dívida pública federal por fonte "
