@@ -29,7 +29,14 @@ mai/2026, 44 % em out/2026), **pagos no ano** (juros **mais correção** do orç
 federal, `fontes/tesouro_execucao_divida.py`: 32 %, R$ 771 bi em 12 meses até mai/2026) e
 **com que dinheiro** (a execução por fonte de recursos: 90 % com títulos novos em 2025, 56 % em
 2020, quando o lucro do BC pagou parte; o superávit primário do Governo Central cobriu 0 % em
-todos os anos desde 2019, menos 2022, 8 %). Pergunta nova **"Metade da receita vai para os
+todos os anos desde 2019, menos 2022, 8 %). **A tabela `juros-pagos-ano`, um período por vez** (Caio: *"menos infos ou mais
+separação de informações. Pode escolher período na cópia, deixe mais publicável"*): a lista
+"Período" (2015 a 2025 e os 12 meses até mai/2026) troca o que a tabela mostra, e o PNG, o CSV e
+o "Copiar" saem com o período aberto. Duas colunas (R$ bilhões e % da receita) e quatro blocos:
+o que rendeu (competência), o que se pagou (juros, correção, total), de onde veio o dinheiro
+(títulos novos, só em ano fechado; resultado primário, negativo é déficit) e a rolagem. Saíram as
+linhas de "% do pago" e a de "cobertura pelo superávit": o primário não é parcela do pago, e
+mostrar o déficit diz o mesmo sem inventar uma conta. Pergunta nova **"Metade da receita vai para os
 juros?"** (`juros-receita`), em Governo: dívida e gasto, que passou a ter teto de sete (Caio:
 *"O melhor é deixar no governo, dívida e gasto. Adicionar mesmo"*). **Correção do dia**: a primeira versão de hoje mostrava só a linha "juros" do
 orçamento (17 %), mas a fronteira entre juros e correção é convenção contábil e mudou em 2024:

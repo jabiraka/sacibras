@@ -324,3 +324,37 @@ def test_pagos_somam_juros_e_correcao_so_onde_a_correcao_existe() -> None:
         "resgatado": [],
     }
     assert riscos.pagos_no_mes(caixa) == [(date(2014, 1, 1), 14.0)]
+
+
+def test_tabela_de_juros_tem_um_periodo_por_visao_e_blocos_separados() -> None:
+    meses = [date(2014 + m // 12, m % 12 + 1, 1) for m in range(14 * 12 + 5)]  # até mai/2028
+    caixa = {
+        "juros": [(d, 10.0) for d in meses],
+        "correcao": [(d, 5.0) for d in meses],
+        "rolado": [(d, 100.0) for d in meses],
+        "resgatado": [],
+    }
+    mensal = [(d, 1.0) for d in meses]
+    receita = [(d, 100.0) for d in meses]
+    tabela = riscos.tabela_de_juros(
+        caixa, mensal, receita, mensal, {2020: (1800.0, 1500.0)}, "fonte"
+    )
+    assert tabela is not None
+    rotulos = [v.rotulo for v in tabela.visoes]
+    assert rotulos[0] == "12 meses até mai/2028" and rotulos[1] == "2027"
+    assert tabela.colunas == ["R$ bilhões", "% da receita"]
+    assert tabela.linhas == tabela.visoes[0].linhas
+    por_rotulo = {x.rotulo: x for x in tabela.visoes[rotulos.index("2020")].linhas}
+    # Total pago = juros + correção: (10 + 5) × 12 = 180 milhões, 15 % da receita de 100 × 12.
+    assert por_rotulo["Total pago"].valores == [0.2, 15.0]
+    # Títulos novos, da fonte anual: 1.500 milhões = R$ 1,5 bi, 125 % da receita de 1.200.
+    assert por_rotulo["Com títulos novos"].valores == [1.5, 125.0]
+    assert por_rotulo["Principal rolado"].grupo == "Rolagem"
+    # A fonte do dinheiro é anual: sem ela, ou no período aberto, fica em branco.
+    assert tabela.visoes[0].linhas[4].valores == [None, None]
+    assert {x.grupo for x in tabela.visoes[0].linhas} == {
+        "O que rendeu",
+        "O que se pagou",
+        "De onde veio o dinheiro",
+        "Rolagem",
+    }

@@ -54,6 +54,7 @@ from sacibras.schema import (
     SimuladorDivida,
     Tabela,
     VarianteGrafico,
+    VisaoTabela,
 )
 from sacibras.secoes import estabiliza, estados, inflacao, mundo, previsoes
 from sacibras.secoes.base import Contexto, br, cartao, grafico, periodo, serie
@@ -1940,7 +1941,7 @@ def _elasticidades() -> Bloco:
 # ------------------------------------------------------------------ custo e rolagem da dívida
 
 
-ANOS_DA_TABELA_DE_JUROS = 7
+ANOS_DA_TABELA_DE_JUROS = 11
 
 
 def pagos_no_mes(caixa: dict[str, list[Ponto]]) -> list[Ponto]:
@@ -1963,79 +1964,77 @@ def tabela_de_juros(
     por_fonte: dict[int, tuple[float, float]],
     fonte: str,
 ) -> Tabela | None:
-    """Juros pagos, acumulados e com que dinheiro, ano a ano. Cada coluna é a soma de 12 meses
-    até dezembro e, no fim, até o mês mais novo do orçamento; entradas em R$ milhões."""
+    """Os juros da União, um período por vez (Caio, 09/12/2026: *"menos infos ou mais separação
+    de informações. Pode escolher período na cópia, deixe mais publicável"*): cada ano fechado e
+    os 12 meses até o mês mais novo do orçamento, numa lista "Período", com quatro blocos (o que
+    rendeu, o que se pagou, de onde veio o dinheiro e a rolagem) e duas colunas (R$ bilhões e %
+    da receita). O PNG, o CSV e o "Copiar" saem com o período aberto. Entradas em R$ milhões."""
     pagos = dict(divida.soma_de_12_meses(pagos_no_mes(caixa)))
     if not pagos:
         return None
-    juros = dict(divida.soma_de_12_meses(caixa["juros"]))
-    correcao = dict(divida.soma_de_12_meses(caixa["correcao"]))
-    rolado = dict(divida.soma_de_12_meses(caixa["rolado"]))
-    comp = dict(divida.soma_de_12_meses(competencia))
-    rec = dict(divida.soma_de_12_meses(receita))
-    prim = dict(divida.soma_de_12_meses(primario))
+    mapas = {
+        "juros": dict(divida.soma_de_12_meses(caixa["juros"])),
+        "correcao": dict(divida.soma_de_12_meses(caixa["correcao"])),
+        "rolado": dict(divida.soma_de_12_meses(caixa["rolado"])),
+        "comp": dict(divida.soma_de_12_meses(competencia)),
+        "rec": dict(divida.soma_de_12_meses(receita)),
+        "prim": dict(divida.soma_de_12_meses(primario)),
+    }
     ultimo = max(pagos)
     datas = [d for d in sorted(pagos) if d.month == 12 and d != ultimo][-ANOS_DA_TABELA_DE_JUROS:]
     if ultimo.month != 12:
         datas.append(ultimo)
-    datas = [d for d in datas if all(d in m for m in (juros, correcao, rolado, comp, rec, prim))]
+    datas = [d for d in datas if all(d in m for m in mapas.values())]
     if not datas:
         return None
 
-    def bi(mapa: dict[date, float]) -> list[float | None]:
-        return [round(mapa[d] / 1000, 1) for d in datas]
+    def par(valor: float | None, d: date) -> list[float | None]:
+        if valor is None:
+            return [None, None]
+        return [round(valor / 1000, 1), round(valor / mapas["rec"][d] * 100, 1)]
 
-    def sobre_receita(mapa: dict[date, float]) -> list[float | None]:
-        return [round(mapa[d] / rec[d] * 100, 1) for d in datas]
+    def linha(rotulo: str, valor: float | None, d: date, grupo: str) -> LinhaTabela:
+        return LinhaTabela(rotulo=rotulo, valores=par(valor, d), unidade="", casas=1, grupo=grupo)
 
-    def com_titulos(d: date) -> float | None:
-        # A fonte é anual: só nos anos fechados.
-        total, titulos = por_fonte.get(d.year, (0.0, 0.0))
-        return round(titulos / total * 100, 0) if d.month == 12 and total else None
+    def visao(d: date) -> VisaoTabela:
+        fechado = d.month == 12
+        rotulo = str(d.year) if fechado else f"12 meses até {periodo(d, 'M')}"
+        # A fonte do dinheiro é anual: só em ano fechado.
+        titulos = por_fonte.get(d.year, (0.0, 0.0))[1] if fechado and d.year in por_fonte else None
+        return VisaoTabela(
+            rotulo=rotulo,
+            grupo="Anos" if fechado else "Mais recente",
+            subtitulo=f"{rotulo}: o que rendeu, o que se pagou e de onde veio o dinheiro",
+            colunas=["R$ bilhões", "% da receita"],
+            linhas=[
+                linha("Juros acumulados (competência)", mapas["comp"][d], d, "O que rendeu"),
+                linha("Juros", mapas["juros"][d], d, "O que se pagou"),
+                linha("Correção do principal", mapas["correcao"][d], d, "O que se pagou"),
+                linha("Total pago", pagos[d], d, "O que se pagou"),
+                linha("Com títulos novos", titulos, d, "De onde veio o dinheiro"),
+                linha("Resultado primário", mapas["prim"][d], d, "De onde veio o dinheiro"),
+                linha("Principal rolado", mapas["rolado"][d], d, "Rolagem"),
+            ],
+        )
 
-    def com_primario(d: date) -> float:
-        return round(max(0.0, min(100.0, prim[d] / pagos[d] * 100)), 0)
-
-    reais, taxa, parte = "R$ bilhões", "% da receita", "% do pago"
+    visoes = [visao(d) for d in reversed(datas)]
+    primeira = visoes[0]
     return Tabela(
         id="juros-pagos-ano",
-        titulo="Juros pagos, acumulados e com que dinheiro",
-        colunas=[
-            str(d.year) if d.month == 12 else f"12 meses até {periodo(d, 'M')}" for d in datas
-        ],
-        linhas=[
-            LinhaTabela(rotulo="Juros pagos", valores=bi(pagos), unidade=reais, casas=0),
-            LinhaTabela(rotulo="Pagos ÷ receita", valores=sobre_receita(pagos), unidade=taxa),
-            LinhaTabela(
-                rotulo="Acumulados (competência) ÷ receita",
-                valores=sobre_receita(comp),
-                unidade=taxa,
-            ),
-            LinhaTabela(
-                rotulo="Pagos com títulos novos",
-                valores=[com_titulos(d) for d in datas],
-                unidade=parte,
-                casas=0,
-            ),
-            LinhaTabela(
-                rotulo="Pagos com o superávit primário",
-                valores=[com_primario(d) for d in datas],
-                unidade=parte,
-                casas=0,
-            ),
-            LinhaTabela(rotulo="Juros, no orçamento", valores=bi(juros), unidade=reais, casas=0),
-            LinhaTabela(
-                rotulo="Correção, no orçamento", valores=bi(correcao), unidade=reais, casas=0
-            ),
-            LinhaTabela(rotulo="Principal rolado", valores=bi(rolado), unidade=reais, casas=0),
-        ],
+        titulo="Juros da União: acumulados, pagos e com que dinheiro",
+        subtitulo="Escolha o período",
+        colunas=primeira.colunas,
+        linhas=primeira.linhas,
+        visoes=visoes,
+        rotulo_visoes="Período",
         fonte=fonte,
-        # Títulos novos: a fonte de recursos que o Tesouro carimbou no pagamento (anual).
-        # Superávit primário: o do Governo Central no ano, até o tamanho do pago; com déficit,
-        # zero. A competência é líquida do que a União recebe de juros.
+        # Títulos novos: a fonte de recursos que o Tesouro carimbou no pagamento (anual, e só
+        # em ano fechado). Resultado primário: o do Governo Central (negativo é déficit); não
+        # é parcela do pago, é o que sobrou antes dos juros. A competência é líquida do que a
+        # União recebe de juros e não fecha com o total pago.
         nota=(
-            "Pagos: juros e correção do orçamento da dívida federal (de 2024, parte do cupom "
-            "vai para a correção). Principal rolado é a dívida que vence trocada por nova."
+            "Pago: juros e correção do orçamento da dívida (de 2024, parte do cupom vai para a "
+            "correção). Principal rolado é dívida que vence trocada por nova, não gasto."
         ),
     )
 
