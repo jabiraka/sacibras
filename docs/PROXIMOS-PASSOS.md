@@ -51,13 +51,15 @@ competência e repetir o padrão sazonal do pago erram **mais** que manter o úl
 médio de 2,5 e 2,1 pp da receita contra 1,7): a competência não diz nada do pago que o último dado
 não diga, e por isso ela não entra. **A faixa** é o 10º ao 90º percentil do erro desse método
 nas datas passadas; calibrada só até 2020 ela cobriu só 54 % a 67 % dos erros de 2021 em diante
-(juro alto, pagamento irregular), então vale a mais larga entre a amostra toda e a recente. O
-"8 em cada 10" da nota é na amostra, não fora dela. No gráfico: linha tracejada ("Estimativa do
-pago") e barras de erro; no cartão, só a estimativa no detalhe: o valor e a data do cartão e o
+(juro alto, pagamento irregular), então vale a mais larga entre a amostra toda e a recente. **No
+gráfico, só um ponto** (out/2026) com a barra de erro, sem linha: ligado ao último pago, ele
+desenhava uma queda que vem só da receita crescendo, num método que subestima o pago. No cartão, só a estimativa no detalhe: o valor e a data do cartão e o
 alerta seguem o oficial. A estimativa tem viés para baixo (mediana do erro −0,7 pp a 5 meses: o
 pago sobe com a Selic) que a faixa já mostra e a linha não corrige. **Cai sozinha** quando o
-Tesouro publicar a edição nova. **Falta o Caio olhar** o gráfico (tracejado e barras) a 390 e
-1280 px e decidir se o cartão deve mostrar a estimativa como valor.
+Tesouro publicar a edição nova. **Em teste** (um agente, fora do repositório): a correção do
+viés calibrada sem olhar o futuro e o pago calculado pelos cupons de NTN-B e NTN-F, conferido
+contra o orçamento; entram só se errarem menos fora da amostra. **Falta o Caio olhar** o ponto e
+a barra a 390 e 1280 px.
 
 **06/12/2026, pobreza até 2026 em Brasil no mundo** (Caio: *"Opção 1) e 4), Nowcast entra na
 tela"*). A pobreza extrema e a de US$ 8,30 passaram da tabela dos WDI (só anos de pesquisa, o

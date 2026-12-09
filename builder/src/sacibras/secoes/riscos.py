@@ -2082,9 +2082,10 @@ def _juros_sobre_receita(ctx: Contexto) -> Bloco:
                         serie(
                             "estimativa",
                             "Estimativa do pago",
-                            [pagos[-1], *[(d, v) for d, v, _, _ in estimativa]],
+                            # Só o mês mais novo: uma linha do último pago até ele cairia
+                            # só porque a receita cresce, e o método subestima o pago.
+                            [(estimativa[-1][0], estimativa[-1][1])],
                             papel="previsao",
-                            tracejado_desde=pagos[-1][0],
                         )
                     ]
                     if estimativa
@@ -2096,7 +2097,13 @@ def _juros_sobre_receita(ctx: Contexto) -> Bloco:
                     Intervalo(
                         nome="Faixa de erro",
                         serie="estimativa",
-                        pontos=[(d, round(b, 2), round(c, 2)) for d, _, b, c in estimativa],
+                        pontos=[
+                            (
+                                estimativa[-1][0],
+                                round(estimativa[-1][2], 2),
+                                round(estimativa[-1][3], 2),
+                            )
+                        ],
                     )
                 ]
                 if estimativa
@@ -2112,8 +2119,8 @@ def _juros_sobre_receita(ctx: Contexto) -> Bloco:
             # sempre se rola com título novo. As agências olham o juro pago.
             nota=(
                 "Pagos: juros e encargos da dívida federal; a outra linha soma a correção "
-                "monetária. Estimativa: o pago parado no último dado sobre a receita de cada "
-                "mês; desde 2011, o erro coube nas pontas em 8 de cada 10 casos."
+                "monetária. O ponto é estimativa nossa (o último pago sobre a receita de hoje, "
+                "que tende a ficar abaixo do pago); a barra é o erro do método desde 2011."
                 if estimativa
                 else "Pagos: juros e encargos da dívida federal no orçamento. A outra linha "
                 "soma a correção monetária, que só se paga no vencimento, em geral com título "
