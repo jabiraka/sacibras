@@ -2011,7 +2011,11 @@ def tabela_de_juros(
                 linha("Juros", mapas["juros"][d], d, "O que se pagou"),
                 linha("Correção do principal", mapas["correcao"][d], d, "O que se pagou"),
                 linha("Total pago", pagos[d], d, "O que se pagou"),
-                linha("Com títulos novos", titulos, d, "De onde veio o dinheiro"),
+                *(
+                    [linha("Com títulos novos", titulos, d, "De onde veio o dinheiro")]
+                    if titulos is not None
+                    else []
+                ),
                 linha("Resultado primário", mapas["prim"][d], d, "De onde veio o dinheiro"),
                 linha("Principal rolado", mapas["rolado"][d], d, "Rolagem"),
             ],

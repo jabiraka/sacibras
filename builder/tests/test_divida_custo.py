@@ -350,8 +350,8 @@ def test_tabela_de_juros_tem_um_periodo_por_visao_e_blocos_separados() -> None:
     # Títulos novos, da fonte anual: 1.500 milhões = R$ 1,5 bi, 125 % da receita de 1.200.
     assert por_rotulo["Com títulos novos"].valores == [1.5, 125.0]
     assert por_rotulo["Principal rolado"].grupo == "Rolagem"
-    # A fonte do dinheiro é anual: sem ela, ou no período aberto, fica em branco.
-    assert tabela.visoes[0].linhas[4].valores == [None, None]
+    # A fonte do dinheiro é anual: no período aberto a linha nem aparece.
+    assert "Com títulos novos" not in [x.rotulo for x in tabela.visoes[0].linhas]
     assert {x.grupo for x in tabela.visoes[0].linhas} == {
         "O que rendeu",
         "O que se pagou",
