@@ -80,6 +80,7 @@ Simples (26/11/2026), Governo estava cheio e os Impostos viraram tema próprio."
 MAXIMO_POR_TEMA = 6
 TEMA_DE: dict[str, str] = {
     "juro-alto": "precos-juros",
+    "juros-receita": "precos-juros",
     "inflacao": "precos-juros",
     "crescimento": "crescimento-renda",
     "emprego": "crescimento-renda",
@@ -180,8 +181,8 @@ PERGUNTAS: tuple[Definicao, ...] = (
             ),
             Bloco(
                 "Quanto custa carregar",
-                "Os juros pagos levam uma parte da receita; a correção da dívida só se "
-                "paga rolando, ao juro do dia.",
+                "Os juros pagos levam perto de um terço da receita, quase todos com dívida "
+                "nova; quanto mais vence logo, mais o custo segue o juro do dia.",
                 ("riscos", "juros-sobre-receita"),
                 (("riscos", "juros-sobre-receita"), ("riscos", "vence-em-12-meses")),
                 ("riscos", "juros-pagos-ano"),
@@ -203,6 +204,65 @@ PERGUNTAS: tuple[Definicao, ...] = (
             "A dívida é em reais, e deixar de pagá-la é o desfecho menos provável. A conta diz "
             "que ela sobe até haver ajuste. Se o ajuste baixaria o juro, a história brasileira "
             "sugere que sim, mas isso não se mede de antemão."
+        ),
+    ),
+    Definicao(
+        "juros-receita",
+        "Metade da receita vai para os juros?",
+        "Não: no ano, a União paga em juros perto de um terço da receita, e quase todo esse "
+        "dinheiro vem de títulos novos, não de impostos. Os 40 % que circulam são os juros que a "
+        "dívida acumula, pagos ou não, e rolar não os apaga: eles viram mais dívida.",
+        (("riscos", "juros-sobre-receita"), ("riscos", "juros-em-reais"), ("fiscal", "nominal")),
+        (
+            Bloco(
+                "Os 40 %: o que os juros acumulam",
+                "A conta por competência soma o que a dívida rendeu no ano, pago ou não. "
+                "Títulos como a LTN e a LFT só pagam no vencimento: parte fica para depois.",
+                ("riscos", "juros-sobre-receita"),
+                (("riscos", "juros-sobre-receita"),),
+            ),
+            Bloco(
+                "O que sai no ano: perto de um terço",
+                "O orçamento paga juros e correção da dívida. O principal que vence e é trocado "
+                "por título novo é outra conta: rolagem não é gasto.",
+                None,
+                (("riscos", "juros-em-reais"),),
+                ("riscos", "juros-pagos-ano"),
+            ),
+            Bloco(
+                "Pago com dívida nova",
+                "Antes dos juros, o governo já gasta mais do que arrecada: não sobra imposto "
+                "para pagá-los. O déficit nominal, primário mais juros, é o que vira dívida.",
+                ("fiscal", "nominal"),
+                (("fiscal", "nominal"), ("fiscal", "primario")),
+            ),
+            Bloco(
+                "Rolar não é de graça",
+                "Juro pago com dívida nova vira dívida que rende juro. Enquanto o juro passa do "
+                "crescimento do PIB, ela sobe sozinha.",
+                ("riscos", "juro-crescimento"),
+                (("riscos", "juro-menos-crescimento"),),
+            ),
+            Bloco(
+                "E depende de quem compra",
+                "Rolar exige quem compre os títulos ao juro do dia: quanto mais vence em um "
+                "ano, mais exposto o governo fica.",
+                ("riscos", "vence-em-12-meses"),
+                (("riscos", "vence-em-12-meses"),),
+            ),
+        ),
+        (
+            "juros da dívida",
+            "metade da receita",
+            "quanto pagamos de juros",
+            "juros pagos",
+            "rolagem da dívida",
+            "refinanciamento",
+        ),
+        conclusao=(
+            "Os dois lados da conversa têm parte da razão. Do caixa não sai metade da receita "
+            "para os juros: sai perto de um terço, pago com dívida nova. Mas isso não alivia: "
+            "juro que o superávit não cobre vira dívida, e por isso ela sobe."
         ),
     ),
     Definicao(

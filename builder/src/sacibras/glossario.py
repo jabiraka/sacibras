@@ -1192,9 +1192,8 @@ TERMOS: list[Termo] = [
     Termo(
         "juros-por-competencia",
         "Juros por competência",
-        "Os juros que a dívida rendeu no período, pagos ou não. Incluem a correção monetária "
-        "dos títulos, que só se paga no vencimento, em geral rolando a dívida. Em caixa, o "
-        "orçamento paga bem menos.",
+        "Os juros que a dívida rendeu no período, pagos ou não. Títulos como a LTN e a LFT só "
+        "pagam no vencimento, então parte desses juros sai do caixa depois.",
         ("juros por competência", "por competência"),
         "#riscos/custo",
     ),

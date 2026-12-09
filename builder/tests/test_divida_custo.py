@@ -256,3 +256,71 @@ def test_erro_de_manter_o_ultimo_e_estimativa_menos_realizado() -> None:
     assert erro == pytest.approx(esperado)
     # Pago sobe: manter o último subestima, o erro é negativo.
     assert erro < 0
+
+
+def test_execucao_por_fonte_separa_o_que_veio_de_titulos_novos() -> None:
+    cabecalho = (
+        "Exercicio;Tipo de Dívida;Modalidade da Dívida;Carteira;Tipo de Fonte;Fonte SOF Código;"
+        "Fonte Recursos Código;Fonte Recursos Nome;Movimentação Financeira;"
+        "Natureza Despesa Detalhada Código;Natureza Despesa Detalhada Nome; Saldo Atual "
+    )
+
+    def linha(ano: str, fonte: str, mov: str, nome: str, valor: str) -> str:
+        return ";".join(
+            [ano, "Interna", "Mobiliária", "MERCADO", "F", "1", "1", fonte, mov, "1", nome, valor]
+        )
+
+    conteudo = "\r\n".join(
+        [
+            cabecalho,
+            linha(
+                "2025",
+                "DEM.APL.REC.TIT.TN,EXC.REFIN.DIV.PUB.",
+                "Juros e Encargos",
+                "JUROS DA DIVIDA MOBILIARIA",
+                "90.000.000,00",
+            ),
+            linha(
+                "2025",
+                "REFINANCIAMENTO DA DIVIDA PUBLICA FEDERAL",
+                "Principal",
+                "ATUALIZACAO MONETARIA DIVIDA MOB.REFINANCIADA",
+                "50.000.000,00",
+            ),
+            linha(
+                "2025",
+                "RESULTADO DO BANCO CENTRAL",
+                "Juros e Encargos",
+                "JUROS DA DIVIDA MOBILIARIA",
+                "10.000.000,00",
+            ),
+            # O principal e a cobertura do resultado do BC ficam de fora.
+            linha(
+                "2025",
+                "REFINANCIAMENTO DA DIVIDA PUBLICA FEDERAL",
+                "Principal",
+                "REFINANCIAMENTO PRINCIPAL DIVIDA MOBILIARIA",
+                "999.000.000,00",
+            ),
+            linha(
+                "2025",
+                "RESULTADO DO BANCO CENTRAL",
+                "Principal",
+                "COBERTURA DO RESULTADO NEGATIVO DO BANCO CENTRAL",
+                "77.000.000,00",
+            ),
+        ]
+    ).encode("cp1252")
+    total, titulos = tesouro_execucao_divida.ler_por_fonte(conteudo)[2025]
+    assert total == pytest.approx(150.0)
+    assert titulos == pytest.approx(140.0)
+
+
+def test_pagos_somam_juros_e_correcao_so_onde_a_correcao_existe() -> None:
+    caixa = {
+        "juros": [(date(2013, 12, 1), 5.0), (date(2014, 1, 1), 10.0)],
+        "correcao": [(date(2014, 1, 1), 4.0)],
+        "rolado": [],
+        "resgatado": [],
+    }
+    assert riscos.pagos_no_mes(caixa) == [(date(2014, 1, 1), 14.0)]

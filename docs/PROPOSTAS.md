@@ -447,8 +447,9 @@ tarifa zero" (números lidos à mão, `relatorios.TARIFA_*`). Ficou:
 
 ## Juros pagos: estimativa, testada e fora
 
-09/12/2026. O pago do orçamento chega com seis meses de atraso; a tela estima o mês corrente
-mantendo o último pago de 12 meses sobre a receita de hoje (`divida.estimar_o_pago`). Testado
+09/12/2026. O pago do orçamento chega com seis meses de atraso. A estimativa testada mantinha
+o último pago de 12 meses sobre a receita de hoje (`divida.estimar_o_pago`, que ficou no código e
+saiu da tela; o teste mediu o pago só com a linha "juros", antes da correção entrar). Testado
 fora da amostra (origens de 2021 a mai/2026, calibração sem olhar o futuro), nada ganhou dele:
 - **Correção do viés** pela mediana do erro: erro médio de 1,93 contra 2,04 pp da receita a 5
   meses, sem significância (t < 1; uns 9 casos independentes a 5 meses, pela sobreposição dos 12

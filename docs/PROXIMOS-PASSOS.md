@@ -4,7 +4,7 @@
 aberto: o que foi feito sai (a história está no git), as ideias em espera ficam no
 [PROPOSTAS](PROPOSTAS.md) e os limites conhecidos no [PLANO](PLANO.md#12-limites-conhecidos).
 
-Última atualização: 09/12/2026 (estimativa do pago até o mês corrente, e juros pagos contra juros por competência, ver abaixo; antes, 06/12/2026: pobreza, desigualdade e IDH em Brasil no mundo e a lista de métricas com o tema em destaque, ver abaixo; antes, 06/12/2026: histórias nas partes dos Dados e "Ver como" nas tabelas, ver abaixo; antes, 04/12/2026: releitura das elasticidades da dívida, nota do BC de 30/11 com dados de out: DBGG do dólar 0,07→0,08 e da Selic 0,48→0,49, próxima leitura até 04/01/2027; antes, 03/12/2026: o ICEI da CNI, Índice de Confiança do Empresário Industrial, em Atividade › Indicadores do mês, atrás de "Indústria, varejo e serviços" (Caio: *"Pode incluir o CNI com citação, sem problemas"*; a CNI não publica termo de uso, então sem CSV nem PNG; **falta o Caio olhar** a 390 e 1280 px e, se quiser, escrever à CNI pedindo o aval para o download); o PMI da S&P ficou de fora, sem licença lida, e as outras opções estão em [PROPOSTAS](PROPOSTAS.md#pmi-e-antecedentes-da-indústria-sessão-de-03122026); antes, 02/12/2026: os horários do build: o GitHub pulou a rodada de 9h40 e o PIB do 3º tri, −0,4 %, ficou fora do ar; agora são duas rodadas depois das 9h do IBGE, 9h17 e 10h37 de Brasília, mais a das 19h (Caio: *"não precisa de 4"*); antes, 01/12: a divulgação: uma página por pergunta para o Google e o X, o contador de visitas e o Sobre; o glossário ganhou a fórmula nos verbetes que o painel calcula: dez, mais o deflator do PIB, no balão e em `#glossario`, campos `formula` e `onde` em `glossario.py`; **falta o Caio olhar** a 390 e 1280 px; antes, 29/11: as emendas parlamentares: em Contas públicas › Receita e gasto, em Estados e a pergunta nova; as duas perguntas das estatais viraram uma; antes, o PNG da tabela sai a 1200 px com a letra ampliada e o rótulo quebrado em linhas, só com a nota curta; botão "Barras" nas tabelas só de número; agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta da tarifa zero; antes, a do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
+Última atualização: 09/12/2026 (quanto de juros se paga de fato e a pergunta "Metade da receita vai para os juros?", ver abaixo; antes, 06/12/2026: pobreza, desigualdade e IDH em Brasil no mundo e a lista de métricas com o tema em destaque, ver abaixo; antes, 06/12/2026: histórias nas partes dos Dados e "Ver como" nas tabelas, ver abaixo; antes, 04/12/2026: releitura das elasticidades da dívida, nota do BC de 30/11 com dados de out: DBGG do dólar 0,07→0,08 e da Selic 0,48→0,49, próxima leitura até 04/01/2027; antes, 03/12/2026: o ICEI da CNI, Índice de Confiança do Empresário Industrial, em Atividade › Indicadores do mês, atrás de "Indústria, varejo e serviços" (Caio: *"Pode incluir o CNI com citação, sem problemas"*; a CNI não publica termo de uso, então sem CSV nem PNG; **falta o Caio olhar** a 390 e 1280 px e, se quiser, escrever à CNI pedindo o aval para o download); o PMI da S&P ficou de fora, sem licença lida, e as outras opções estão em [PROPOSTAS](PROPOSTAS.md#pmi-e-antecedentes-da-indústria-sessão-de-03122026); antes, 02/12/2026: os horários do build: o GitHub pulou a rodada de 9h40 e o PIB do 3º tri, −0,4 %, ficou fora do ar; agora são duas rodadas depois das 9h do IBGE, 9h17 e 10h37 de Brasília, mais a das 19h (Caio: *"não precisa de 4"*); antes, 01/12: a divulgação: uma página por pergunta para o Google e o X, o contador de visitas e o Sobre; o glossário ganhou a fórmula nos verbetes que o painel calcula: dez, mais o deflator do PIB, no balão e em `#glossario`, campos `formula` e `onde` em `glossario.py`; **falta o Caio olhar** a 390 e 1280 px; antes, 29/11: as emendas parlamentares: em Contas públicas › Receita e gasto, em Estados e a pergunta nova; as duas perguntas das estatais viraram uma; antes, o PNG da tabela sai a 1200 px com a letra ampliada e o rótulo quebrado em linhas, só com a nota curta; botão "Barras" nas tabelas só de número; agregado de outros dados — mediana, média, soma, fatia — não leva mais "cálculo próprio" na fonte; CSV, PNG e Copiar também nas tabelas, na ordem dos gráficos, `web/src/tabela-export.ts`; antes, a pergunta da tarifa zero; antes, a do Simples, com o MEI contra a OCDE; o limite de isenção do consumo contra a OCDE; o tema escuro; isenções e subsídios: por função, benefício, tributo e os subsídios diretos; antes, as estatais uma a uma e por dentro). A sessão da nuvem de 15/11 fez tudo o que dava para fazer de
 fora do Brasil; uma segunda olhou todas as telas a 390 e 1280 px e a busca com 65 termos (o
 que ficou está no [PROPOSTAS](PROPOSTAS.md), "Achados da revisão das telas"). Depois entrou a
 Penn World Table (Demografia › Eficiência (PTF), com a PTF estendida até 2025 por conta nossa
@@ -21,44 +21,29 @@ a dica dos gráficos usa a unidade curta e o "Quanto rendeu" abre com CDI e dól
 escolhe o resto. Em Estados, o mapa e o ranking ganharam a lista do período (trimestre, ano
 ou mês) em treze métricas além do PIB; as que faltam estão no [PROPOSTAS](PROPOSTAS.md).
 
-**09/12/2026, juros pagos, não por competência** (Caio: *"parece que pagamos 40% de juros sobre
-a receita, mas não é verdade, algumas são rolagens, refinanciamentos. Mostre o quanto pagamos de
-verdade"*). O painel dividia os juros **por competência** do BC (SGS 4606: contam a correção
-monetária dos títulos, que só se paga no vencimento, em geral rolando) pela receita líquida:
-41 % em mai/2026. Agora a razão da tela é a dos **juros e encargos da dívida federal pagos no
-orçamento** (`fontes/tesouro_execucao_divida.py`, CSV da execução da dívida por natureza da
-despesa, Tesouro Transparente): **17 %** da receita, R$ 417 bi em 12 meses (3,2 % do PIB). Em
-Riscos › Custo, rolagem e crises: o cartão e o alerta `juros-sobre-receita` e o cartão
-`juros-em-reais` (que dizia "pagos" e era a competência do setor público inteiro; a série
-5045 saiu do catálogo) passaram ao pago; o gráfico traz as duas linhas ("Juros pagos" e "Com a
-correção da dívida"); tabela nova `juros-pagos-ano` (ano a ano: juros pagos, correção do
-principal, principal rolado, juros por competência e os dois sobre a receita), também na
-pergunta da dívida ("Quanto custa carregar"). Verbete "juros por competência"; no
-resultado nominal e nos juros de Contas públicas a tela diz "por competência". **Limites**: o
-arquivo é **semestral** (o de 10/08/2026 vai até mai/2026), então o pago chega a seis meses
-atrás e o último mês é descartado por incompleto; a correção só vem separada do principal de 2014
-em diante; fica de fora a cobertura do resultado negativo do BC (R$ 222 bi de principal em 2025);
-o pago inclui o que o Tesouro paga ao BC pelos títulos da carteira dele (~R$ 93 bi em 2024).
-Testes e build de Riscos e Contas públicas rodados; **falta o Caio olhar** a 390 e 1280 px (a
-tabela nova tem 8 colunas) e decidir se o alerta, que antes olhava os 41 %, deve seguir o pago.
-
-**09/12/2026, o pago até o mês corrente** (Caio: *"tem como fazer estimativa pra deixar o valor
-atualizado? [...] metodologicamente correta"*). O orçamento da dívida é semestral (vai a
-mai/2026); a receita chega a out/2026. `divida.estimar_o_pago`: o pago de 12 meses do último
-dado, parado, sobre a receita de 12 meses de cada mês novo; em out/2026, **16 % (14 a 20)**. **O que
-foi testado** (origens de 2011 em diante, horizontes de 1 a 12 meses): escalar pelos juros por
-competência e repetir o padrão sazonal do pago erram **mais** que manter o último (a 5 meses, erro
-médio de 2,5 e 2,1 pp da receita contra 1,7): a competência não diz nada do pago que o último dado
-não diga, e por isso ela não entra. **A faixa** é o 10º ao 90º percentil do erro desse método
-nas datas passadas; calibrada só até 2020 ela cobriu só 54 % a 67 % dos erros de 2021 em diante
-(juro alto, pagamento irregular), então vale a mais larga entre a amostra toda e a recente. **No
-gráfico, só um ponto** (out/2026) com a barra de erro, sem linha: ligado ao último pago, ele
-desenhava uma queda que vem só da receita crescendo, num método que subestima o pago. No cartão, só a estimativa no detalhe: o valor e a data do cartão e o
-alerta seguem o oficial. A estimativa tem viés para baixo (mediana do erro −0,7 pp a 5 meses: o
-pago sobe com a Selic) que a faixa já mostra e a linha não corrige. **Cai sozinha** quando o
-Tesouro publicar a edição nova. **Testadas e fora** (09/12/2026, em [PROPOSTAS](PROPOSTAS.md#juros-pagos-estimativa-testada-e-fora)):
-a correção do viés e o pago pelos cupons não erram menos fora da amostra. **Falta o Caio olhar** o ponto e
-a barra a 390 e 1280 px.
+**09/12/2026, quanto de juros se paga de fato** (Caio: *"eles acham que quase metade da receita
+vai pra pagamento de juros, mas quase tudo é rolado [...] adicione uma pergunta na tela
+explicando direito essa confusão"*). Três números, todos em Riscos › Custo, rolagem e crises:
+**acumulados** (juros por competência do BC, SGS 4606, sobre a receita líquida: 41 % em
+mai/2026, 44 % em out/2026), **pagos no ano** (juros **mais correção** do orçamento da dívida
+federal, `fontes/tesouro_execucao_divida.py`: 32 %, R$ 771 bi em 12 meses até mai/2026) e
+**com que dinheiro** (a execução por fonte de recursos: 90 % com títulos novos em 2025, 56 % em
+2020, quando o lucro do BC pagou parte; o superávit primário do Governo Central cobriu 0 % em
+todos os anos desde 2019, menos 2022, 8 %). Pergunta nova **"Metade da receita vai para os
+juros?"** (`juros-receita`), no tema Preços e juros, porque Governo está cheio (seis); se
+preferir lá, sai uma de Governo (a da tarifa zero, que mora em Impostos nos Dados, seria a
+candidata). **Correção do dia**: a primeira versão de hoje mostrava só a linha "juros" do
+orçamento (17 %), mas a fronteira entre juros e correção é convenção contábil e mudou em 2024:
+até 2023 o cupom da NTN-B ia inteiro para juros; de 2024, parte dele vai para a correção (fev/2024:
+20,4 de juros e 25,4 de correção, contra 45,1 de cupom calculado do estoque por título). A
+correção é o IPCA da NTN-B e a Selic da LFT: juro de verdade, e por isso o pago é a soma
+(`riscos.pagos_no_mes`, de 2014, quando a correção passa a vir separada). **Sem estimativa** do
+meio-tempo: o orçamento é semestral (vai a mai/2026) e nenhum método testado errou menos que
+repetir o último dado (PROPOSTAS, "Juros pagos: estimativa, testada e fora"). **A fonte 1400**
+("pagamento da dívida pública mobiliária federal", R$ 59 bi em 2025) ficou fora dos títulos
+novos, porque o nome não diz a origem: se for de títulos, 2025 vai a ~98 %. Testes e build de
+Riscos e Contas públicas rodados; **falta o Caio olhar** a pergunta e a tabela (8 colunas) a 390
+e 1280 px.
 
 **06/12/2026, pobreza até 2026 em Brasil no mundo** (Caio: *"Opção 1) e 4), Nowcast entra na
 tela"*). A pobreza extrema e a de US$ 8,30 passaram da tabela dos WDI (só anos de pesquisa, o

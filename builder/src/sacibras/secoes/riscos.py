@@ -40,6 +40,7 @@ from sacibras.fontes import (
     tesouro_rtn,
 )
 from sacibras.modelos import divida, risco
+from sacibras.rede import FonteForaDoArError
 from sacibras.schema import (
     Alerta,
     Cartao,
@@ -1942,106 +1943,145 @@ def _elasticidades() -> Bloco:
 ANOS_DA_TABELA_DE_JUROS = 7
 
 
+def pagos_no_mes(caixa: dict[str, list[Ponto]]) -> list[Ponto]:
+    """Juros mais correção que o orçamento pagou, mês a mês (R$ milhões), só onde a correção
+    vem separada do principal (2014 em diante).
+
+    Os dois juntos porque a fronteira entre eles é convenção contábil: a correção é o IPCA da
+    NTN-B e a Selic da LFT, e de 2024 em diante o Tesouro lança parte do cupom da NTN-B como
+    correção (fev/2024: 20,4 de juros e 25,4 de correção, contra 45,1 de cupom calculado; até
+    2023 o cupom ia inteiro para juros). Conferido em 09/12/2026 contra o estoque por título."""
+    correcao = dict(caixa["correcao"])
+    return [(d, v + correcao[d]) for d, v in caixa["juros"] if d in correcao]
+
+
 def tabela_de_juros(
     caixa: dict[str, list[Ponto]],
     competencia: list[Ponto],
     receita: list[Ponto],
+    primario: list[Ponto],
+    por_fonte: dict[int, tuple[float, float]],
     fonte: str,
 ) -> Tabela | None:
-    """O que a União paga de juros, ano a ano: o que sai em caixa (orçamento) e o que o BC
-    conta por competência. Cada coluna é a soma de 12 meses até dezembro e, no fim, até o mês
-    mais novo do orçamento; R$ milhões nas entradas, R$ bilhões na tabela."""
-    juros = divida.soma_de_12_meses(caixa["juros"])
-    if not juros:
+    """Juros pagos, acumulados e com que dinheiro, ano a ano. Cada coluna é a soma de 12 meses
+    até dezembro e, no fim, até o mês mais novo do orçamento; entradas em R$ milhões."""
+    pagos = dict(divida.soma_de_12_meses(pagos_no_mes(caixa)))
+    if not pagos:
         return None
+    juros = dict(divida.soma_de_12_meses(caixa["juros"]))
     correcao = dict(divida.soma_de_12_meses(caixa["correcao"]))
     rolado = dict(divida.soma_de_12_meses(caixa["rolado"]))
     comp = dict(divida.soma_de_12_meses(competencia))
     rec = dict(divida.soma_de_12_meses(receita))
-    pago = dict(juros)
-    ultimo = juros[-1][0]
-    datas = [d for d in sorted(pago) if d.month == 12 and d != ultimo][-ANOS_DA_TABELA_DE_JUROS:]
+    prim = dict(divida.soma_de_12_meses(primario))
+    ultimo = max(pagos)
+    datas = [d for d in sorted(pagos) if d.month == 12 and d != ultimo][-ANOS_DA_TABELA_DE_JUROS:]
     if ultimo.month != 12:
         datas.append(ultimo)
-    # Só as datas em que as cinco somas existem.
-    datas = [d for d in datas if all(d in m for m in (correcao, rolado, comp, rec))]
+    datas = [d for d in datas if all(d in m for m in (juros, correcao, rolado, comp, rec, prim))]
     if not datas:
         return None
 
     def bi(mapa: dict[date, float]) -> list[float | None]:
         return [round(mapa[d] / 1000, 1) for d in datas]
 
-    def pct(mapa: dict[date, float]) -> list[float | None]:
+    def sobre_receita(mapa: dict[date, float]) -> list[float | None]:
         return [round(mapa[d] / rec[d] * 100, 1) for d in datas]
 
-    reais, taxa = "R$ bilhões", "% da receita"
+    def com_titulos(d: date) -> float | None:
+        # A fonte é anual: só nos anos fechados.
+        total, titulos = por_fonte.get(d.year, (0.0, 0.0))
+        return round(titulos / total * 100, 0) if d.month == 12 and total else None
+
+    def com_primario(d: date) -> float:
+        return round(max(0.0, min(100.0, prim[d] / pagos[d] * 100)), 0)
+
+    reais, taxa, parte = "R$ bilhões", "% da receita", "% do pago"
     return Tabela(
         id="juros-pagos-ano",
-        titulo="Juros pagos e juros por competência",
+        titulo="Juros pagos, acumulados e com que dinheiro",
         colunas=[
             str(d.year) if d.month == 12 else f"12 meses até {periodo(d, 'M')}" for d in datas
         ],
         linhas=[
-            LinhaTabela(rotulo="Juros pagos", valores=bi(pago), unidade=reais, casas=0),
-            LinhaTabela(rotulo="Juros pagos ÷ receita", valores=pct(pago), unidade=taxa),
+            LinhaTabela(rotulo="Juros pagos", valores=bi(pagos), unidade=reais, casas=0),
+            LinhaTabela(rotulo="Pagos ÷ receita", valores=sobre_receita(pagos), unidade=taxa),
             LinhaTabela(
-                rotulo="Correção do principal", valores=bi(correcao), unidade=reais, casas=0
+                rotulo="Acumulados (competência) ÷ receita",
+                valores=sobre_receita(comp),
+                unidade=taxa,
+            ),
+            LinhaTabela(
+                rotulo="Pagos com títulos novos",
+                valores=[com_titulos(d) for d in datas],
+                unidade=parte,
+                casas=0,
+            ),
+            LinhaTabela(
+                rotulo="Pagos com o superávit primário",
+                valores=[com_primario(d) for d in datas],
+                unidade=parte,
+                casas=0,
+            ),
+            LinhaTabela(rotulo="Juros, no orçamento", valores=bi(juros), unidade=reais, casas=0),
+            LinhaTabela(
+                rotulo="Correção, no orçamento", valores=bi(correcao), unidade=reais, casas=0
             ),
             LinhaTabela(rotulo="Principal rolado", valores=bi(rolado), unidade=reais, casas=0),
-            LinhaTabela(rotulo="Juros por competência", valores=bi(comp), unidade=reais, casas=0),
-            LinhaTabela(rotulo="Competência ÷ receita", valores=pct(comp), unidade=taxa),
         ],
         fonte=fonte,
-        # Pagos: o orçamento da dívida federal, com o que se paga ao BC pelos títulos dele
-        # (fora a cobertura do resultado do BC). A competência é líquida do que a União
-        # recebe de juros e não fecha com a soma das linhas de cima.
+        # Títulos novos: a fonte de recursos que o Tesouro carimbou no pagamento (anual).
+        # Superávit primário: o do Governo Central no ano, até o tamanho do pago; com déficit,
+        # zero. A competência é líquida do que a União recebe de juros.
         nota=(
-            "Juros pagos: o orçamento da dívida federal. A competência (BC) conta também a "
-            "correção do principal, que se paga no vencimento, em geral rolando a dívida."
+            "Pagos: juros e correção do orçamento da dívida federal (de 2024, parte do cupom "
+            "vai para a correção). Principal rolado é a dívida que vence trocada por nova."
         ),
     )
 
 
 def _juros_sobre_receita(ctx: Contexto) -> Bloco:
-    """Os juros da União sobre a receita, pagos em caixa e por competência.
+    """Os juros da União sobre a receita: os pagos no ano e os acumulados (competência).
 
-    Correção de 09/12/2026 (Caio: o painel parecia dizer que a União paga 40 % da receita
-    em juros, e boa parte era correção monetária, paga rolando a dívida). A razão da tela
-    passou a ser o que o orçamento paga de juros e encargos da dívida federal (execução
-    orçamentária do Tesouro, `tesouro_execucao_divida`); os juros por competência do BC
-    (SGS 4606, Governo Federal e Banco Central, líquidos do que se recebe) seguem em outra
-    linha do gráfico. Receita: a líquida do Governo Central no RTN (a total menos as
-    transferências a estados e municípios). O orçamento só chega a um mês de até seis meses
-    atrás (atualização semestral)."""
+    Caio, 09/12/2026: *"eles acham que quase metade da receita vai pra pagamento de juros, mas
+    quase tudo é rolado"*. Pagos: juros e correção do orçamento da dívida federal
+    (`pagos_no_mes`); acumulados: os juros por competência do BC (SGS 4606, Governo Federal e
+    Banco Central, líquidos do que se recebe), que contam o que rendeu e ainda não venceu.
+    Receita: a líquida do Governo Central no RTN. O orçamento é semestral (chega a seis meses
+    atrás) e não há estimativa do meio-tempo: testada e fora (PROPOSTAS, 09/12/2026)."""
     competencia_mes = ctx.sgs("NFSP_JUROS_GC_MES", HIST)
     rtn = tesouro_rtn.serie_historica()
     caixa = tesouro_execucao_divida.serie_historica()
-    pagos = divida.juros_sobre_receita(caixa["juros"], rtn["receita_liquida"])
-    por_competencia = divida.juros_sobre_receita(competencia_mes, rtn["receita_liquida"])
-    if not pagos or not por_competencia:
+    pagos_mes = pagos_no_mes(caixa)
+    pagos = divida.juros_sobre_receita(pagos_mes, rtn["receita_liquida"])
+    acumulados = divida.juros_sobre_receita(competencia_mes, rtn["receita_liquida"])
+    if not pagos or not acumulados:
         return Bloco()
+    try:
+        por_fonte = tesouro_execucao_divida.por_fonte()
+    except FonteForaDoArError as erro:
+        print(f"    riscos: sem a execução da dívida por fonte ({str(erro)[:80]})")
+        por_fonte = {}
     fonte = (
-        f"{tesouro_execucao_divida.FONTE}; {ctx.fonte_sgs('NFSP_JUROS_GC_MES')}; Tesouro "
-        "Nacional, Resultado do Tesouro Nacional (tabela 1.1, receita líquida); cálculo próprio"
+        f"{tesouro_execucao_divida.FONTE}; {tesouro_execucao_divida.FONTE_POR_FONTE}; "
+        f"{ctx.fonte_sgs('NFSP_JUROS_GC_MES')}; Tesouro Nacional, Resultado do Tesouro "
+        "Nacional (tabela 1.1, receita líquida e primário); cálculo próprio"
     )
     quando = pagos[-1][0]
-    na_data = dict(por_competencia).get(quando)
-    detalhe = f"com a correção da dívida: {br(na_data, 0)} %" if na_data is not None else ""
-    # O orçamento chega com seis meses de atraso; a receita, não (`divida.estimar_o_pago`).
-    estimativa = divida.estimar_o_pago(
-        dict(divida.soma_de_12_meses(caixa["juros"])),
-        dict(divida.soma_de_12_meses(rtn["receita_liquida"])),
-    )
-    if estimativa:
-        d, v, baixo, alto = estimativa[-1]
-        detalhe = f"estimativa {periodo(d, 'M')}: {br(v, 0)} % ({br(baixo, 0)} a {br(alto, 0)})"
-    inicio = date(2009, 12, 1)  # o orçamento da dívida só vem de 2009 (e o 12 meses, de dez/2009)
-    em_reais = contas.escalar(divida.soma_de_12_meses(caixa["juros"]), 1 / 1000)
-    pib = dict(ctx.sgs("PIB_12M", HIST))
-    # R$ bilhões do orçamento contra o PIB do SGS, em R$ milhões.
-    no_pib = (
-        f"{br(em_reais[-1][1] * 1000 / pib[quando] * 100, 1)} % do PIB" if pib.get(quando) else ""
-    )
+    na_data = dict(acumulados).get(quando)
+    detalhe = f"acumulados (competência): {br(na_data, 0)} %" if na_data is not None else ""
+    em_reais = contas.escalar(divida.soma_de_12_meses(pagos_mes), 1 / 1000)
+    fechados = [
+        a
+        for a, (total, _) in por_fonte.items()
+        if total and (a < quando.year or (a == quando.year and quando.month == 12))
+    ]
+    if fechados:
+        total, titulos = por_fonte[max(fechados)]
+        com_titulos = f"{br(titulos / total * 100, 0)} % com títulos novos em {max(fechados)}"
+    else:
+        com_titulos = ""
+    inicio = date(2014, 12, 1)  # a correção só vem separada de 2014
     bloco = Bloco()
     bloco.cartoes += [
         cartao(
@@ -2064,8 +2104,8 @@ def _juros_sobre_receita(ctx: Contexto) -> Bloco:
             unidade="R$ bilhões",
             periodicidade="M",
             casas=0,
-            detalhe=no_pib,
-            fonte=tesouro_execucao_divida.FONTE,
+            detalhe=com_titulos,
+            fonte=f"{tesouro_execucao_divida.FONTE}; {tesouro_execucao_divida.FONTE_POR_FONTE}",
             secao="riscos",
             mini=120,
         ),
@@ -2075,60 +2115,25 @@ def _juros_sobre_receita(ctx: Contexto) -> Bloco:
             "juros-sobre-receita",
             "Quanto da receita da União vai para os juros",
             [
-                serie("pagos", "Juros pagos", pagos, desde=inicio),
-                serie("competencia", "Com a correção da dívida", por_competencia, desde=inicio),
-                *(
-                    [
-                        serie(
-                            "estimativa",
-                            "Estimativa do pago",
-                            # Só o mês mais novo: uma linha do último pago até ele cairia
-                            # só porque a receita cresce, e o método subestima o pago.
-                            [(estimativa[-1][0], estimativa[-1][1])],
-                            papel="previsao",
-                        )
-                    ]
-                    if estimativa
-                    else []
-                ),
+                serie("pagos", "Pagos no ano", pagos, desde=inicio),
+                serie("acumulados", "Acumulados (competência)", acumulados, desde=inicio),
             ],
-            intervalos=(
-                [
-                    Intervalo(
-                        nome="Faixa de erro",
-                        serie="estimativa",
-                        pontos=[
-                            (
-                                estimativa[-1][0],
-                                round(estimativa[-1][2], 2),
-                                round(estimativa[-1][3], 2),
-                            )
-                        ],
-                    )
-                ]
-                if estimativa
-                else []
-            ),
             unidade="% da receita líquida",
             casas=0,
             periodicidade="M",
             fonte=fonte,
-            # Pagos: juros e encargos da dívida federal no orçamento, 12 meses ÷ receita
-            # líquida do Governo Central. A outra linha é o juro por competência do BC, que
-            # soma a correção monetária da dívida: ela só se paga no vencimento e quase
-            # sempre se rola com título novo. As agências olham o juro pago.
+            # Pagos: juros e correção do orçamento, 12 meses ÷ receita líquida do Governo
+            # Central. Acumulados: o que a dívida rendeu, pago ou não; a diferença se paga quando
+            # os títulos vencem (LTN e LFT só pagam no vencimento).
             nota=(
-                "Pagos: juros e encargos da dívida federal; a outra linha soma a correção "
-                "monetária. O ponto é estimativa nossa (o último pago sobre a receita de hoje, "
-                "que tende a ficar abaixo do pago); a barra é o erro do método desde 2011."
-                if estimativa
-                else "Pagos: juros e encargos da dívida federal no orçamento. A outra linha "
-                "soma a correção monetária, que só se paga no vencimento, em geral com título "
-                "novo."
+                "Pagos: juros e correção que o orçamento da dívida federal pagou em 12 meses. "
+                "Acumulados: o que os juros renderam, pagos ou não; o resto sai no vencimento."
             ),
         )
     )
-    tabela = tabela_de_juros(caixa, competencia_mes, rtn["receita_liquida"], fonte)
+    tabela = tabela_de_juros(
+        caixa, competencia_mes, rtn["receita_liquida"], rtn["primario"], por_fonte, fonte
+    )
     if tabela:
         bloco.tabelas.append(tabela)
     bloco.alertas.append(

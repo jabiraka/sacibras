@@ -145,3 +145,65 @@ def endereco_do_csv() -> str:
 
 def serie_historica() -> dict[str, list[Ponto]]:
     return ler(baixar(endereco_do_csv(), validade=24 * 3600, tempo_limite=180))
+
+
+# --------------------------------------------------------------- com que dinheiro se pagou
+#
+# Conjunto irmão, por fonte de recursos: o mesmo pagamento, com a fonte que o Tesouro carimbou
+# (anual, "Saldo Atual" do exercício, em R$). Lido em 09/12/2026. Fontes de títulos novos:
+# "títulos de responsabilidade do TN" (até 2022), "refinanciamento da dívida pública federal" e
+# "demais aplicações de recursos de títulos do TN" (de 2023). As outras: o resultado do Banco
+# Central, retorno de empréstimos e, de 2023, a fonte 1400 ("pagamento da dívida pública
+# mobiliária federal"), cuja origem o nome não diz: fica do lado de fora dos títulos.
+CONJUNTO_FONTE = "execucao-orcamentaria-e-financeira-da-divida-publica-federal-por-fonte"
+FONTE_POR_FONTE = (
+    "Tesouro Nacional, Execução orçamentária e financeira da dívida pública federal por fonte "
+    "de recursos"
+)
+
+
+def _de_titulos(fonte: str) -> bool:
+    nome = _normalizar(fonte)
+    return "tit" in nome or "refinanc" in nome
+
+
+def ler_por_fonte(conteudo: bytes) -> dict[int, tuple[float, float]]:
+    """{ano: (juros + correção pagos, dos quais com dinheiro de títulos novos)}, R$ milhões.
+
+    Sem o principal (o resto do grupo 6) e sem a cobertura do resultado do BC."""
+    linhas = list(csv.reader(io.StringIO(conteudo.decode("cp1252")), delimiter=";"))
+    if not linhas:
+        raise ArquivoMudouError("execução da dívida por fonte: arquivo vazio")
+    cabecalho = [_normalizar(c) for c in linhas[0]]
+    try:
+        i_ano = cabecalho.index("exercicio")
+        i_mov = cabecalho.index("movimentacao financeira")
+        i_nome = cabecalho.index("natureza despesa detalhada nome")
+        i_fonte = cabecalho.index("fonte recursos nome")
+        i_valor = cabecalho.index("saldo atual")
+    except ValueError as erro:
+        raise ArquivoMudouError(f"execução por fonte: coluna que sumiu ({erro})") from erro
+    soma: dict[int, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    for linha in linhas[1:]:
+        if len(linha) <= i_valor or not linha[i_ano].strip().isdigit():
+            continue
+        ano = int(linha[i_ano])
+        categoria = _categoria(linha[i_mov], linha[i_nome])
+        if categoria not in ("juros", "correcao") or (
+            categoria == "correcao" and ano < PRIMEIRO_ANO_DA_CORRECAO
+        ):
+            continue
+        valor = _numero(linha[i_valor]) / 1e6
+        soma[ano][0] += valor
+        if _de_titulos(linha[i_fonte]):
+            soma[ano][1] += valor
+    return {a: (v[0], v[1]) for a, v in sorted(soma.items()) if a >= PRIMEIRO_ANO_DA_CORRECAO}
+
+
+def por_fonte() -> dict[int, tuple[float, float]]:
+    dados = baixar_json(CKAN, params={"id": CONJUNTO_FONTE}, validade=6 * 3600, tempo_limite=180)
+    csvs = [r for r in dados["result"]["resources"] if str(r.get("format", "")).lower() == "csv"]
+    if not csvs:
+        raise FonteForaDoArError(f"execução por fonte: nenhum CSV em {CONJUNTO_FONTE}")
+    mais_novo = max(csvs, key=lambda r: str(r.get("last_modified") or r.get("created") or ""))
+    return ler_por_fonte(baixar(str(mais_novo["url"]), validade=24 * 3600, tempo_limite=180))
