@@ -5,12 +5,20 @@ virar código; o que fica pronto sai (a história está no git e no
 [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md) da época). A ordem do que fazer agora fica no
 [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md).
 
-Última atualização: 03/12/2026 (o ICEI da CNI e o que ficou do PMI; antes, 29/11, as emendas parlamentares; antes, 20/11, os indicadores clássicos que ficaram em espera).
+Última atualização: 09/12/2026 (o imposto por faixa de renda, desenho em [PROPOSTA-IMPOSTO-POR-RENDA](PROPOSTA-IMPOSTO-POR-RENDA.md); antes, 03/12/2026: o ICEI da CNI e o que ficou do PMI; antes, 29/11, as emendas parlamentares; antes, 20/11, os indicadores clássicos que ficaram em espera).
 Na primeira sessão da nuvem de 15/11 entrou quase tudo o que estava aqui (PIB pela oferta e demanda privada, ciclos da Selic alinhados, riscos de mercado, dívida
 e jurídicos, estados com CAPAG, limites, previdência, exportações, RRF/Propag e capitais,
 séries novas em mercados, mundo, setor externo, trabalho, pobreza, demografia e impostos,
 busca, tradução e acabamento). Abaixo, só o que ficou: o que depende do PC está marcado e
 repetido no PROXIMOS-PASSOS.
+
+## Imposto por faixa de renda (Caio, 09/12/2026)
+
+Pergunta do Caio: *"Temos uma métrica de quem paga mais imposto pela faixa de renda?"*. Só o IR
+de quem declara (`quem-paga-irpf`). Ninguém publica com regularidade a soma de todos os
+tributos por renda, então o desenho é uma conta nossa: POF 2024-2025 (microdados saíram em
+27/11/2026), alíquota por produto da TRU do IBGE e ajuste à arrecadação da OCDE. Está em
+[PROPOSTA-IMPOSTO-POR-RENDA](PROPOSTA-IMPOSTO-POR-RENDA.md). Espera as decisões A a D do Caio.
 
 ## Emendas parlamentares (Caio, 29/11/2026)
 
