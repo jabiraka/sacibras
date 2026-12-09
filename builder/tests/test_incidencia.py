@@ -63,6 +63,16 @@ def test_a_faixa_contem_a_conta_central() -> None:
     fx = incidencia.faixa(familias, {"A201": 10.0})
     for d, inf, sup in zip(central, fx.inferior, fx.superior, strict=True):
         assert inf <= d.total <= sup
+    for d, inf, sup in zip(central, fx.inferior_bi, fx.superior_bi, strict=True):
+        assert inf <= d.total_bi <= sup
+
+
+def test_os_reais_dos_decimos_somam_o_que_a_pof_capta() -> None:
+    familias = _familias()
+    d = incidencia.decimos(familias, {"A201": 10.0})
+    pais = incidencia.anual_bi(familias, {"A201": 10.0})
+    for b in incidencia.BLOCOS:
+        assert sum(x.bi_ano[b] for x in d) == pytest.approx(pais[b])
 
 
 def test_percentil() -> None:
@@ -137,6 +147,12 @@ def test_o_resultado_tem_as_duas_pofs_e_os_dez_decimos() -> None:
             total = sum(d["em_renda"].values())
             assert d["faixa"][0] - 0.01 <= total <= d["faixa"][1] + 0.01
             assert d["total_sem_patronal"] <= total
+            reais = sum(d["bi_ano"].values())
+            assert d["faixa_bi"][0] - 0.2 <= reais <= d["faixa_bi"][1] + 0.2
+        # Os décimos somam o que a POF capta (a conferência), a menos do arredondamento.
+        soma = sum(sum(d["bi_ano"].values()) for d in e["decimos"])
+        capta = sum(c["pof"] for c in e["conferencia"].values())
+        assert soma == pytest.approx(capta, rel=0.01)
 
 
 def test_o_consumo_pesa_mais_embaixo_e_o_ir_em_cima() -> None:
@@ -164,6 +180,7 @@ def test_a_peca_da_tela() -> None:
     assert g.intervalos and len(g.intervalos[0].pontos) == 10
     assert g.variantes[0].rotulo.endswith("% da renda")
     assert all(v.intervalos for v in g.variantes)
+    assert any(v.unidade.startswith("R$ bilhões") for v in g.variantes)
     assert len(cartoes[0].detalhe) <= 60
     assert "cálculo próprio" in g.fonte
     assert len(tabelas[0].visoes) == 2

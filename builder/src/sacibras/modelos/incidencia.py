@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
@@ -60,6 +60,8 @@ class Decimo:
     """{bloco: % da renda bruta (com o INSS do patrão, quando ele entra)}."""
     em_gasto: dict[str, float]
     """{bloco: % do gasto de consumo}."""
+    bi_ano: dict[str, float] = field(default_factory=dict)
+    """{bloco: R$ bi por ano}, o que a POF capta do décimo (a preços da POF)."""
 
     @property
     def total(self) -> float:
@@ -68,6 +70,10 @@ class Decimo:
     @property
     def total_gasto(self) -> float:
         return sum(self.em_gasto.values())
+
+    @property
+    def total_bi(self) -> float:
+        return sum(self.bi_ano.values())
 
 
 def aliquotas_dos_grupos(
@@ -131,6 +137,7 @@ def decimos(
                 s["_renda_obs"] / s["_pessoas"] if s["_pessoas"] else 0.0,
                 {b: s[b] / s["_renda"] * 100 if s["_renda"] else 0.0 for b in BLOCOS},
                 {b: s[b] / s["_gasto"] * 100 if s["_gasto"] else 0.0 for b in BLOCOS},
+                {b: s[b] * 12 / 1e9 for b in BLOCOS},
             )
         )
     return saida
@@ -161,6 +168,9 @@ class Faixa:
     """% da renda, por décimo."""
     inferior_gasto: list[float]
     superior_gasto: list[float]
+    inferior_bi: list[float] = field(default_factory=list)
+    superior_bi: list[float] = field(default_factory=list)
+    """R$ bi por ano, por décimo."""
 
 
 def faixa(
@@ -174,20 +184,25 @@ def faixa(
     por_replica: list[list[Decimo]] = []
     for r in range(n):
         por_replica.append(decimos(familias, aliquotas, patronal, peso=_replica(r)))
-    inf, sup, inf_g, sup_g = [], [], [], []
+    inf, sup, inf_g, sup_g, inf_b, sup_b = [], [], [], [], [], []
     for d in range(DECIMOS):
         renda = [central[d].total, sem[d].total]
         gasto = [central[d].total_gasto, sem[d].total_gasto]
+        reais = [central[d].total_bi, sem[d].total_bi]
         if por_replica:
             totais = [x[d].total for x in por_replica]
             totais_g = [x[d].total_gasto for x in por_replica]
+            totais_b = [x[d].total_bi for x in por_replica]
             renda += [percentil(totais, 5), percentil(totais, 95)]
             gasto += [percentil(totais_g, 5), percentil(totais_g, 95)]
+            reais += [percentil(totais_b, 5), percentil(totais_b, 95)]
         inf.append(min(renda))
         sup.append(max(renda))
         inf_g.append(min(gasto))
         sup_g.append(max(gasto))
-    return Faixa(inf, sup, inf_g, sup_g)
+        inf_b.append(min(reais))
+        sup_b.append(max(reais))
+    return Faixa(inf, sup, inf_g, sup_g, inf_b, sup_b)
 
 
 def anual_bi(familias: Sequence[Familia], aliquotas: dict[str, float]) -> dict[str, float]:
@@ -292,8 +307,11 @@ def gerar(pasta: Path, anos: Sequence[int] = (2024, 2017)) -> dict[str, object]:
                         "renda_por_pessoa": round(d.renda_por_pessoa),
                         "em_renda": {b: round(v, 2) for b, v in d.em_renda.items()},
                         "em_gasto": {b: round(v, 2) for b, v in d.em_gasto.items()},
+                        "pessoas_mi": round(d.pessoas / 1e6, 2),
+                        "bi_ano": {b: round(v, 1) for b, v in d.bi_ano.items()},
                         "total_sem_patronal": round(s.total, 2),
                         "faixa": [round(fx.inferior[i], 2), round(fx.superior[i], 2)],
+                        "faixa_bi": [round(fx.inferior_bi[i], 1), round(fx.superior_bi[i], 1)],
                         "faixa_gasto": [
                             round(fx.inferior_gasto[i], 2),
                             round(fx.superior_gasto[i], 2),

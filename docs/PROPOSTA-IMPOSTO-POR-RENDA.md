@@ -257,6 +257,14 @@ por `sacibras pof`); B Dados, com "cálculo próprio"; C `imposto-lucro` atrás 
 2017-18: 28,2; 24,0; 22,4; 21,8; 22,3; 21,4; 21,5; 22,2; 22,3; 20,8. Em % do gasto a curva
 sobe (17 % embaixo, 43 % no topo): a diferença é a da 4.8.
 
+**Em reais** (Caio, mesmo dia: *"também mostre o total arrecadado, ou uma estimativa do
+total arrecadado de cada faixa"*): cada décimo leva o imposto em R$ bi por ano, por bloco, com
+a faixa (as mesmas réplicas e o cenário sem o INSS do patrão), na lista "Ver" e em duas colunas
+da tabela (R$ bi e fatia do total). É o que a POF capta, a preços da POF: soma R$ 1,93 tri em
+2024-25, 77 % do que se arrecada nesses tributos (OCDE). Os 10 % mais ricos pagam 40 % do
+imposto (R$ 774 bi) e os 10 % mais pobres, 1,7 % (R$ 33 bi); em 2017-18, 41 % e 1,5 %. Não se
+escala ao total arrecadado, pelo mesmo motivo do item 1.
+
 **Na tela**: Impostos › Carga tributária e quem paga (cartão `imposto-decimos`, gráfico
 `imposto-por-decimo` com "Ver" 2024-25 % da renda, % do gasto e 2017-18, tabela
 `quem-paga-decimos`) e o bloco 2 da pergunta "Para onde vai o imposto, e quem paga?".

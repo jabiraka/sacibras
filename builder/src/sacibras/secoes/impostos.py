@@ -1854,9 +1854,19 @@ def _por_decimo(ctx: Contexto) -> Pecas:
         "da renda pesa mais ali."
     )
     primeiro, ultimo = nova["decimos"][0], nova["decimos"][-1]
+    soma_bi = sum(sum(d["bi_ano"].values()) for d in nova["decimos"])
+    conf = nova["conferencia"]
+    capta = soma_bi / sum(c["arrecadado"] for c in conf.values()) * 100
+    nota_bi = (
+        f"Soma R$ {br(soma_bi / 1000, 1)} tri por ano, {br(capta, 0)} % do que se arrecada "
+        "nesses tributos (OCDE): o resto, sobretudo o INSS do patrão, a POF não vê."
+    )
 
     def total(d: dict[str, Any]) -> float:
         return float(sum(d["em_renda"].values()))
+
+    def fatia(d: dict[str, Any]) -> float:
+        return float(sum(d["bi_ano"].values())) / soma_bi * 100
 
     g = grafico(
         "imposto-por-decimo",
@@ -1878,6 +1888,15 @@ def _por_decimo(ctx: Contexto) -> Pecas:
     )
     outras = [
         variante(
+            "reais",
+            f"{nova['nome'][4:]}, R$ bi por ano",
+            "Imposto por décimo de renda",
+            series(nova, "bi_ano"),
+            unidade="R$ bilhões, por ano",
+            periodicidade="M",
+            nota=nota_bi,
+        ).model_copy(update={"intervalos": barras(nova, "faixa_bi")}),
+        variante(
             "gasto",
             f"{nova['nome'][4:]}, % do gasto",
             "Imposto por décimo de renda",
@@ -1885,7 +1904,7 @@ def _por_decimo(ctx: Contexto) -> Pecas:
             unidade="% do gasto",
             periodicidade="M",
             nota=nota_gasto,
-        ).model_copy(update={"intervalos": barras(nova, "faixa_gasto")})
+        ).model_copy(update={"intervalos": barras(nova, "faixa_gasto")}),
     ]
     for e in antigas:
         outras.append(
@@ -1923,9 +1942,12 @@ def _por_decimo(ctx: Contexto) -> Pecas:
         "total, %",
         "faixa, de",
         "faixa, até",
+        "imposto, R$ bi/ano",
+        "fatia do imposto, %",
     ]
 
     def linhas(e: dict[str, Any]) -> list[LinhaTabela]:
+        soma = sum(sum(d["bi_ano"].values()) for d in e["decimos"])
         return [
             LinhaTabela(
                 rotulo=rotulo,
@@ -1935,6 +1957,8 @@ def _por_decimo(ctx: Contexto) -> Pecas:
                     round(sum(d["em_renda"].values()), 1),
                     round(d["faixa"][0], 1),
                     round(d["faixa"][1], 1),
+                    round(sum(d["bi_ano"].values())),
+                    round(sum(d["bi_ano"].values()) / soma * 100, 1),
                 ],
                 unidade="",
                 casas=1,
@@ -1945,18 +1969,18 @@ def _por_decimo(ctx: Contexto) -> Pecas:
     tabela = Tabela(
         id="quem-paga-decimos",
         titulo="Imposto por décimo de renda, todos os tributos",
-        subtitulo=f"{nova['nome']}; em % da renda bruta",
+        subtitulo=f"{nova['nome']}; % da renda bruta e R$ bi por ano",
         colunas=colunas,
         linhas=linhas(nova),
         fonte=fonte,
         nota=(
-            "Renda por pessoa da própria POF, em reais corrigidos pelo IBGE. "
-            "A POF quase não vê o 1 % mais rico."
+            "Renda e imposto em reais da própria POF, corrigidos pelo IBGE; o imposto em reais "
+            "é o que a POF capta. A POF quase não vê o 1 % mais rico."
         ),
         visoes=[
             VisaoTabela(
                 rotulo=e["nome"],
-                subtitulo=f"{e['nome']}; em % da renda bruta",
+                subtitulo=f"{e['nome']}; % da renda bruta e R$ bi por ano",
                 colunas=colunas,
                 linhas=linhas(e),
             )
@@ -1967,7 +1991,9 @@ def _por_decimo(ctx: Contexto) -> Pecas:
     )
     frase = (
         f"Somando todos os tributos, os 10 % mais pobres pagam {br(total(primeiro))} % da "
-        f"renda e os 10 % mais ricos, {br(total(ultimo))} % ({nova['nome']}, cálculo próprio)."
+        f"renda e os 10 % mais ricos, {br(total(ultimo))} % ({nova['nome']}, cálculo próprio). "
+        f"Em reais, os 10 % mais ricos pagam {br(fatia(ultimo), 0)} % do imposto, e os 10 % "
+        f"mais pobres, {br(fatia(primeiro), 0)} %."
     )
     return cartoes, [g], [tabela], frase
 

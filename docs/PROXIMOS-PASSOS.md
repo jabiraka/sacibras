@@ -28,6 +28,9 @@ e 2017-18 com a TRU do IBGE (impostos nos insumos por Leontief), cálculo própr
 pobres pagam 23,6 % da renda; os 10 % mais ricos, 21,4 %; o meio, 19 a 23 %. Em % do gasto a
 curva sobe. Saíram do desenho o ajuste à OCDE (virou conferência) e entrou o Leontief já
 (motivos em [PROPOSTA-IMPOSTO-POR-RENDA](PROPOSTA-IMPOSTO-POR-RENDA.md), seção 9).
+Depois, a pedido do Caio, o imposto em reais de cada décimo (lista "Ver" e
+colunas da tabela): os 10 % mais ricos pagam 40 % do imposto, R$ 774 bi por ano, e os 10 % mais
+pobres, 1,7 %, R$ 33 bi (o que a POF capta: 77 % da arrecadação desses tributos).
 `imposto-lucro` foi para trás de "Composição". Dados: `sacibras pof` gera
 `dados/incidencia.json` (no repositório); rodar de novo só com POF ou TRU nova. Olhado a 390
 e 1280 px; **falta o Caio olhar** e decidir a reforma por décimo (no PROPOSTAS).

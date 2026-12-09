@@ -751,8 +751,11 @@ function pairar(
         if (intervalo.serie !== s.id) continue;
         const faixa = intervalo.pontos.find(([d]) => d === ponto.iso);
         const meio = intervalo.meio?.find(([d]) => d === ponto.iso);
+        // Em dinheiro ("R$ 677,0 bi") as duas pontas vão por extenso; nas outras, a
+        // unidade só na segunda ("de 1,2 a 3,4 %").
+        const moeda = /^(R|US)\$/.test(curta);
         const de = (f: [string, number, number]): string =>
-          `de ${numero(f[1], g.casas)} a ${comUnidade(f[2], curta, g.casas)}`;
+          `de ${moeda ? comUnidade(f[1], curta, g.casas) : numero(f[1], g.casas)} a ${comUnidade(f[2], curta, g.casas)}`;
         if (faixa) {
           linhas.push(el("div", "dica-faixa", meio ? `8 em 10: ${de(faixa)}` : de(faixa)));
         }
