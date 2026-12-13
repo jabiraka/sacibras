@@ -1196,6 +1196,249 @@ FONTE_PLDO_2027 = (
 )
 
 
+# ------------------------------------------------------------------ propostas de 2027
+#
+# Caio, 13/12/2026: *"Uma coisa que achei legal e o Jason Furman fez no econvitals, é colocar
+# uma simulação pra balancear o primário, onde a pessoa escolhe algumas propostas e isso afeta
+# o déficit [...] Mta coisa a gente teria que estimar, mas seria legal ter pelo menos algumas
+# propostas e fazer."* O ponto de partida é o projeto do orçamento (PLOA 2027); cada proposta
+# tem o efeito de 2027 em R$ bi, de quem publica com regularidade (IFI, todo mês; PLOA e PLDO,
+# todo ano) ou, quando a conta é nossa, dito "cálculo próprio" com a conta numa frase.
+#
+# PLOA 2027 (PLN nº 24/2026-CN), lido em 13/12/2026 no Raio-X do Orçamento da Consultoria de
+# Orçamento da Câmara (www2.camara.leg.br/orcamento-da-uniao/raio-x-do-orcamento/2027/
+# RaioX_PLOA_2027.pdf): "Resultado primário efetivo: +18,6"; "Resultado com exclusões: +83,4";
+# meta "73,2 (0,50% do PIB)", limite inferior "36,6"; "PIB nominal: R$ 14.782,9 bi"; "Abono
+# salarial: 34,0"; "BPC/RMV: 145,1"; "Reserva para Emendas": 44,8 (individuais 28,5; bancada
+# 16,3); "Pé-de-Meia: 10,5"; salário mínimo de R$ 1.741 (reajuste de 7,4 %). A Mensagem
+# Presidencial do PLOA (p. 24) dá o mesmo: "superavitária em R$ 18,6 bilhões (0,13% do PIB)".
+# IFI, Relatório de Acompanhamento Fiscal nº 118, de 19/11/2026 (www12.senado.leg.br/ifi/pdf/
+# raf118_nov2026.pdf), lido em 13/12/2026: Tabela 1, medidas anunciadas depois do envio do
+# PLOA (R$ bi em 2027: Bolsa Família 22,7; Desenrola 3.0 5,0; Pé-de-Meia universitário 4,6;
+# Pé-de-Meia para todo o ensino médio público 5,0; canetas emagrecedoras no SUS 1,5; Pix MEI
+# 1,3; fim das bets −5,3 de receita; perdão de dívidas de MEIs −1,1); Tabelas 2 e 3, o PLP nº
+# 299/2026 (corte de benefícios tributários de 10 % para 20 %, 15,0; teto do Reidi, 4,5;
+# redução das compensações tributárias, 12,8 a 18,3, só junto com o contingenciamento e
+# "antecipa caixa"; Lei Kandir de R$ 4 bi para R$ 2 bi, 2,0; compensação previdenciária com
+# teto de R$ 3 bi, até 5,3; Proex limitado a R$ 1 bi, até 0,5; os três últimos "abrem espaço
+# sob o limite"). P. 7: "A projeção da IFI para o resultado primário efetivo é menos favorável
+# — déficit de R$ 86,1 bilhões, conforme o RAF nº 113".
+# Lidos na imprensa e A CONFERIR no anexo (do PC, o gov.br recusa a nuvem): o "R$ 413,2
+# milhões" de despesa por R$ 1 de salário mínimo (PLDO 2027, anexo de metas, segundo a CNN
+# Brasil de 15/04/2026) e os "R$ 9,1 bilhões para o reajuste salarial de servidores civis e
+# militares" (PLOA 2027, nota do MGI de 01/09/2026, segundo o Estadão Conteúdo).
+# LER DE NOVO a cada RAF (todo mês), na sanção da LOA 2027 e no 1º relatório bimestral de 2027.
+
+
+@dataclass(frozen=True)
+class PropostaDoPrimario:
+    """Uma escolha do simulador: quanto ela muda o primário de 2027 (R$ bi; positivo
+    melhora)."""
+
+    id: str
+    nome: str
+    grupo: str
+    efeito: float
+    faixa: tuple[float, float] | None
+    """Quando quem estima dá uma faixa (ou um "até"), as pontas; o efeito é o meio."""
+    permanente: bool
+    """Se o efeito se repete nos anos seguintes (o que entra na conta da dívida)."""
+    conta: str
+    """De onde vem o número, numa frase curta (vai para a tela)."""
+    fonte: str
+    propria: bool = False
+    """Cálculo próprio sobre número oficial."""
+
+
+PLOA_2027_LIDO_EM = date(2026, 12, 13)
+PLOA_2027_PRIMARIO_BI = 18.6
+"""Primário efetivo do Governo Central em 2027 no projeto do orçamento, antes dos descontos."""
+PLOA_2027_PARA_META_BI = 83.4
+"""O mesmo primário com as despesas que a meta deixa descontar (sobretudo precatórios)."""
+PLOA_2027_PIB_BI = 14782.9
+IFI_2027_PRIMARIO_BI = -86.1
+"""O primário efetivo de 2027 que a IFI projeta (RAF nº 113, junho, repetido no nº 118)."""
+SALARIO_MINIMO_2026 = 1621.0
+SALARIO_MINIMO_2027_PLOA = 1741.0
+GANHO_REAL_MINIMO_2027 = 2.4
+"""O ganho real (% acima do INPC) que o projeto dá ao mínimo de 2027."""
+CUSTO_POR_REAL_DO_MINIMO_BI = 0.4132
+"""Despesa a mais, em R$ bi, por R$ 1 de salário mínimo (PLDO 2027; a conferir no anexo)."""
+
+FONTE_PLOA_2027 = "PLOA 2027 (PLN nº 24/2026), Raio-X do Orçamento da Câmara"
+FONTE_RAF_118 = "IFI, Relatório de Acompanhamento Fiscal, RAF nº 118 (19/11/2026)"
+
+
+def _minimo_sem_ganho_real() -> float:
+    """Quanto se poupa em 2027 se o mínimo só repuser o INPC: o valor sem o ganho real,
+    arredondado ao real como o decreto, vezes o custo de cada real."""
+    sem_ganho = round(SALARIO_MINIMO_2027_PLOA / (1 + GANHO_REAL_MINIMO_2027 / 100))
+    return round((SALARIO_MINIMO_2027_PLOA - sem_ganho) * CUSTO_POR_REAL_DO_MINIMO_BI, 1)
+
+
+PACOTE = "Pacote do governo (PLP 299/2026)"
+OUTRAS = "Outras propostas em debate"
+ANUNCIADO = "Anunciado depois do projeto (piora)"
+
+PROPOSTAS_2027: list[PropostaDoPrimario] = [
+    PropostaDoPrimario(
+        "beneficios-20",
+        "Cortar 20 % dos benefícios tributários, não 10 %",
+        PACOTE,
+        15.0,
+        None,
+        True,
+        "Estimativa da IFI para o art. 4º do PLP.",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "reidi",
+        "Teto para o Reidi (isenção de obras de infraestrutura)",
+        PACOTE,
+        4.5,
+        None,
+        True,
+        "Estimativa da IFI para o art. 9º do PLP.",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "compensacoes",
+        "Limitar as compensações de créditos tributários",
+        PACOTE,
+        15.6,
+        (12.8, 18.3),
+        False,
+        "IFI: de 12,8 a 18,3; só com o contingenciamento, e só antecipa caixa.",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "kandir",
+        "Lei Kandir: de R$ 4 bi para R$ 2 bi aos estados",
+        PACOTE,
+        2.0,
+        None,
+        True,
+        "Estimativa da IFI (art. 2º do PLP).",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "comprev",
+        "Teto de R$ 3 bi na compensação entre previdências",
+        PACOTE,
+        5.3,
+        (0.0, 5.3),
+        True,
+        "IFI: até 5,3 (art. 6º do PLP).",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "proex",
+        "Proex limitado a R$ 1 bi",
+        PACOTE,
+        0.5,
+        (0.0, 0.5),
+        True,
+        "IFI: até 0,5 (art. 11 do PLP).",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "minimo-inpc",
+        "Salário mínimo só com a inflação em 2027",
+        OUTRAS,
+        _minimo_sem_ganho_real(),
+        None,
+        True,
+        "R$ 1.700 em vez de R$ 1.741, vezes R$ 413 mi por real (Previdência, BPC, abono, "
+        "seguro-desemprego).",
+        f"{FONTE_PLOA_2027}; PLDO 2027 (custo por real do mínimo)",
+        propria=True,
+    ),
+    PropostaDoPrimario(
+        "abono",
+        "Acabar com o abono salarial",
+        OUTRAS,
+        34.0,
+        None,
+        True,
+        "Tudo o que o projeto põe no abono em 2027.",
+        FONTE_PLOA_2027,
+        propria=True,
+    ),
+    PropostaDoPrimario(
+        "emendas",
+        "Emendas parlamentares pela metade",
+        OUTRAS,
+        22.4,
+        None,
+        True,
+        "Metade dos R$ 44,8 bi reservados no projeto (individuais e de bancada).",
+        FONTE_PLOA_2027,
+        propria=True,
+    ),
+    PropostaDoPrimario(
+        "servidores",
+        "Sem reajuste para os servidores em 2027",
+        OUTRAS,
+        9.1,
+        None,
+        True,
+        "O que o projeto reserva para o reajuste de civis e militares.",
+        f"{FONTE_PLOA_2027} (reserva para reajuste, MGI)",
+        propria=True,
+    ),
+    PropostaDoPrimario(
+        "bolsa-familia",
+        "Reajuste de 15 % do Bolsa Família",
+        ANUNCIADO,
+        -22.7,
+        None,
+        True,
+        "Estimativa da IFI.",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "pe-de-meia",
+        "Pé-de-Meia universitário e para todo o ensino médio público",
+        ANUNCIADO,
+        -9.6,
+        None,
+        True,
+        "IFI: 4,6 no universitário e 5,0 na ampliação.",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "desenrola",
+        "Desenrola 3.0",
+        ANUNCIADO,
+        -5.0,
+        None,
+        False,
+        "Estimativa da IFI, se a compra das dívidas contar como gasto.",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "bets",
+        "Proibir as bets (receita que deixa de entrar)",
+        ANUNCIADO,
+        -5.3,
+        None,
+        True,
+        "Estimativa da IFI.",
+        FONTE_RAF_118,
+    ),
+    PropostaDoPrimario(
+        "outras-anunciadas",
+        "Canetas emagrecedoras no SUS, Pix MEI e perdão a MEIs",
+        ANUNCIADO,
+        -3.9,
+        None,
+        False,
+        "IFI: 1,5, 1,3 e 1,1.",
+        FONTE_RAF_118,
+    ),
+]
+
+
 # ------------------------------------------------------------------ tarifa zero
 #
 # Caio, 26/11/2026: "há uma discussão sobre deixar os ônibus ou trens gratuitos de finais de

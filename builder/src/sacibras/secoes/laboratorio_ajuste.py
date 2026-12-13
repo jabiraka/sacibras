@@ -21,9 +21,12 @@ from sacibras.modelos import ajuste, estatistica
 from sacibras.schema import (
     Cartao,
     CenarioDaLDO,
+    EquilibrioDoPrimario,
     Grafico,
     Intervalo,
     LinhaTabela,
+    PartidaDoPrimario,
+    PropostaDoPrimario,
     SimuladorLDO,
     Tabela,
 )
@@ -1051,6 +1054,45 @@ def _conferencia_com_o_tesouro(
     return pior
 
 
+def equilibrio_2027() -> EquilibrioDoPrimario:
+    """Equilibre o primário de 2027: o projeto do orçamento como ponto de partida, a IFI como
+    o outro, e as propostas de `relatorios.PROPOSTAS_2027` para a pessoa marcar."""
+    r = relatorios
+    lido = f"lido em {r.PLOA_2027_LIDO_EM:%d/%m/%Y}"
+    fontes = dict.fromkeys(p.fonte for p in r.PROPOSTAS_2027)
+    return EquilibrioDoPrimario(
+        ano=2027,
+        pib=r.PLOA_2027_PIB_BI,
+        partidas=[
+            PartidaDoPrimario(rotulo="Projeto do governo", valor=r.PLOA_2027_PRIMARIO_BI),
+            PartidaDoPrimario(rotulo="IFI", valor=r.IFI_2027_PRIMARIO_BI),
+        ],
+        desconto_meta=round(r.PLOA_2027_PARA_META_BI - r.PLOA_2027_PRIMARIO_BI, 1),
+        meta=round(r.PLDO_2027_META_BI, 1),
+        meta_piso=round(r.PLDO_2027_FAIXA_BI[0], 1),
+        estabiliza=r.PLDO_2027_ESTABILIZA,
+        propostas=[
+            PropostaDoPrimario(
+                id=p.id,
+                nome=p.nome,
+                grupo=p.grupo,
+                efeito=p.efeito,
+                faixa=p.faixa,
+                permanente=p.permanente,
+                conta=p.conta,
+                propria=p.propria,
+                fonte=p.fonte,
+            )
+            for p in r.PROPOSTAS_2027
+        ],
+        fonte=f"{'; '.join(fontes)}; {r.FONTE_PLDO_2027} ({lido})",
+        nota=(
+            "Efeitos de 2027, sem somar o que um faz no outro. Corte de despesa só melhora o "
+            "primário se o espaço aberto no limite de gastos não for usado em outra coisa."
+        ),
+    )
+
+
 def _simulador_da_ldo(
     partida: float,
     governo: dict[int, ajuste.AnoDaDivida],
@@ -1114,6 +1156,7 @@ def _simulador_da_ldo(
             "Cálculo próprio, não previsão. Cada controle vale para todos os anos e não mexe nos "
             f"outros. Depois de {max(governo)}, repete as hipóteses do último ano do projeto."
         ),
+        equilibrio=equilibrio_2027(),
     )
 
 

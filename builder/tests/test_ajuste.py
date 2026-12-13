@@ -211,3 +211,40 @@ def test_o_primario_requerido_do_governo_e_o_primario_mais_a_alta_da_divida() ->
         refeito = proj[a].primario + proj[a].divida - proj[a - 1].divida
         # 2027 é o ano em que o gráfico e a tabela do anexo não batem (2,2 contra 2,4)
         assert abs(refeito - grafico) < (0.25 if a == 2027 else 0.11)
+
+
+def test_o_equilibrio_de_2027_parte_do_projeto_e_soma_a_meta_com_o_desconto() -> None:
+    from sacibras import relatorios
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    eq = equilibrio_2027()
+    assert eq.ano == 2027
+    assert eq.partidas[0].valor == relatorios.PLOA_2027_PRIMARIO_BI
+    # o resultado com os descontos que o projeto apresenta é o efetivo mais o desconto
+    assert abs(eq.partidas[0].valor + eq.desconto_meta - relatorios.PLOA_2027_PARA_META_BI) < 0.05
+    assert eq.meta == pytest.approx(73.2)
+    assert eq.meta_piso == pytest.approx(36.6)
+    # meta de 0,50 % do PIB, no PIB do projeto
+    assert abs(eq.meta / eq.pib * 100 - 0.5) < 0.01
+    ids = [p.id for p in eq.propostas]
+    assert len(ids) == len(set(ids))
+    for p in eq.propostas:
+        assert p.nome and p.conta and p.fonte and p.efeito != 0
+        if p.faixa:
+            assert p.faixa[0] <= p.efeito <= p.faixa[1]
+    # o mínimo só com a inflação: R$ 1.700 em vez de R$ 1.741, R$ 413,2 mi por real
+    minimo = next(p for p in eq.propostas if p.id == "minimo-inpc")
+    assert minimo.efeito == pytest.approx(16.9)
+    assert minimo.propria
+
+
+def test_o_simulador_da_ldo_leva_o_equilibrio() -> None:
+    from sacibras.secoes.laboratorio_ajuste import _simulador_da_ldo
+
+    partida, governo, divida = _governo()
+    sobra = ajuste.sobras(partida, governo, divida)
+    sim = _simulador_da_ldo(
+        partida, governo, governo, sobra, {2035: 103.0}, {2025: 78.6}, (0.1, 0.6, 1.2), "fonte"
+    )
+    assert sim.equilibrio is not None
+    assert sim.equilibrio.propostas

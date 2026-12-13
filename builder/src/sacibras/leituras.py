@@ -70,6 +70,25 @@ LEITURAS: list[Leitura] = [
         "`tramitação`). Sancionada, a meta de 2027 vai para leis.METAS_DAS_LDOS.",
     ),
     Leitura(
+        "Propostas para o primário de 2027 (IFI, PLP 299/2026 e o que foi anunciado depois)",
+        "relatorios.PROPOSTAS_2027",
+        date(2026, 12, 13),
+        date(2027, 1, 20),
+        "IFI, Relatório de Acompanhamento Fiscal (sai todo mês): as tabelas das medidas "
+        "anunciadas e do pacote. Proposta aprovada ou derrubada sai do simulador; número novo "
+        "da IFI troca o daqui.",
+    ),
+    Leitura(
+        "Primário, PIB, abono, emendas e reajuste dos servidores no projeto do orçamento de 2027",
+        "relatorios.PLOA_2027_PRIMARIO_BI",
+        date(2026, 12, 13),
+        date(2027, 1, 31),
+        "Câmara, Raio-X do Orçamento (PLOA 2027 e, sancionada, LOA 2027). Do PC, conferir no "
+        "anexo do PLDO 2027 o custo de R$ 1 de salário mínimo e no Anexo V do PLOA a reserva "
+        "do reajuste (lidos na imprensa). O mínimo de 2027 sai por decreto em dezembro.",
+        do_pc=True,
+    ),
+    Leitura(
         "Faixa do crescimento real do limite da despesa (arcabouço fiscal)",
         "leis.FAIXA_DA_DESPESA",
         date(2026, 11, 20),

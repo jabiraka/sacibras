@@ -285,6 +285,22 @@ Entraram o projeto da LDO 2027 e a conta nossa da dívida por cenário (ver o
   hipótese para depois de 2030.
 - **A mesma peça a cada PLDO** (abril) e a cada LDO sancionada: hoje os nomes dizem 2027.
 
+## Equilibre o primário de 2027, o que ficou de fora (13/12/2026)
+
+Entrou o simulador com 15 propostas (ver o [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md)). Ficou:
+
+- **Piso da saúde e da educação pela inflação**: falta um número oficial do piso de 2026 e do
+  efeito; a IFI só cita a ideia.
+- **Imposto maior sobre JCP, LCI/LCA e bets**: sem estimativa regular para 2027 (as de 2025
+  eram da MP 1.303, que caducou).
+- **Supersalários**: as estimativas variam muito e nenhuma sai com regularidade.
+- **Contingenciamento**: é o mecanismo que já existe, não uma proposta; a peça poderia mostrar
+  quanto teria de ser bloqueado para cumprir o piso.
+- **Interação entre as propostas** (o mínimo menor também baixa o abono e o BPC) e **grupos
+  que se excluem** (cortar 20 % dos benefícios contém o corte de 10 % do pacote).
+- **Os números que só a imprensa leu**: o custo de R$ 413,2 mi por real do mínimo e a reserva
+  de R$ 9,1 bi para os servidores; reler no Anexo V do PLOA e na PLDO (`leituras.py`).
+
 ## Estatais por dentro (sessão de 25/11/2026)
 
 A ficha de cada estatal saiu só com o Anexo I da Sest (anual, 2021 a 2025). Para ir além:

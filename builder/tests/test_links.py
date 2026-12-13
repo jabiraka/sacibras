@@ -75,3 +75,14 @@ def test_estatais_com_a_pagina_a_planilha_e_o_pdf() -> None:
         "ano-base 2025, p. 17"
     )
     assert [e.url for e in pagina] == [sest.PAGINA, sest.PDF]
+
+
+def test_orcamento_de_2027_e_a_ifi_tem_endereco() -> None:
+    from sacibras import relatorios
+
+    assert urls(relatorios.FONTE_PLOA_2027) == [
+        "https://www2.camara.leg.br/orcamento-da-uniao/raio-x-do-orcamento/2027/RaioX_PLOA_2027.pdf"
+    ]
+    assert urls(relatorios.FONTE_RAF_118) == [
+        "https://www12.senado.leg.br/ifi/pdf/raf118_nov2026.pdf"
+    ]

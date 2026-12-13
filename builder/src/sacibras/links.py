@@ -368,7 +368,8 @@ REGRAS: list[Regra] = [
         url="https://www2.camara.leg.br/orcamento-da-uniao/leis-orcamentarias/ldo",
     ),
     Regra(
-        padrao=r"Relatório de Acompanhamento Fiscal",
+        # Um RAF com número tem o endereço do PDF (abaixo); a página geral não repete.
+        padrao=r"Relatório de Acompanhamento Fiscal(?!, RAF nº \d)",
         nome="IFI, Relatório de Acompanhamento Fiscal",
         url="https://www12.senado.leg.br/ifi/publicacoes-1/relatorio-de-acompanhamento-fiscal",
     ),
@@ -389,9 +390,24 @@ REGRAS: list[Regra] = [
         url="https://portal.tcu.gov.br",
     ),
     Regra(
-        padrao=r"\bIFI\b|Instituição Fiscal Independente",
+        padrao=(
+            r"\bIFI\b(?!, Relatório de Acompanhamento Fiscal, RAF nº \d)"
+            r"|Instituição Fiscal Independente"
+        ),
         nome="IFI",
         url="https://www12.senado.leg.br/ifi",
+    ),
+    # Abertos em 13/12/2026: o Raio-X do PLOA 2027 da Consultoria de Orçamento da Câmara e o
+    # RAF nº 118 da IFI (as tabelas das propostas do simulador do primário).
+    Regra(
+        padrao=r"PLOA 2027 \(PLN nº 24/2026\)",
+        nome="Câmara, Raio-X do Orçamento (PLOA 2027)",
+        url="https://www2.camara.leg.br/orcamento-da-uniao/raio-x-do-orcamento/2027/RaioX_PLOA_2027.pdf",
+    ),
+    Regra(
+        padrao=r"RAF nº 118",
+        nome="IFI, RAF nº 118 (nov/2026)",
+        url="https://www12.senado.leg.br/ifi/pdf/raf118_nov2026.pdf",
     ),
     # O projeto da LDO 2027 (matéria 173677 no Senado, a mesma de `tramitacao.PROJETOS`); a
     # página abre na ficha do Congresso Nacional (conferida em 25/11/2026).

@@ -208,6 +208,39 @@ export interface SimuladorLDO {
   cenarios: CenarioDaLDO[];
   fonte: string;
   nota: string;
+  /** O simulador das propostas para o primário do primeiro ano, na mesma parte. */
+  equilibrio?: EquilibrioDoPrimario | null;
+}
+
+/** Uma escolha do simulador do primário: o efeito no ano, em R$ bi (positivo melhora). */
+export interface PropostaDoPrimario {
+  id: string;
+  nome: string;
+  grupo: string;
+  efeito: number;
+  faixa: [number, number] | null;
+  /** Se vale também nos anos seguintes (só essas entram na conta da dívida). */
+  permanente: boolean;
+  conta: string;
+  propria: boolean;
+  fonte: string;
+}
+
+/** Equilibre o primário (Caio, 13/12/2026): ponto de partida, propostas e as duas réguas. */
+export interface EquilibrioDoPrimario {
+  ano: number;
+  /** PIB nominal do ano no projeto do orçamento (R$ bi). */
+  pib: number;
+  partidas: { rotulo: string; valor: number }[];
+  /** O que a meta deixa descontar (R$ bi). */
+  desconto_meta: number;
+  meta: number;
+  meta_piso: number;
+  /** O primário que para a dívida no ano (% do PIB, do governo). */
+  estabiliza: number;
+  propostas: PropostaDoPrimario[];
+  fonte: string;
+  nota: string;
 }
 
 /** Um tipo de compra na reforma do consumo: quanto da alíquota cheia paga e quanto volta. */

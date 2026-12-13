@@ -103,6 +103,14 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   primário) e botões que carregam o projeto, as médias do Focus e o erro da história. Diz
   aonde a dívida chega, quando para de subir e de quanto a meta teria de ser para ela
   voltar ao nível de partida, sempre com a faixa do erro que as metas já tiveram.
+  **E o "Equilibre o primário de 2027"** (Caio, 13/12/2026: *"colocar uma simulação pra
+  balancear o primário, onde a pessoa escolhe algumas propostas e isso afeta o déficit"*;
+  `EquilibrioDoPrimario`, `web/src/simulador-primario.ts`), na mesma parte: parte do
+  primário efetivo do projeto de orçamento (ou da projeção da IFI), a pessoa marca propostas
+  (`relatorios.PROPOSTAS_2027`, cada uma com fonte e a conta; as nossas dizem "cálculo
+  próprio") e vê o resultado contra a meta com o desconto, o piso e o primário que estabiliza
+  a dívida. Os efeitos somam sem interação; corte de despesa só melhora o primário se o
+  espaço no limite de gastos não for usado, e a tela diz isso.
 - **Juros pagos, acumulados e com que dinheiro** (Caio, 09/12/2026: *"eles acham que quase
   metade da receita vai pra pagamento de juros, mas quase tudo é rolado"*): "pagos" é juros
   **mais correção** do orçamento da dívida (`fontes/tesouro_execucao_divida.py`; a fronteira
@@ -347,7 +355,7 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   quanto de IBS e CBS vai numa compra, só com a lei lida (`leis.py`) e as contas oficiais da
   alíquota (`relatorios.py`), com a faixa entre o teto da lei e a soma das contas mais
   recentes; não compara com o imposto de hoje, porque não há número oficial por produto. Fora
-  os três simuladores e o da LDO (no Laboratório), cenário montado pela pessoa não entra sem o
+  os três simuladores, o da LDO e o do primário de 2027 (no Laboratório), cenário montado pela pessoa não entra sem o
   "sim" do Caio.
 - **Primário que estabiliza a dívida: sempre com a hipótese no nome** (Caio, 25/11/2026:
   *"Temos que achar um jeito de conciliar esses dois, ou as pessoas ficarão confusas"*,

@@ -40,6 +40,7 @@ import { el, guardar } from "./pecas";
 import { listaSuspensa } from "./pontos";
 import { montarSimulador } from "./simulador";
 import { montarSimuladorLDO } from "./simulador-ldo";
+import { montarEquilibrio } from "./simulador-primario";
 import { ESTADUAIS, montarFichasEstatais } from "./estatais";
 import { montarSimuladorReforma } from "./simulador-reforma";
 import { montarSimuladorSelic } from "./simulador-selic";
@@ -395,6 +396,19 @@ function caixaDoSimuladorLDO(sim: SimuladorLDO): HTMLElement {
   return caixa;
 }
 
+/** Equilibre o primário de 2027: propostas que a pessoa marca (Laboratório › O prometido). */
+function caixaDoEquilibrio(sim: SimuladorLDO): HTMLElement | null {
+  const eq = sim.equilibrio;
+  if (!eq) return null;
+  const caixa = guardar(
+    `Equilibre o primário de ${eq.ano}`,
+    "Escolha propostas e veja o resultado contra a meta",
+    () => montarEquilibrio(eq, sim),
+  );
+  caixa.id = "equilibrio-ldo";
+  return caixa;
+}
+
 function montarSecao(s: Secao, alvo: HTMLElement): void {
   if (s.cartoes.length) {
     const grade = el("div", "cartoes");
@@ -439,7 +453,11 @@ function montarSecao(s: Secao, alvo: HTMLElement): void {
   if (simuladorSelic) alvo.append(caixaDoSimuladorSelic(simuladorSelic));
   const simuladorReforma = s.simulador_reforma;
   if (simuladorReforma) alvo.append(caixaDoSimuladorReforma(simuladorReforma));
-  if (s.simulador_ldo) alvo.append(caixaDoSimuladorLDO(s.simulador_ldo));
+  if (s.simulador_ldo) {
+    const equilibrio = caixaDoEquilibrio(s.simulador_ldo);
+    if (equilibrio) alvo.append(equilibrio);
+    alvo.append(caixaDoSimuladorLDO(s.simulador_ldo));
+  }
   const comparador = s.salario_minimo;
   if (comparador) alvo.append(caixaDoSalarioMinimo(comparador));
   for (const t of s.tabelas) alvo.append(montarTabela(t));
@@ -833,6 +851,9 @@ function montarParte(s: Secao, p: Subcategoria, alvo: HTMLElement, peca = ""): v
     alvo.append(caixa);
   }
   if (p.extras.includes("simulador-ldo") && s.simulador_ldo) {
+    const equilibrio = caixaDoEquilibrio(s.simulador_ldo);
+    if (equilibrio instanceof HTMLDetailsElement) equilibrio.open = true;
+    if (equilibrio) alvo.append(equilibrio);
     const caixa = caixaDoSimuladorLDO(s.simulador_ldo);
     if (caixa instanceof HTMLDetailsElement) caixa.open = true;
     alvo.append(caixa);

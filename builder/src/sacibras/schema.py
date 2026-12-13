@@ -319,6 +319,50 @@ class CenarioDaLDO(Modelo):
     primario: float
 
 
+class PropostaDoPrimario(Modelo):
+    """Uma escolha do simulador do primário: o efeito em 2027, em R$ bi (positivo melhora)."""
+
+    id: str
+    nome: str
+    grupo: str
+    efeito: float
+    faixa: tuple[float, float] | None = None
+    permanente: bool
+    """Se vale também nos anos seguintes (só essas entram na conta da dívida)."""
+    conta: str
+    propria: bool = False
+    fonte: str
+
+
+class PartidaDoPrimario(Modelo):
+    """Um ponto de partida do simulador do primário: o primário efetivo de 2027 de alguém."""
+
+    rotulo: str
+    valor: float
+    """R$ bi."""
+
+
+class EquilibrioDoPrimario(Modelo):
+    """Equilibre o primário de 2027 (Caio, 13/12/2026: *"colocar uma simulação pra balancear
+    o primário, onde a pessoa escolhe algumas propostas e isso afeta o déficit"*). A pessoa
+    parte do primário efetivo do projeto do orçamento (ou da IFI), marca propostas e vê onde
+    o resultado fica contra a meta e contra o primário que para a dívida."""
+
+    ano: int
+    pib: float
+    """PIB nominal do ano no projeto do orçamento (R$ bi)."""
+    partidas: list[PartidaDoPrimario]
+    desconto_meta: float
+    """O que a meta deixa descontar (R$ bi): primário para a meta menos o efetivo."""
+    meta: float
+    meta_piso: float
+    estabiliza: float
+    """O primário que para a dívida no ano (% do PIB, do governo)."""
+    propostas: list[PropostaDoPrimario]
+    fonte: str
+    nota: str
+
+
 class SimuladorLDO(Modelo):
     """A dívida bruta com as metas do projeto da LDO, e o que a pessoa muda (Caio,
     25/11/2026: *"deixe um simulador pra pessoa ir mudando os números e vendo como isso
@@ -349,6 +393,8 @@ class SimuladorLDO(Modelo):
     cenarios: list[CenarioDaLDO]
     fonte: str
     nota: str
+    equilibrio: EquilibrioDoPrimario | None = None
+    """O simulador das propostas para o primário do primeiro ano (fica na mesma parte)."""
 
 
 class SimuladorSelic(Modelo):
