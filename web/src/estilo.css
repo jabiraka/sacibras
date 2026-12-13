@@ -1693,6 +1693,37 @@ details.guardado .tabela-rolavel {
   max-height: none;
 }
 
+/* Tabela já aberta (dentro de explicação de pergunta ou única tabela da parte): sem segundo
+   nível recolhido. */
+article.tabela-aberta {
+  margin-top: 12px;
+  padding: 18px 20px 16px;
+}
+
+article.tabela-aberta > .alternativas-barra {
+  margin-bottom: 12px;
+}
+
+.tabela-aberta-cabeca {
+  margin-bottom: 12px;
+}
+
+.tabela-aberta-cabeca h3 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
+
+.tabela-aberta-cabeca .sub {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--tinta-2);
+}
+
+article.tabela-aberta .tabela-rolavel {
+  margin-top: 0;
+  max-height: none;
+}
+
 table.dados {
   width: 100%;
   border-collapse: collapse;

@@ -150,6 +150,12 @@ function montarBarras(t: TabelaAberta): { no: HTMLElement; desenho: () => Desenh
   }
   const lista = el("div", "barras-lista");
   if (controles.childElementCount) raiz.append(controles);
+  else {
+    const col = t.colunas[i] ?? "";
+    const u = t.linhas[0]?.unidade ?? "";
+    const rotuloUnidade = [col, u].filter(Boolean).join(" · ");
+    if (rotuloUnidade) raiz.append(el("p", "barras-unidade", rotuloUnidade));
+  }
   raiz.append(lista);
 
   const pintar = (): void => {

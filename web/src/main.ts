@@ -18,6 +18,7 @@ import { ligarGlossario } from "./glossario";
 import { fonteComEnderecos, ligarEnderecos } from "./fontes";
 import { vistaGlossario } from "./glossario-pagina";
 import { compartilhar, vistaSobre } from "./sobre";
+import { botoesImagemPergunta } from "./pergunta-imagem";
 import { ligarVisitas } from "./visitas";
 import { ligarTema } from "./tema";
 import { ligarNomesProprios, ligarTraducao, protegerNomeDeEstado } from "./traducao";
@@ -216,7 +217,8 @@ function corpoDaTabela(colunas: string[], linhas: LinhaTabela[]): HTMLTableEleme
     }
     grupo = l.grupo ?? "";
     const tr = corpo.insertRow();
-    if (l.grupo) tr.className = "no-grupo";
+    if (l.grupo) tr.classList.add("no-grupo");
+    if (/^(brasil|total)\b/i.test(l.rotulo.trim())) tr.classList.add("brasil");
     const th = el("th", "", l.rotulo);
     protegerNomeDeEstado(th, l.rotulo);
     if (l.unidade) th.append(el("span", "sub", ` ${l.unidade}`));
@@ -231,9 +233,9 @@ function corpoDaTabela(colunas: string[], linhas: LinhaTabela[]): HTMLTableEleme
   return tabela;
 }
 
-function montarTabela(t: Tabela): HTMLElement {
-  if (t.alternativas?.length) return comAlternativas(t, montarTabela, "t");
-  const caixa = guardar(t.titulo, t.subtitulo, () => {
+function montarTabela(t: Tabela, aberta = false): HTMLElement {
+  if (t.alternativas?.length) return comAlternativas(t, (x) => montarTabela(x, aberta), "t");
+  const montarConteudo = (): HTMLElement[] => {
     const rolavel = el("div", "tabela-rolavel");
     const partes: HTMLElement[] = [];
     const visoes = t.visoes ?? [];
@@ -309,7 +311,19 @@ function montarTabela(t: Tabela): HTMLElement {
     partes.push(rolavel, pe);
     if (t.nota) partes.push(el("p", "nota", t.nota));
     return partes;
-  });
+  };
+  let caixa: HTMLElement;
+  if (aberta) {
+    caixa = el("article", "vidro tabela-aberta");
+    const cabeca = el("header", "tabela-aberta-cabeca");
+    cabeca.append(el("h3", "", t.titulo));
+    if (t.subtitulo) cabeca.append(el("p", "sub", t.subtitulo));
+    const dentro = el("div", "conteudo");
+    dentro.append(...montarConteudo());
+    caixa.append(cabeca, dentro);
+  } else {
+    caixa = guardar(t.titulo, t.subtitulo, montarConteudo);
+  }
   caixa.id = `t-${t.id}`;
   return caixa;
 }
@@ -819,7 +833,9 @@ function montarParte(s: Secao, p: Subcategoria, alvo: HTMLElement, peca = ""): v
     alvo.append(caixa);
   }
   if (p.extras.includes("simulador-ldo") && s.simulador_ldo) {
-    alvo.append(caixaDoSimuladorLDO(s.simulador_ldo));
+    const caixa = caixaDoSimuladorLDO(s.simulador_ldo);
+    if (caixa instanceof HTMLDetailsElement) caixa.open = true;
+    alvo.append(caixa);
   }
   if (p.extras.includes("fichas-estatais") && s.arquivo_estatais) {
     // Uma estatal por dentro; "#fiscal/e-ect" abre nos Correios.
@@ -839,7 +855,7 @@ function montarParte(s: Secao, p: Subcategoria, alvo: HTMLElement, peca = ""): v
       ler: (a: string) => ler<FichasEstatais>(a),
       cartao: montarCartao,
       peca: montarPeca,
-      tabela: montarTabela,
+      tabela: (t: Tabela) => montarTabela(t, true),
     };
     const inicial = peca.startsWith("ee-") ? peca.slice(3) : "";
     const caixa = guardar(
@@ -863,11 +879,10 @@ function montarParte(s: Secao, p: Subcategoria, alvo: HTMLElement, peca = ""): v
     graficos.forEach((g) => grade.append(montarPeca(g)));
     alvo.append(grade);
   }
-  // Numa parte com uma tabela só, ela é o assunto da tela: já abre aberta.
-  for (const t of pegar(s.tabelas, p.tabelas)) {
-    const caixa = montarTabela(t);
-    if (p.tabelas.length === 1 && caixa instanceof HTMLDetailsElement) caixa.open = true;
-    alvo.append(caixa);
+  // Numa parte com uma tabela só, ela é o assunto da tela: já abre aberta, sem minimizar.
+  const tabelas = pegar(s.tabelas, p.tabelas);
+  for (const t of tabelas) {
+    alvo.append(montarTabela(t, tabelas.length === 1));
   }
 }
 
@@ -1088,7 +1103,8 @@ function vistaPergunta(painel: Painel, id: string, conteudo: HTMLElement): void 
   trilha.append(volta);
   topo.append(trilha, el("h2", "", item.titulo));
   const corpo = el("div", "secao-corpo");
-  corpo.append(el("p", "secao-resumo", item.resposta), compartilhar(id, item.titulo));
+  const barraCompartilhar = compartilhar(id, item.titulo);
+  corpo.append(el("p", "secao-resumo", item.resposta), barraCompartilhar);
   secao.append(topo, corpo);
   conteudo.replaceChildren(secao);
   marcarMenu(`pergunta/${id}`, "");
@@ -1097,6 +1113,7 @@ function vistaPergunta(painel: Painel, id: string, conteudo: HTMLElement): void 
     .then((arquivo) => {
       const q: Pergunta | undefined = arquivo.perguntas.find((x) => x.id === id);
       if (!q) return;
+      barraCompartilhar.append(...botoesImagemPergunta(() => q, item.tema ?? ""));
       if (q.numeros.length) {
         const numeros = el("div", "cartoes pergunta-numeros");
         for (const c of q.numeros) numeros.append(numeroDaPergunta(c));
@@ -1129,7 +1146,7 @@ function vistaPergunta(painel: Painel, id: string, conteudo: HTMLElement): void 
             dentro.append(grade);
           }
           if (b.tabela) {
-            const tabela = montarTabela(b.tabela);
+            const tabela = montarTabela(b.tabela, true);
             tabela.removeAttribute("id");
             dentro.append(tabela);
           }

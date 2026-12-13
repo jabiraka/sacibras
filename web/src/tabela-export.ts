@@ -113,30 +113,52 @@ function desenhoDaTabela(t: TabelaAberta): Desenho {
         ctx.fillText(t.colunas[i] ?? "", x - px * 0.7, y + cab / 2);
       }
       y += cab;
-      ctx.strokeStyle = tm.fio;
+      ctx.strokeStyle = tm.eixo;
       ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x0, y + 0.5);
+      ctx.lineTo(x0 + w, y + 0.5);
+      ctx.stroke();
       let grupo = "";
+      let linhaVisivel = 0;
       lin.forEach(({ l, c }, k) => {
         if (l.grupo && l.grupo !== grupo) {
           ctx.textAlign = "left";
-          ctx.font = fonte(600, px);
-          ctx.fillStyle = tm.tinta;
-          ctx.fillText(l.grupo, x0 + 4, y + px);
+          ctx.font = fonte(600, Math.max(11, px - 2));
+          ctx.fillStyle = tm.tinta3;
+          ctx.fillText(l.grupo.toUpperCase(), x0 + 6, y + px);
           y += Math.round(px * 2);
+          linhaVisivel = 0;
         }
         grupo = l.grupo ?? "";
         const alt = alturas[k] ?? linhaAlt;
-        ctx.beginPath();
-        ctx.moveTo(x0, y + 0.5);
-        ctx.lineTo(x0 + w, y + 0.5);
-        ctx.stroke();
+        const destaque = /^(brasil|total)\b/i.test(l.rotulo.trim());
+        if (destaque) {
+          ctx.fillStyle = tm.verdeClaro;
+          ctx.fillRect(x0, y, w, alt);
+        } else if (linhaVisivel % 2 === 1) {
+          ctx.save();
+          ctx.fillStyle = tm.fio;
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(x0, y, w, alt);
+          ctx.restore();
+        }
+        linhaVisivel += 1;
+        if (k > 0) {
+          ctx.strokeStyle = tm.fio;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0, y + 0.5);
+          ctx.lineTo(x0 + w, y + 0.5);
+          ctx.stroke();
+        }
         const meio = y + alt / 2;
         ctx.textAlign = "left";
-        ctx.font = fonte(600, px);
+        ctx.font = fonte(destaque ? 700 : 600, px);
         ctx.fillStyle = tm.tinta;
         const q = quebras[k] ?? [];
-        q.forEach((texto, j) => ctx.fillText(texto, x0 + 4, meio - ((q.length - 1) * linhaAlt) / 2 + j * linhaAlt));
-        ctx.font = fonte(400, px);
+        q.forEach((texto, j) => ctx.fillText(texto, x0 + 6, meio - ((q.length - 1) * linhaAlt) / 2 + j * linhaAlt));
+        ctx.font = fonte(destaque ? 600 : 400, px);
         ctx.textAlign = "right";
         let xc = x0 + rot;
         for (let i = 0; i < n; i++) {
@@ -168,7 +190,7 @@ export function botoesDaTabela(
       sub: t.sub ?? t.subtitulo,
       fonte: fonteComEnderecos(`Fonte: ${t.fonte}`),
       // Na imagem só a nota curta: a longa fica na tela.
-      nota: t.nota && t.nota.length <= 110 ? t.nota : undefined,
+      nota: t.nota && t.nota.length <= 220 ? t.nota : undefined,
       legenda: [],
       desenho: t.desenho ?? desenhoDaTabela(t),
       ampliar: true,

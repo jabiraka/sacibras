@@ -21,6 +21,14 @@
   max-width: 100%;
 }
 
+.barras-unidade {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--tinta-3);
+  text-align: right;
+}
+
 @media (max-width: 480px) {
   .barras-controles {
     flex-wrap: nowrap;

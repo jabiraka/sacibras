@@ -23,6 +23,8 @@ interface Tema {
   eixo: string;
   superficie: string;
   faixa: string;
+  verde: string;
+  verdeClaro: string;
 }
 
 const DIA = 86400000;
@@ -66,7 +68,17 @@ export function tema(): Tema {
     eixo: v("--eixo"),
     superficie: v("--superficie"),
     faixa: v("--faixa"),
+    verde: v("--verde"),
+    verdeClaro: v("--verde-claro"),
   };
+}
+
+/** A cor de cada série: no empilhado, o `total` sai em tinta neutra; as demais seguem a paleta. */
+function corDaSerie(g: Grafico, t: Tema): (i: number) => string {
+  return (i: number) =>
+    g.total && g.series[i]?.id === g.total
+      ? t.tinta
+      : (t.series[(g.series[i]?.cor ?? i) % t.series.length] ?? t.tinta);
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -269,12 +281,14 @@ export function montarGrafico(g: Grafico): HTMLElement {
   // para baixar em PNG ou copiar e colar (16/11/2026).
   const imagem = botoesDaImagem(() => {
     const t = tema();
-    const cor = (i: number) => t.series[(g.series[i]?.cor ?? i) % t.series.length] ?? t.tinta;
+    const cor = corDaSerie(g, t);
     return {
       id: g.id,
       titulo: g.titulo,
+      manchete: g.manchete,
       sub: [g.subtitulo, g.unidade].filter(Boolean).join(" · "),
       fonte: fonteComEnderecos(`Fonte: ${g.fonte}`),
+      nota: g.nota && g.nota.length <= 220 ? g.nota : undefined,
       legenda: itensDaLegenda(g, cor),
       svg: tela.querySelector("svg"),
     };
@@ -318,13 +332,16 @@ export function montarGrafico(g: Grafico): HTMLElement {
     }
     // A cor segue a entidade: quem monta o gráfico pode fixar a casa da paleta (`cor`).
     // No empilhado, a série `total` (a soma das barras) é uma linha em tinta neutra, por cima.
-    const cor = (i: number) =>
-      g.total && g.series[i]?.id === g.total
-        ? t.tinta
-        : (t.series[(g.series[i]?.cor ?? i) % t.series.length] ?? t.tinta);
+    const cor = corDaSerie(g, t);
+    const estreito = largura < 480;
+    const alturaPlot = Math.round(
+      estreito ? Math.min(300, Math.max(240, largura * 0.72)) : Math.min(340, Math.max(220, largura * 0.5)),
+    );
     const marcas: Plot.Markish[] = [];
     const empilhado = g.tipo === "empilhado";
     const barras = g.tipo === "barras" || empilhado;
+    let rotulosTopo = false;
+    let margemDirExtra = 0;
 
     if (g.faixa) {
       const faixa = g.faixa.pontos
@@ -454,6 +471,37 @@ export function montarGrafico(g: Grafico): HTMLElement {
         }
       }
       if (empilhado) marcas.push(...erros);
+      // Em barras categóricas (décimos, faixas) todas positivas, o total vai escrito no alto
+      // de cada coluna para a imagem se ler sem passar o mouse.
+      if (empilhado && g.total && g.rotulos_x?.length && quantas <= 12 && dados.every((d) => d.v >= 0)) {
+        const totais = ts.filter((x) => x.serie.id === g.total).flatMap((x) => x.linhas);
+        const tetoIntervalo = new Map<string, number>();
+        for (const iv of g.intervalos ?? []) {
+          for (const [iso, , b] of iv.pontos) {
+            tetoIntervalo.set(iso, Math.max(tetoIntervalo.get(iso) ?? -Infinity, b));
+          }
+        }
+        const marcados = totais.map((p) => ({
+          ...p,
+          topo: Math.max(p.v, tetoIntervalo.get(p.iso) ?? p.v),
+          texto: numero(p.v, g.casas),
+        }));
+        if (marcados.length) {
+          rotulosTopo = true;
+          marcas.push(
+            Plot.text(marcados, {
+              x: "t",
+              y: "topo",
+              text: "texto",
+              dy: -8,
+              textAnchor: "middle",
+              fill: t.tinta,
+              fontSize: 11,
+              fontWeight: 600,
+            }),
+          );
+        }
+      }
     } else {
       const vMin = Math.min(...todas.map((l) => l.v));
       const vMax = Math.max(...todas.map((l) => l.v));
@@ -506,16 +554,35 @@ export function montarGrafico(g: Grafico): HTMLElement {
           strokeWidth: 2,
         }),
       );
-      if (pontas.length === 1) {
+      if (pontas.length >= 1 && pontas.length <= 4) {
+        const plotH = Math.max(120, alturaPlot - 42);
+        const span = vMax - vMin || 1;
+        const rotulos = pontas
+          .map((p) => ({
+            ...p,
+            texto: valorNoEixo(g, p.v, numero(p.v, g.casas)),
+            rawY: ((vMax - p.v) / span) * plotH,
+            yRotulo: p.v,
+          }))
+          .sort((a, b) => a.rawY - b.rawY);
+        let ultimoY = -Infinity;
+        for (const r of rotulos) {
+          const alvoY = Math.max(r.rawY, ultimoY + 14);
+          const dy = alvoY - r.rawY;
+          r.yRotulo = r.v - (dy / plotH) * span;
+          ultimoY = alvoY;
+        }
+        const maiorTexto = Math.max(...rotulos.map((r) => r.texto.length));
+        margemDirExtra = Math.max(52, Math.round(maiorTexto * 7.2 + 16));
         marcas.push(
-          Plot.text(pontas, {
+          Plot.text(rotulos, {
             x: "t",
-            y: "v",
-            text: (d: Linha) => valorNoEixo(g, d.v, numero(d.v, g.casas)),
+            y: "yRotulo",
+            text: "texto",
             dx: 8,
             textAnchor: "start",
-            fill: t.tinta,
-            fontSize: 12,
+            fill: rotulos.length === 1 ? t.tinta : "cor",
+            fontSize: 11.5,
             fontWeight: 600,
           }),
         );
@@ -523,21 +590,17 @@ export function montarGrafico(g: Grafico): HTMLElement {
     }
 
     const dias = (xMax - xMin) / DIA;
-    const estreito = largura < 480;
     const marcasY = (g.marcas_y ?? []).map((m) => m.valor);
     const dominioY = dominioDasMarcas(todas);
     const rotuloLongo = Math.max(0, ...(g.marcas_y ?? []).map((m) => m.rotulo.length));
-    const umaSerie = !barras && g.series.length === 1;
     const grafico = Plot.plot({
       width: largura,
       // No celular o gráfico fica mais alto que largo em proporção: a linha precisa de altura
       // para mostrar o movimento, e a largura é pouca.
-      height: Math.round(
-        estreito ? Math.min(300, Math.max(240, largura * 0.72)) : Math.min(340, Math.max(220, largura * 0.5)),
-      ),
+      height: alturaPlot,
       marginLeft: Math.max(estreito ? 38 : 46, rotuloLongo * 6.4 + 8),
-      marginRight: umaSerie ? 52 : 18,
-      marginTop: 14,
+      marginRight: margemDirExtra || 18,
+      marginTop: rotulosTopo ? 24 : 14,
       marginBottom: 28,
       style: { background: "transparent", color: t.tinta2, fontSize: "11px", overflow: "visible" },
       x: {
@@ -912,6 +975,7 @@ function imagemDoSvg(svg: SVGSVGElement): Promise<{ img: HTMLImageElement; w: nu
 export interface Figura {
   id: string;
   titulo: string;
+  manchete?: string;
   sub: string;
   fonte: string;
   nota?: string;
@@ -1009,11 +1073,14 @@ async function pngDaFigura(f: Figura, t: Tema): Promise<Blob | null> {
   if (!medidor) return null;
   medidor.font = fonte(600, 20);
   const titulo = linhasDoTexto(medidor, f.titulo, util);
-  medidor.font = fonte(400, 13);
-  const sub = linhasDoTexto(medidor, f.sub, util);
+  medidor.font = fonte(500, 14);
+  const manchete = f.manchete ? linhasDoTexto(medidor, f.manchete, util) : [];
+  medidor.font = fonte(400, 12.5);
+  const sub = f.sub ? linhasDoTexto(medidor, f.sub, util) : [];
   medidor.font = fonte(400, 12);
   const nota = f.nota ? linhasDoTexto(medidor, f.nota, util) : [];
-  const pe = linhasDoTexto(medidor, f.fonte, util - 90);
+  const fonteLimpa = f.fonte.replace(/\s+;\s+/g, "; ");
+  const pe = linhasDoTexto(medidor, fonteLimpa, util);
   // A legenda em fileiras: cada item é a chave (22 px) e o nome.
   const fileiras: { item: ItemDaLegenda; x: number }[][] = [];
   let fileira: { item: ItemDaLegenda; x: number }[] = [];
@@ -1030,9 +1097,14 @@ async function pngDaFigura(f: Figura, t: Tema): Promise<Blob | null> {
   }
   if (fileira.length) fileiras.push(fileira);
 
-  const alturaTitulo = titulo.length * 26 + (sub.length ? 4 + sub.length * 18 : 0);
+  const alturaTraco = 14;
+  const alturaTitulo =
+    alturaTraco +
+    titulo.length * 26 +
+    (manchete.length ? 6 + manchete.length * 20 : 0) +
+    (sub.length ? 4 + sub.length * 18 : 0);
   const alturaLegenda = fileiras.length ? 10 + fileiras.length * 20 : 0;
-  const alturaNota = nota.length ? nota.length * 17 + 6 : 0;
+  const alturaNota = nota.length ? nota.length * 17 + 8 : 0;
   const altura = margem + alturaTitulo + alturaLegenda + 12 + h + 14 + alturaNota + pe.length * 17 + 10 + 16 + margem;
 
   const canvas = document.createElement("canvas");
@@ -1043,19 +1115,38 @@ async function pngDaFigura(f: Figura, t: Tema): Promise<Blob | null> {
   ctx.scale(escala, escala);
   ctx.fillStyle = t.superficie || "#fdfcf7";
   ctx.fillRect(0, 0, largura, altura);
+  ctx.strokeStyle = t.fio;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, largura - 1, altura - 1);
   ctx.textBaseline = "top";
 
   let y = margem;
+  // Traço verde da marca no topo, no mesmo estilo do cartão das perguntas.
+  ctx.fillStyle = t.verde || t.series[0] || "#00853a";
+  ctx.beginPath();
+  ctx.roundRect(margem, y, 42, 3.5, 2);
+  ctx.fill();
+  y += alturaTraco;
+
   ctx.fillStyle = t.tinta;
   ctx.font = fonte(600, 20);
   for (const l of titulo) {
     ctx.fillText(l, margem, y);
     y += 26;
   }
+  if (manchete.length) {
+    y += 6;
+    ctx.fillStyle = t.tinta;
+    ctx.font = fonte(500, 14);
+    for (const l of manchete) {
+      ctx.fillText(l, margem, y);
+      y += 20;
+    }
+  }
   if (sub.length) {
     y += 4;
     ctx.fillStyle = t.tinta2;
-    ctx.font = fonte(400, 13);
+    ctx.font = fonte(400, 12.5);
     for (const l of sub) {
       ctx.fillText(l, margem, y);
       y += 18;
