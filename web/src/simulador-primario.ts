@@ -16,6 +16,11 @@
 // escolhas dele para ele print e mostrar depois pra galera" e "Ordene do maior para o menor
 // efeito, nao precisa mostrar todas as escolhas só as top x". O resumo no fim do simulador junta
 // o ano do equilíbrio, o primário, a dívida e as principais escolhas, e vira imagem (PNG).
+// Caio, 14/12/2026: "Mostre a estimativa da trajetória atual x com as escolhas pra comparar
+// [...] acho que temos a trajetória esperada do focus, nao temos? Ou a nossa estimativa". A
+// trajetória atual é a projeção da IFI (Governo Central, até 2035), que abre selecionada; o
+// Focus só pergunta o primário do setor público consolidado e até uns quatro anos à frente, por
+// isso entra como referência no gráfico do primário e no da dívida, não como partida.
 
 import { numero, sinal } from "./formato";
 import { botoesDaImagem, montarGrafico, type Desenho, type Figura } from "./grafico";
@@ -175,16 +180,33 @@ export function fraseDoEquilibrio(
 interface Resumo {
   titulo: string;
   partida: string;
+  /** O nome curto da trajetória atual ("projeção da IFI", "metas do governo"). */
+  atual: string;
   anos: number[];
   com: number[];
   sem: number[];
   primeiro: number;
-  fim: number;
-  fimSem: number;
+  /** O ano em que o déficit acaba, com e sem as escolhas. */
+  acaba: string;
+  acabaSem: string;
   divida: number;
-  dividaGoverno: number;
+  dividaSem: number;
   cai: number | null;
+  caiSem: number | null;
   marcadas: PropostaDoPrimario[];
+}
+
+/** O nome da trajetória atual para a partida escolhida. */
+export function nomeDaTrajetoria(rotuloPartida: string): string {
+  return rotuloPartida === "IFI" ? "projeção da IFI" : "metas do governo";
+}
+
+/** O ano em que o déficit acaba, em poucas palavras, para a tabela do resumo. */
+export function acabaEm(ano: number, ultimo: number, desde: number | null, passa: number | null): string {
+  if (desde === ano) return `não há déficit`;
+  if (desde !== null) return `em ${desde}`;
+  if (passa !== null) return `some em ${passa} e volta`;
+  return `não acaba até ${ultimo}`;
 }
 
 const pct = (eq: EquilibrioDoPrimario, bi: number): string => {
@@ -350,6 +372,8 @@ function graficoNoTempo(
   const pontos = (v: number[]): [string, number | null][] =>
     eq.anos.map((a, i) => [`${a}-01-01`, Math.round((v[i] ?? 0) * 100) / 100]);
   const ultimo = eq.anos[eq.anos.length - 1] ?? 2035;
+  const focus = eq.focus_primario ?? [];
+  const temFocus = focus.some((v) => v !== null && v !== undefined);
   return {
     id: "equilibrio-no-tempo",
     titulo:
@@ -358,14 +382,27 @@ function graficoNoTempo(
         : desde === eq.ano
           ? `Primário com as escolhas: sem déficit de ${eq.ano} a ${ultimo}`
           : `Primário com as escolhas: o déficit acaba em ${desde}`,
-    subtitulo: `Governo Central; sem as propostas, a linha de ${rotuloPartida === "IFI" ? "base da IFI" : "base do governo"}`,
+    subtitulo: temFocus
+      ? "Governo Central; o Focus é a mediana do mercado para o setor público consolidado"
+      : "Governo Central",
     tipo: "linha",
     unidade: "% do PIB",
     casas: 2,
     periodicidade: "A",
     series: [
       { id: "com", nome: "Com as escolhas", papel: "realizado", tracejado_desde: null, pontos: pontos(com) },
-      { id: "sem", nome: `Sem as propostas (${rotuloPartida})`, papel: "previsao", tracejado_desde: null, pontos: pontos(sem) },
+      { id: "sem", nome: `Trajetória atual (${nomeDaTrajetoria(rotuloPartida)})`, papel: "previsao", tracejado_desde: null, pontos: pontos(sem) },
+      ...(temFocus
+        ? [
+            {
+              id: "focus",
+              nome: "Focus (setor público)",
+              papel: "consenso" as const,
+              tracejado_desde: null,
+              pontos: eq.anos.map((a, i): [string, number | null] => [`${a}-01-01`, focus[i] ?? null]),
+            },
+          ]
+        : []),
       { id: "requerido", nome: "Para a dívida parar de subir (governo)", papel: "referencia", tracejado_desde: null, pontos: pontos(eq.requerido) },
     ],
     faixa: null,
@@ -378,17 +415,60 @@ function graficoNoTempo(
   };
 }
 
-/** Os três números do resumo: rótulo, valor grande e a linha de baixo. */
-function numerosDoResumo(eq: EquilibrioDoPrimario, r: Resumo): [string, string, string][] {
-  const ultimo = r.anos[r.anos.length - 1] ?? 2035;
-  return [
-    [`Primário em ${eq.ano}`, bi(r.primeiro), `${pct(eq, r.primeiro)} do PIB`],
-    [`Primário em ${ultimo}`, `${sinal(r.fim, 2)} % do PIB`, `sem as propostas, ${sinal(r.fimSem, 2)} %`],
-    [
-      `Dívida bruta em ${ultimo}`,
-      `${numero(r.divida, 1)} % do PIB`,
-      r.cai !== null ? `para de subir em ${r.cai}` : `não para de subir até ${ultimo}`,
+/** A dívida bruta com as escolhas contra a da trajetória atual e a que o Focus espera. */
+function graficoDaDivida(
+  sim: SimuladorLDO,
+  rotuloPartida: string,
+  anos: number[],
+  com: number[],
+  atual: number[],
+): Grafico {
+  const pontos = (v: number[]): [string, number | null][] =>
+    anos.map((a, i) => [`${a}-01-01`, Math.round((v[i] ?? 0) * 10) / 10]);
+  const focus = anos.map((a): [string, number | null] => {
+    const j = sim.anos.indexOf(a);
+    return [`${a}-01-01`, j >= 0 ? (sim.focus_divida[j] ?? null) : null];
+  });
+  const temFocus = focus.some(([, v]) => v !== null);
+  return {
+    id: "equilibrio-divida",
+    titulo: "Dívida bruta: trajetória atual e com as escolhas",
+    subtitulo: "Governo geral; com os juros e o crescimento do projeto da LDO",
+    tipo: "linha",
+    unidade: "% do PIB",
+    casas: 1,
+    periodicidade: "A",
+    series: [
+      { id: "com", nome: "Com as escolhas", papel: "realizado", tracejado_desde: null, pontos: pontos(com) },
+      { id: "atual", nome: `Trajetória atual (${nomeDaTrajetoria(rotuloPartida)})`, papel: "previsao", tracejado_desde: null, pontos: pontos(atual) },
+      ...(temFocus
+        ? [{ id: "focus", nome: "Focus (mediana)", papel: "consenso" as const, tracejado_desde: null, pontos: focus }]
+        : []),
     ],
+    faixa: null,
+    intervalos: [],
+    linhas: [],
+    janela_anos: null,
+    fonte: sim.fonte,
+    nota:
+      "Cálculo próprio: a dívida do projeto da LDO com o primário de cada ano trocado pelo da trajetória." +
+      (temFocus ? " O Focus é a mediana do mercado para a mesma dívida, nos anos que ele cobre." : ""),
+    largura: "inteira",
+  };
+}
+
+/** A tabela do resumo: a trajetória atual contra a com as escolhas, linha a linha. */
+function comparacaoDoResumo(eq: EquilibrioDoPrimario, r: Resumo): [string, string, string][] {
+  const ultimo = r.anos[r.anos.length - 1] ?? 2035;
+  const u = r.anos.length - 1;
+  const p = (v: number | undefined): string => `${sinal(v ?? 0, 2)} %`;
+  const para = (cai: number | null): string => (cai !== null ? `em ${cai}` : `não para até ${ultimo}`);
+  return [
+    [`Primário em ${eq.ano}, % do PIB`, p(r.sem[0]), p(r.com[0])],
+    [`Primário em ${ultimo}, % do PIB`, p(r.sem[u]), p(r.com[u])],
+    ["O déficit acaba", r.acabaSem, r.acaba],
+    [`Dívida bruta em ${ultimo}, % do PIB`, `${numero(r.dividaSem, 1)} %`, `${numero(r.divida, 1)} %`],
+    ["A dívida para de subir", para(r.caiSem), para(r.cai)],
   ];
 }
 
@@ -454,15 +534,21 @@ function cartaoDoResumo(eq: EquilibrioDoPrimario, r: Resumo): HTMLElement {
   const cartao = el("div", "equilibrio-resumo-cartao");
   cartao.append(el("p", "equilibrio-resumo-chamada", "Meu plano para o primário"));
   cartao.append(el("h4", "equilibrio-resumo-titulo", r.titulo));
-  const numeros = el("div", "equilibrio-resumo-numeros");
-  for (const [rotulo, valor, baixo] of numerosDoResumo(eq, r)) {
-    const caixa = el("div", "equilibrio-resumo-numero");
-    caixa.append(el("span", "", rotulo), el("b", "", valor), el("small", "", baixo));
-    numeros.append(caixa);
+  const tabela = el("table", "equilibrio-resumo-tabela");
+  const cabeca = el("tr");
+  cabeca.append(el("th", ""), el("th", "", `Trajetória atual (${r.atual})`), el("th", "com", "Com as escolhas"));
+  tabela.append(el("thead"));
+  tabela.tHead?.append(cabeca);
+  const corpo = el("tbody");
+  for (const [rotulo, atual, com] of comparacaoDoResumo(eq, r)) {
+    const tr = el("tr");
+    tr.append(el("th", "", rotulo), el("td", "", atual), el("td", "com", com));
+    corpo.append(tr);
   }
-  cartao.append(numeros);
+  tabela.append(corpo);
+  cartao.append(tabela);
   const legenda = el("p", "equilibrio-resumo-legenda");
-  legenda.append(el("span", "com", "Com as escolhas"), el("span", "sem", "Sem as propostas"));
+  legenda.append(el("span", "com", "Com as escolhas"), el("span", "sem", `Trajetória atual (${r.atual})`));
   cartao.append(legenda, linhaDoResumo(r));
   const linhas = linhasDoResumo(r);
   if (linhas.length) {
@@ -478,9 +564,8 @@ function cartaoDoResumo(eq: EquilibrioDoPrimario, r: Resumo): HTMLElement {
   } else {
     cartao.append(el("p", "equilibrio-resumo-sub", "Nenhuma proposta escolhida ainda."));
   }
-  const pe = [`Partida: ${r.partida}`];
+  const pe = [`Partida: ${r.partida}`, `primário de ${eq.ano} com as escolhas: ${bi(r.primeiro)}`];
   if (r.marcadas.some((p) => p.propria)) pe.push("* cálculo próprio");
-  pe.push(`Dívida na linha do governo: ${numero(r.dividaGoverno, 1)} % do PIB`);
   cartao.append(
     el("p", "equilibrio-resumo-pe", `${pe.join(" · ")}.`),
     el("p", "equilibrio-resumo-marca", `sacibras · painel da economia brasileira · ${__ENDERECO__}`),
@@ -494,7 +579,9 @@ function desenhoDoResumo(eq: EquilibrioDoPrimario, r: Resumo): Desenho {
   const v = (nome: string): string => css.getPropertyValue(nome).trim();
   const familia = getComputedStyle(document.body).fontFamily;
   const largura = 640;
-  const altoNumeros = 74;
+  const linhasTabela = comparacaoDoResumo(eq, r);
+  const altoLinhaTabela = 26;
+  const altoNumeros = (linhasTabela.length + 1) * altoLinhaTabela + 4;
   const altoLinha = 150;
   const linhas = linhasDoResumo(r);
   const alturaItem = 24;
@@ -505,28 +592,41 @@ function desenhoDoResumo(eq: EquilibrioDoPrimario, r: Resumo): Desenho {
     h,
     pintar: (ctx, x0, y0) => {
       ctx.textBaseline = "top";
-      // Os três números.
-      const nums = numerosDoResumo(eq, r);
-      const lw = (largura - 2 * 12) / 3;
-      nums.forEach(([rotulo, valor, baixo], i) => {
-        const x = x0 + i * (lw + 12);
-        ctx.fillStyle = v("--verde-claro");
+      // A tabela: a trajetória atual contra a com as escolhas.
+      const xAtual = x0 + largura * 0.7;
+      const xCom = x0 + largura - 10;
+      ctx.fillStyle = v("--verde-claro");
+      ctx.beginPath();
+      ctx.roundRect(x0 + largura * 0.73, y0, largura * 0.27, altoNumeros, 8);
+      ctx.fill();
+      const meio = (i: number): number => y0 + i * altoLinhaTabela + altoLinhaTabela / 2 + 2;
+      ctx.textBaseline = "middle";
+      ctx.font = `500 11.5px ${familia}`;
+      ctx.fillStyle = v("--tinta-2");
+      ctx.textAlign = "right";
+      ctx.fillText(`Trajetória atual (${r.atual})`, xAtual, meio(0));
+      ctx.fillStyle = v("--tinta");
+      ctx.fillText("Com as escolhas", xCom, meio(0));
+      linhasTabela.forEach(([rotulo, atual, com], i) => {
+        const yl = meio(i + 1);
+        ctx.strokeStyle = v("--fio");
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(x, y0, lw, altoNumeros, 8);
-        ctx.fill();
+        ctx.moveTo(x0, y0 + (i + 1) * altoLinhaTabela + 2);
+        ctx.lineTo(x0 + largura * 0.73, y0 + (i + 1) * altoLinhaTabela + 2);
+        ctx.stroke();
         ctx.textAlign = "left";
         ctx.fillStyle = v("--tinta-2");
-        ctx.font = `400 11.5px ${familia}`;
-        ctx.fillText(rotulo, x + 12, y0 + 10);
+        ctx.font = `400 12.5px ${familia}`;
+        ctx.fillText(rotulo, x0, yl);
+        ctx.textAlign = "right";
+        ctx.fillText(atual, xAtual, yl);
         ctx.fillStyle = v("--tinta");
-        ctx.font = `600 20px ${familia}`;
-        ctx.fillText(valor, x + 12, y0 + 28);
-        ctx.fillStyle = v("--tinta-2");
-        ctx.font = `400 11px ${familia}`;
-        let b = baixo;
-        while (b.length > 3 && ctx.measureText(b).width > lw - 20) b = `${b.slice(0, -2)}…`;
-        ctx.fillText(b, x + 12, y0 + 54);
+        ctx.font = `600 13.5px ${familia}`;
+        ctx.fillText(com, xCom, yl);
       });
+      ctx.textBaseline = "top";
+      ctx.textAlign = "left";
       // A legenda e a linha.
       let y = y0 + altoNumeros + 14;
       ctx.font = `400 12px ${familia}`;
@@ -547,7 +647,7 @@ function desenhoDoResumo(eq: EquilibrioDoPrimario, r: Resumo): Desenho {
       ctx.lineTo(xs + 16, y + 7);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillText("Sem as propostas", xs + 22, y);
+      ctx.fillText(`Trajetória atual (${r.atual})`, xs + 22, y);
       y += 20;
       const todos = [...r.com, ...r.sem, 0];
       const min = Math.min(...todos);
@@ -633,9 +733,10 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const painel = el("div", "simulador equilibrio");
   const escolhidas = new Set<string>();
   const valores: Valores = new Map();
-  let partida = eq.partidas[0]?.valor ?? 0;
-  let indicePartida = 0;
-  let rotuloPartida = eq.partidas[0]?.rotulo ?? "";
+  // Abre na projeção da IFI, a estimativa da trajetória atual; o projeto do governo é meta.
+  let indicePartida = Math.max(0, eq.partidas.findIndex((p) => p.rotulo === "IFI"));
+  let partida = eq.partidas[indicePartida]?.valor ?? 0;
+  let rotuloPartida = eq.partidas[indicePartida]?.rotulo ?? "";
 
   // De onde parte: o projeto do governo ou a projeção da IFI.
   const linhaPartida = el("label", "controle");
@@ -648,6 +749,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     o.value = String(i);
     lista.append(o);
   });
+  lista.value = String(indicePartida);
   lista.addEventListener("change", () => {
     const p = eq.partidas[Number(lista.value)];
     if (!p) return;
@@ -775,8 +877,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const tempo = el("p", "posicao");
   const telaTempo = el("div", "equilibrio-tempo");
   const ultimoAno = eq.anos[eq.anos.length - 1] ?? 2035;
-  const semNada = dividaNoTempo(eq, sim, eq.partidas[0]?.trajetoria ?? []);
-  const dividaSem = semNada.divida[semNada.divida.length - 1] ?? sim.divida_inicial;
+  const telaDivida = el("div", "equilibrio-tempo");
 
   // O resumo no fim, para print: o mesmo que a imagem do "PNG" ao lado dele.
   const tituloResumo = el("h4", "equilibrio-subtitulo", "Resumo das suas escolhas");
@@ -841,16 +942,20 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
       ),
     );
     const d = dividaNoTempo(eq, sim, noTempo);
+    const atual = dividaNoTempo(eq, sim, semPropostas);
+    const dividaSem = atual.divida[atual.divida.length - 1] ?? sim.divida_inicial;
     const fimDaDivida = d.divida[d.divida.length - 1] ?? dividaSem;
+    const semFim = anoDoEquilibrio(eq.anos, semPropostas);
     divida.hidden = false;
     divida.replaceChildren(
       document.createTextNode("A dívida bruta "),
       el("b", "", d.cai !== null ? `para de subir em ${d.cai}` : `não para de subir até ${ultimoAno}`),
       document.createTextNode(
-        ` e chega a ${numero(fimDaDivida, 1)} % do PIB em ${ultimoAno} (${numero(dividaSem, 1)} % na linha do governo), com os juros e o crescimento do projeto da LDO.`,
+        ` e chega a ${numero(fimDaDivida, 1)} % do PIB em ${ultimoAno} (${numero(dividaSem, 1)} % na trajetória atual, ${nomeDaTrajetoria(rotuloPartida)}), com os juros e o crescimento do projeto da LDO.`,
       ),
     );
     telaTempo.replaceChildren(montarGrafico(graficoNoTempo(eq, rotuloPartida, noTempo, semPropostas, desde)));
+    telaDivida.replaceChildren(montarGrafico(graficoDaDivida(sim, rotuloPartida, d.anos, d.divida, atual.divida)));
     tela.replaceChildren(regua(c));
     resumo = {
       titulo: fraseDoEquilibrio(eq.ano, ultimoAno, desde, passa),
@@ -858,12 +963,14 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
       anos: eq.anos,
       com: noTempo,
       sem: semPropostas,
+      atual: nomeDaTrajetoria(rotuloPartida),
       primeiro: c.resultado,
-      fim: fimDoPrimario,
-      fimSem: semPropostas[semPropostas.length - 1] ?? 0,
+      acaba: acabaEm(eq.ano, ultimoAno, desde, passa),
+      acabaSem: acabaEm(eq.ano, ultimoAno, semFim.desde, semFim.passa),
       divida: fimDaDivida,
-      dividaGoverno: dividaSem,
+      dividaSem,
       cai: d.cai,
+      caiSem: atual.cai,
       marcadas: marcadasCom(eq, escolhidas, valores),
     };
     telaResumo.replaceChildren(cartaoDoResumo(eq, resumo));
@@ -920,6 +1027,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     tempo,
     divida,
     telaTempo,
+    telaDivida,
     titulo2027,
     resultado,
     meta,

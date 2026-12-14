@@ -264,6 +264,8 @@ export interface EquilibrioDoPrimario {
   anos: number[];
   /** O primário que para a dívida em cada ano, pelo anexo de metas do governo (% do PIB). */
   requerido: number[];
+  /** A mediana do Focus para o primário do setor público consolidado, onde existe. */
+  focus_primario?: (number | null)[];
   fonte: string;
   nota: string;
 }

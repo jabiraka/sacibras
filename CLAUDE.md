@@ -132,6 +132,12 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   só as top x"*): um cartão com o ano em que o déficit acaba, o primário de 2027 e do último
   ano, a dívida, a linha no tempo e as `NO_RESUMO` (5) maiores escolhas pelo efeito em 2027,
   o resto somado numa linha; o PNG/Copiar dele (`desenhoDoResumo`) desenha o mesmo no canvas.
+  Trajetória atual x com as escolhas (Caio, 14/12/2026: *"Mostre a estimativa da trajetória
+  atual x com as escolhas pra comparar"*): a "trajetória atual" é a partida escolhida, por padrão a
+  projeção da IFI (Governo Central até 2035); o cartão traz a tabela das duas e há um gráfico
+  da dívida. O Focus (`focus_primario`) é do setor público consolidado e só cobre uns 4 anos,
+  então entra só como linha de referência, nunca como partida; o Focus da DBGG vai no gráfico
+  da dívida.
 - **Juros pagos, acumulados e com que dinheiro** (Caio, 09/12/2026: *"eles acham que quase
   metade da receita vai pra pagamento de juros, mas quase tudo é rolado"*): "pagos" é juros
   **mais correção** do orçamento da dívida (`fontes/tesouro_execucao_divida.py`; a fronteira

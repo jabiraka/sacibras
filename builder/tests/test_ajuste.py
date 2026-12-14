@@ -332,3 +332,15 @@ def test_o_simulador_da_ldo_leva_o_equilibrio() -> None:
     )
     assert sim.equilibrio is not None
     assert sim.equilibrio.propostas
+
+
+def test_o_focus_do_primario_vai_como_referencia_nos_anos_que_ele_tem() -> None:
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    sem = equilibrio_2027()
+    assert sem.focus_primario == []
+    eq = equilibrio_2027({2026: -0.5, 2027: -0.6, 2028: -0.4, 2029: -0.2}, "Banco Central, Focus")
+    assert eq.focus_primario[:3] == [-0.6, -0.4, -0.2]
+    assert all(v is None for v in eq.focus_primario[3:])
+    assert len(eq.focus_primario) == len(eq.anos)
+    assert "Focus" in eq.fonte

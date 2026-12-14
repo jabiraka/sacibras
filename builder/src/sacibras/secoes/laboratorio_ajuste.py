@@ -1154,9 +1154,12 @@ def trajetorias_do_primario() -> tuple[list[float], list[float]]:
     return [round(v, 3) for v in governo], [round(v, 3) for v in ifi]
 
 
-def equilibrio_2027() -> EquilibrioDoPrimario:
+def equilibrio_2027(
+    focus_primario: dict[int, float] | None = None, fonte_focus: str = ""
+) -> EquilibrioDoPrimario:
     """Equilibre o primário de 2027: o projeto do orçamento como ponto de partida, a IFI como
-    o outro, e as propostas de `relatorios.PROPOSTAS_2027` para a pessoa marcar."""
+    o outro, e as propostas de `relatorios.PROPOSTAS_2027` para a pessoa marcar. O Focus do
+    primário (setor público consolidado), quando vem, entra como referência no gráfico."""
     r = relatorios
     lido = f"lido em {r.PLOA_2027_LIDO_EM:%d/%m/%Y}"
     # Cada fonte uma vez: o PLOA aparece em várias propostas, às vezes com um detalhe entre
@@ -1169,6 +1172,9 @@ def equilibrio_2027() -> EquilibrioDoPrimario:
         for x in partes
     ]
     fontes = list(dict.fromkeys([*fontes, r.FONTE_RAF_113]))
+    focus = {a: v for a, v in (focus_primario or {}).items() if a in ANOS_DO_EQUILIBRIO}
+    if focus and fonte_focus:
+        fontes.append(fonte_focus)
     governo, ifi = trajetorias_do_primario()
     return EquilibrioDoPrimario(
         ano=2027,
@@ -1203,6 +1209,7 @@ def equilibrio_2027() -> EquilibrioDoPrimario:
         ],
         anos=ANOS_DO_EQUILIBRIO,
         requerido=[r.PLDO_2027_REQUERIDO[a] for a in ANOS_DO_EQUILIBRIO],
+        focus_primario=[focus.get(a) for a in ANOS_DO_EQUILIBRIO] if focus else [],
         fonte=f"{'; '.join(fontes)}; {r.FONTE_PLDO_2027} ({lido})",
         nota=(
             "Efeitos somados como se um não mexesse no outro. Corte de despesa só melhora o "
@@ -1223,6 +1230,8 @@ def _simulador_da_ldo(
     realizada: dict[int, float],
     erro: tuple[float, float, float],
     fonte: str,
+    focus_primario: dict[int, float] | None = None,
+    fonte_focus: str = "",
 ) -> SimuladorLDO:
     """A linha de base (o projeto, até o último ano dele) e os botões. Os controles somam o
     mesmo tanto em todos os anos: o botão do Focus leva cada um à diferença média entre o
@@ -1277,7 +1286,7 @@ def _simulador_da_ldo(
             "Cálculo próprio, não previsão. Cada controle vale para todos os anos e não mexe nos "
             f"outros. Depois de {max(governo)}, repete as hipóteses do último ano do projeto."
         ),
-        equilibrio=equilibrio_2027(),
+        equilibrio=equilibrio_2027(focus_primario, fonte_focus),
     )
 
 
@@ -1375,7 +1384,19 @@ def ldo_proposta(ctx: Contexto) -> Pecas:
 
         central, baixo, alto = historia(medio), historia(menor), historia(maior)
         ctx.memo["laboratorio_simulador_ldo"] = _simulador_da_ldo(
-            partida, governo, mercado, sobra, focus, realizada, (menor, medio, maior), fonte
+            partida,
+            governo,
+            mercado,
+            sobra,
+            focus,
+            realizada,
+            (menor, medio, maior),
+            fonte,
+            focus_primario=primario_focus,
+            fonte_focus=(
+                f"Banco Central, Focus de {bcb_focus.data_da_ultima_edicao():%d/%m/%Y} "
+                "(primário do setor público consolidado, mediana)"
+            ),
         )
         inicio = (date(min(proj), 1, 1), partida)
         series.append(

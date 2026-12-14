@@ -4876,3 +4876,35 @@ select.escolha option.escolha-tema {
   font-weight: 500;
   color: var(--tinta-2);
 }
+.equilibrio-resumo-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.equilibrio-resumo-tabela th,
+.equilibrio-resumo-tabela td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fio);
+  text-align: right;
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-tabela tbody th {
+  text-align: left;
+  padding-left: 0;
+}
+.equilibrio-resumo-tabela thead th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  vertical-align: bottom;
+}
+.equilibrio-resumo-tabela .com {
+  background: var(--verde-claro);
+  color: var(--tinta);
+  font-weight: 600;
+}
+.equilibrio-resumo-tabela tr:last-child th,
+.equilibrio-resumo-tabela tr:last-child td {
+  border-bottom: 0;
+}

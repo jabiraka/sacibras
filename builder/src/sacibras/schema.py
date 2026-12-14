@@ -386,6 +386,11 @@ class EquilibrioDoPrimario(Modelo):
     """Os anos do gráfico ao longo do tempo (o primeiro é `ano`)."""
     requerido: list[float] = []
     """O primário que para a dívida em cada ano, pelo anexo de metas do governo (% do PIB)."""
+    focus_primario: list[float | None] = []
+    """A mediana do Focus para o primário em cada ano de `anos` (% do PIB), onde o Focus
+    pergunta. É o do setor público consolidado, não só o do Governo Central, por isso vai como
+    referência, não como partida (Caio, 14/12/2026: *"acho que temos a trajetória esperada do
+    focus, nao temos? Ou a nossa estimativa"*)."""
     fonte: str
     nota: str
 
