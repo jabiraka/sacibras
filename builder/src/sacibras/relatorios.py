@@ -1231,6 +1231,25 @@ FONTE_PLDO_2027 = (
 
 
 @dataclass(frozen=True)
+class AjusteDaProposta:
+    """O botão de deslizar de uma proposta (Caio, 14/12/2026: *"Poderia colocar mais
+    parâmetros e não números prontos? Tipo, e se eu quiser reajuste pra baixo no bolsa
+    família? Ou um corte maior no fundo eleitoral?"*). O efeito é proporcional: vale
+    `efeito × (valor − zero) / (padrao − zero)`, cálculo próprio fora do `padrao`."""
+
+    rotulo: str
+    formato: str
+    """Como o valor escolhido aparece ao lado do nome, com "{v}" no lugar do número."""
+    minimo: float
+    maximo: float
+    passo: float
+    padrao: float
+    """O valor em que vale o `efeito` de quem estimou."""
+    zero: float = 0.0
+    """O valor em que a proposta não muda nada."""
+
+
+@dataclass(frozen=True)
 class PropostaDoPrimario:
     """Uma escolha do simulador: quanto ela muda o primário de 2027 (R$ bi; positivo
     melhora)."""
@@ -1244,7 +1263,8 @@ class PropostaDoPrimario:
     duracao: str
     """Como o efeito anda nos anos seguintes: "sempre" (a mesma fatia do PIB), "um_ano" (só
     em 2027), "ate_2030" (a mesma fatia do PIB até 2030, como a lei manda) ou "cresce" (o
-    mínimo: cada ano sem ganho real soma ao anterior)."""
+    mínimo: cada ano sem ganho real soma ao anterior) ou "acumula" (o limite de uma despesa
+    obrigatória: o mesmo corte a cada ano, somado ao dos anos anteriores)."""
     conta: str
     """De onde vem o número, numa frase curta (vai para a tela)."""
     fonte: str
@@ -1252,10 +1272,14 @@ class PropostaDoPrimario:
     """Cálculo próprio sobre número oficial."""
     total_2030: float | None = None
     """A soma de 2027 a 2030 que quem estimou deu (R$ bi); de 2028 a 2030, repartimos igual."""
+    ajuste: AjusteDaProposta | None = None
+    ver: tuple[str, str] | None = None
+    """(nome, endereço) da peça do site sobre o mesmo gasto ("#fiscal/t-despesa-obrigatoria");
+    Caio, 14/12/2026: *"Link com oq temos também no site sobre os gastos"*."""
 
     @property
     def permanente(self) -> bool:
-        return self.duracao in ("sempre", "cresce")
+        return self.duracao in ("sempre", "cresce", "acumula")
 
 
 PLOA_2027_LIDO_EM = date(2026, 12, 13)
@@ -1354,10 +1378,64 @@ def _minimo_sem_ganho_real() -> float:
     return round((SALARIO_MINIMO_2027_PLOA - sem_ganho) * CUSTO_POR_REAL_DO_MINIMO_BI, 1)
 
 
+# Caio, 14/12/2026: *"não limite só os gastos discricionários, também veja oq acontece
+# limitando alguns gastos obrigatórios"*. As bases são do Raio-X do PLOA 2027 da Câmara
+# (lido em 14/12/2026): p. 3, "Previdência RGPS R$ 1.218,7 bi", "Pessoal e encargos sociais
+# 509,5", "BPC/RMV R$ 145,1 bi"; p. 4, mínimos constitucionais, "Piso 138,8 272,2"
+# (educação, MDE, e saúde, ASPS; a educação programada é R$ 211,9 bi, acima do piso).
+PLOA_2027_RGPS_BI = 1218.7
+PLOA_2027_PESSOAL_BI = 509.5
+PLOA_2027_BPC_BI = 145.1
+PLOA_2027_PISO_SAUDE_BI = 272.2
+PLOA_2027_PISO_EDUCACAO_BI = 138.8
+
 PACOTE = "Pacote do governo, 1ª etapa (LC nº 239/2026, era o PLP 299)"
 SEGUNDA = "Pacote do governo, 2ª etapa (PEC nº 26 e PL nº 6.155, 07/12)"
 OUTRAS = "Outras propostas em debate"
-ANUNCIADO = "Anunciado depois do projeto (piora)"
+OBRIGATORIAS = "Limitar gastos obrigatórios (cálculo próprio)"
+ANUNCIADO = "Anunciado depois do projeto"
+
+DESPESA_POR_TIPO = ("Despesa do Governo Central por tipo", "#fiscal/t-despesa-obrigatoria")
+OBRIGATORIA_E_DISCRICIONARIA = (
+    "Despesa obrigatória e discricionária",
+    "#fiscal/g-despesa-rigidez",
+)
+BENEFICIOS_TRIBUTARIOS = ("Benefícios tributários", "#impostos/g-gasto-tributario")
+FOLHA_DA_UNIAO = ("Folha da União", "#fiscal/g-folha-uniao")
+EMENDAS = ("Emendas parlamentares", "#fiscal/t-emendas-tipos")
+PROGRAMAS_SOCIAIS = ("Casas que recebem programas sociais", "#trabalho/g-programas-sociais")
+
+
+def _corte(minimo: float, maximo: float, passo: float, padrao: float) -> AjusteDaProposta:
+    return AjusteDaProposta("Corte", "corte de {v} %", minimo, maximo, passo, padrao)
+
+
+def _limite() -> AjusteDaProposta:
+    return AjusteDaProposta("Corte a cada ano", "{v} % a menos a cada ano", 0.0, 3.0, 0.5, 1.0)
+
+
+def _bi_br(v: float) -> str:
+    return f"{v:,.1f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+
+
+def _obrigatoria(
+    id: str, nome: str, base: float, conta: str, ver: tuple[str, str] = DESPESA_POR_TIPO
+) -> PropostaDoPrimario:
+    """Uma despesa obrigatória que cresce 1 % a menos por ano que no projeto (ajustável)."""
+    return PropostaDoPrimario(
+        id,
+        nome,
+        OBRIGATORIAS,
+        round(base / 100, 1),
+        None,
+        "acumula",
+        f"R$ {_bi_br(base)} bi no projeto de 2027. {conta}",
+        FONTE_PLOA_2027,
+        propria=True,
+        ajuste=_limite(),
+        ver=ver,
+    )
+
 
 PROPOSTAS_2027: list[PropostaDoPrimario] = [
     PropostaDoPrimario(
@@ -1369,6 +1447,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "sempre",
         "Estimativa da IFI para o art. 4º do PLP.",
         FONTE_RAF_118,
+        ver=BENEFICIOS_TRIBUTARIOS,
     ),
     PropostaDoPrimario(
         "reidi",
@@ -1379,6 +1458,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "sempre",
         "Estimativa da IFI para o art. 9º do PLP.",
         FONTE_RAF_118,
+        ver=BENEFICIOS_TRIBUTARIOS,
     ),
     PropostaDoPrimario(
         "compensacoes",
@@ -1422,14 +1502,16 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
     ),
     PropostaDoPrimario(
         "emendas-30",
-        "Cortar 30 % das emendas parlamentares",
+        "Cortar as emendas parlamentares",
         SEGUNDA,
         17.2,
         None,
         "sempre",
-        "Gatilho da PEC, se a dívida sobe.",
+        "Gatilho da PEC (30 %), se a dívida sobe.",
         FONTE_PEC_26,
         total_2030=74.2,
+        ajuste=_corte(0, 100, 10, 30),
+        ver=EMENDAS,
     ),
     PropostaDoPrimario(
         "beneficios-inss",
@@ -1441,6 +1523,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Programa de gestão de benefícios.",
         FONTE_PEC_26,
         total_2030=67.7,
+        ver=DESPESA_POR_TIPO,
     ),
     PropostaDoPrimario(
         "precatorios",
@@ -1463,6 +1546,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "O governo só conta 2027; a base da conta não está no texto.",
         FONTE_PEC_26,
         total_2030=12.3,
+        ver=OBRIGATORIA_E_DISCRICIONARIA,
     ),
     PropostaDoPrimario(
         "fundeb",
@@ -1485,28 +1569,32 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Concessão judicial de benefícios.",
         FONTE_PEC_26,
         total_2030=24.8,
+        ver=DESPESA_POR_TIPO,
     ),
     PropostaDoPrimario(
         "custeio-30",
-        "Cortar 30 % do custeio administrativo",
+        "Cortar o custeio administrativo",
         SEGUNDA,
         4.1,
         None,
         "sempre",
-        "Gatilho da PEC; não vale para saúde e educação.",
+        "Gatilho da PEC (30 %); não vale para saúde e educação.",
         FONTE_PEC_26,
         total_2030=17.8,
+        ajuste=_corte(0, 50, 5, 30),
+        ver=OBRIGATORIA_E_DISCRICIONARIA,
     ),
     PropostaDoPrimario(
         "fundos-partidos",
-        "Cortar 30 % dos fundos Partidário e Eleitoral",
+        "Cortar os fundos Partidário e Eleitoral",
         SEGUNDA,
         0.5,
         None,
         "sempre",
-        "Gatilho da PEC; pesa mais em ano de eleição.",
+        "Gatilho da PEC (30 %); pesa mais em ano de eleição.",
         FONTE_PEC_26,
         total_2030=5.3,
+        ajuste=_corte(0, 100, 10, 30),
     ),
     PropostaDoPrimario(
         "cide-digital",
@@ -1532,14 +1620,15 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
     ),
     PropostaDoPrimario(
         "csll-bancos",
-        "CSLL dos bancos de 20 % para 25 %",
+        "CSLL maior para os bancos",
         SEGUNDA,
         5.0,
         None,
         "sempre",
-        "No PL nº 6.155/2026.",
+        "Hoje, 20 %; o PL nº 6.155/2026 leva a 25 %.",
         FONTE_PEC_26,
         total_2030=21.2,
+        ajuste=AjusteDaProposta("Alíquota", "alíquota de {v} %", 20, 30, 1, 25, zero=20),
     ),
     PropostaDoPrimario(
         "iof-titulos",
@@ -1551,52 +1640,65 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Por decreto, só nos títulos novos.",
         FONTE_IOF_TITULOS,
         total_2030=16.9,
+        ver=BENEFICIOS_TRIBUTARIOS,
     ),
     PropostaDoPrimario(
         "minimo-inpc",
-        "Salário mínimo só com a inflação, de 2027 em diante",
+        "Salário mínimo com menos ganho real, de 2027 em diante",
         OUTRAS,
         _minimo_sem_ganho_real(),
         None,
         "cresce",
-        "R$ 1.700 em vez de R$ 1.741, vezes R$ 413 mi por real (Previdência, BPC, abono, "
-        "seguro-desemprego); depois, cada ano sem ganho real soma ao anterior.",
+        "Sem ganho nenhum, R$ 1.700 em vez de R$ 1.741, vezes R$ 413 mi por real "
+        "(Previdência, BPC, abono, seguro-desemprego); depois, cada ano soma ao anterior.",
         f"{FONTE_PLOA_2027}; PLDO 2027 (custo por real do mínimo)",
         propria=True,
+        ajuste=AjusteDaProposta(
+            "Ganho real cortado", "{v} % do ganho real cortado", 0, 100, 25, 100
+        ),
+        ver=DESPESA_POR_TIPO,
     ),
     PropostaDoPrimario(
         "abono",
-        "Acabar com o abono salarial",
+        "Cortar o abono salarial",
         OUTRAS,
         34.0,
         None,
         "sempre",
-        "Tudo o que o projeto põe no abono em 2027.",
+        "O projeto põe R$ 34 bi no abono em 2027; cortar tudo é acabar com ele.",
         FONTE_PLOA_2027,
         propria=True,
+        ajuste=_corte(0, 100, 25, 100),
+        ver=DESPESA_POR_TIPO,
     ),
     PropostaDoPrimario(
         "servidores",
-        "Sem reajuste para os servidores em 2027",
+        "Reajuste menor para os servidores em 2027",
         OUTRAS,
         9.1,
         None,
         "sempre",
-        "O que o projeto reserva para o reajuste de civis e militares.",
+        "O projeto reserva R$ 9,1 bi para o reajuste de civis e militares.",
         f"{FONTE_PLOA_2027} (reserva para reajuste, MGI)",
         propria=True,
+        ajuste=AjusteDaProposta(
+            "Reajuste dado", "{v} % do reajuste previsto", 0, 100, 25, 0, zero=100
+        ),
+        ver=FOLHA_DA_UNIAO,
     ),
     PropostaDoPrimario(
         "beneficios-30",
-        "Cortar mais 10 % dos benefícios tributários (30 % no total)",
+        "Cortar mais benefícios tributários, além dos 20 % do pacote",
         OUTRAS,
         15.0,
         None,
         "sempre",
-        "O mesmo que a IFI estimou para passar de 10 % a 20 %; dos R$ 440 bi em benefícios, "
-        "a lei só pega uma parte.",
+        "Cada 10 % a mais rende o que a IFI estimou para passar de 10 % a 20 %; dos R$ 440 bi "
+        "em benefícios, a lei só pega uma parte.",
         f"{FONTE_RAF_118}; {FONTE_NTC_4_2026}",
         propria=True,
+        ajuste=AjusteDaProposta("Corte a mais", "mais {v} %", 0, 40, 5, 10),
+        ver=BENEFICIOS_TRIBUTARIOS,
     ),
     PropostaDoPrimario(
         "supersalarios",
@@ -1608,6 +1710,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Governo: de 2 a 3 por ano; somando estados e municípios, R$ 20 bi foram pagos "
         "acima do teto.",
         FONTE_SUPERSALARIOS,
+        ver=FOLHA_DA_UNIAO,
     ),
     PropostaDoPrimario(
         "militares",
@@ -1618,16 +1721,45 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "sempre",
         "Estimativa do governo para o PL, parado na Câmara.",
         FONTE_MILITARES,
+        ver=FOLHA_DA_UNIAO,
+    ),
+    _obrigatoria(
+        "inss-limite",
+        "Benefícios do INSS crescendo menos",
+        PLOA_2027_RGPS_BI,
+        "Pede mudar a lei (idade, cálculo ou reajuste); soma com o mínimo e a revisão.",
+    ),
+    _obrigatoria(
+        "bpc-limite",
+        "BPC crescendo menos",
+        PLOA_2027_BPC_BI,
+        "Pede mudar a Loas (critério de renda ou valor); soma com o mínimo e a revisão.",
+    ),
+    _obrigatoria(
+        "pessoal-limite",
+        "Folha da União crescendo menos",
+        PLOA_2027_PESSOAL_BI,
+        "Menos contratações ou reajustes menores; soma com o reajuste dos servidores.",
+        FOLHA_DA_UNIAO,
+    ),
+    _obrigatoria(
+        "pisos-limite",
+        "Pisos de saúde e educação crescendo menos",
+        PLOA_2027_PISO_SAUDE_BI + PLOA_2027_PISO_EDUCACAO_BI,
+        "Pede mudar a Constituição; só poupa se o gasto acompanhar o piso (na educação, o "
+        "programado passa dele).",
     ),
     PropostaDoPrimario(
         "bolsa-familia",
-        "Reajuste de 15 % do Bolsa Família",
+        "Reajuste do Bolsa Família",
         ANUNCIADO,
         -22.7,
         None,
         "sempre",
-        "Estimativa da IFI.",
+        "IFI: R$ 22,7 bi com o reajuste de 15 % anunciado; abaixo de zero, o benefício cai.",
         FONTE_RAF_118,
+        ajuste=AjusteDaProposta("Reajuste", "reajuste de {v} %", -20, 30, 5, 15),
+        ver=PROGRAMAS_SOCIAIS,
     ),
     PropostaDoPrimario(
         "pe-de-meia",

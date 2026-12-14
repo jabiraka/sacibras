@@ -82,9 +82,10 @@ LEITURAS: list[Leitura] = [
         "conferir o IOF dos títulos na apresentação de 07/12/2026.",
     ),
     Leitura(
-        "Primário, PIB, abono, emendas e reajuste dos servidores no projeto do orçamento de 2027",
+        "Primário, PIB, abono, emendas, reajuste dos servidores, INSS, BPC, folha e pisos de "
+        "saúde e educação no projeto do orçamento de 2027",
         "relatorios.PLOA_2027_PRIMARIO_BI",
-        date(2026, 12, 13),
+        date(2026, 12, 14),
         date(2027, 1, 31),
         "Câmara, Raio-X do Orçamento (PLOA 2027 e, sancionada, LOA 2027). Do PC, conferir no "
         "anexo do PLDO 2027 o custo de R$ 1 de salário mínimo e no Anexo V do PLOA a reserva "

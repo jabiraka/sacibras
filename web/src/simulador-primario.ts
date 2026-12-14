@@ -8,6 +8,10 @@
 // equilibraria o déficit" e "Não precisa equilibrar o primário já em 2027, pode ser ao longo do
 // tempo". Cada proposta traz o efeito ano a ano até 2035 (% do PIB) e o gráfico mostra o
 // primário com as escolhas, o ano em que o déficit acaba e o ano em que a dívida para de subir.
+// Caio, 14/12/2026: "Poderia colocar mais parâmetros e não números prontos? [...] Pra propostas
+// que dê margem pra ajustar, ajuste. Link com oq temos também no site sobre os gastos". As
+// propostas com `ajuste` ganham um botão de deslizar; fora do valor de quem estimou, o efeito é
+// proporcional (cálculo próprio). Cada uma pode apontar a peça do site sobre o mesmo gasto.
 
 import { numero, sinal } from "./formato";
 import { botoesDaImagem, montarGrafico, type Desenho, type Figura } from "./grafico";
@@ -27,12 +31,47 @@ export interface Conta {
   marcos: { meta: number; piso: number; estabiliza: number };
 }
 
+/** Os valores escolhidos nos botões de deslizar, por proposta. */
+export type Valores = Map<string, number>;
+
+/** O valor de um ajuste, escrito como a proposta pede ("corte de 50 %"). */
+export function textoDoAjuste(formato: string, v: number): string {
+  return formato.replace("{v}", numero(v, Number.isInteger(v) ? 0 : 1));
+}
+
+/** A proposta com o valor escolhido: efeito, série e faixa na proporção do ajuste, e o nome com
+ *  o valor. Fora do valor de quem estimou, vira cálculo próprio. */
+export function comValor(p: PropostaDoPrimario, valores: Valores): PropostaDoPrimario {
+  const a = p.ajuste;
+  if (!a) return p;
+  const v = valores.get(p.id) ?? a.padrao;
+  const f = (v - a.zero) / (a.padrao - a.zero);
+  return {
+    ...p,
+    nome: `${p.nome} (${textoDoAjuste(a.formato, v)})`,
+    efeito: p.efeito * f,
+    faixa: p.faixa ? [p.faixa[0] * f, p.faixa[1] * f] : null,
+    serie: p.serie.map((x) => x * f),
+    propria: p.propria || v !== a.padrao,
+  };
+}
+
+/** As propostas marcadas, cada uma com o valor escolhido. */
+export function marcadasCom(
+  eq: EquilibrioDoPrimario,
+  escolhidas: Set<string>,
+  valores: Valores = new Map(),
+): PropostaDoPrimario[] {
+  return eq.propostas.filter((p) => escolhidas.has(p.id)).map((p) => comValor(p, valores));
+}
+
 export function contaDoEquilibrio(
   eq: EquilibrioDoPrimario,
   partida: number,
   escolhidas: Set<string>,
+  valores: Valores = new Map(),
 ): Conta {
-  const marcadas = eq.propostas.filter((p) => escolhidas.has(p.id));
+  const marcadas = marcadasCom(eq, escolhidas, valores);
   const soma = marcadas.reduce((a, p) => a + p.efeito, 0);
   const resultado = partida + soma;
   return {
@@ -53,9 +92,10 @@ export function primarioNoTempo(
   eq: EquilibrioDoPrimario,
   partida: number,
   escolhidas: Set<string>,
+  valores: Valores = new Map(),
 ): number[] {
   const base = eq.partidas[partida]?.trajetoria ?? eq.anos.map(() => 0);
-  const marcadas = eq.propostas.filter((p) => escolhidas.has(p.id));
+  const marcadas = marcadasCom(eq, escolhidas, valores);
   return eq.anos.map((_, i) => (base[i] ?? 0) + marcadas.reduce((a, p) => a + (p.serie[i] ?? 0), 0));
 }
 
@@ -289,6 +329,7 @@ function graficoNoTempo(
 export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): HTMLElement[] {
   const painel = el("div", "simulador equilibrio");
   const escolhidas = new Set<string>();
+  const valores: Valores = new Map();
   let partida = eq.partidas[0]?.valor ?? 0;
   let indicePartida = 0;
   let rotuloPartida = eq.partidas[0]?.rotulo ?? "";
@@ -317,8 +358,11 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   // Atalhos.
   const atalhos = el("div", "cenarios");
   const caixas = new Map<string, HTMLInputElement>();
+  const voltarAjustes: (() => void)[] = [];
   const marcarSo = (ids: string[]): void => {
     escolhidas.clear();
+    valores.clear();
+    voltarAjustes.forEach((f) => f());
     ids.forEach((id) => escolhidas.add(id));
     for (const [id, c] of caixas) c.checked = escolhidas.has(id);
     pintar();
@@ -341,6 +385,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     const bloco = el("fieldset", "equilibrio-grupo");
     bloco.append(el("legend", "", g));
     for (const p of eq.propostas.filter((x) => x.grupo === g)) {
+      const item = el("div", "equilibrio-item");
       const linha = el("label", "marcar equilibrio-proposta");
       const caixa = el("input");
       caixa.type = "checkbox";
@@ -353,16 +398,60 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
       });
       const texto = el("span", "equilibrio-texto");
       const cabeca = el("span", "equilibrio-nome");
-      cabeca.append(
-        el("span", "", p.nome),
-        el("b", p.efeito < 0 ? "piora" : "melhora", `${biSinal(p.efeito)} (${pct(eq, p.efeito)})`),
-      );
+      const efeito = el("b");
+      const pintarEfeito = (): void => {
+        const e = comValor(p, valores).efeito;
+        efeito.className = e < -0.005 ? "piora" : "melhora";
+        efeito.textContent = `${biSinal(e)} (${pct(eq, e)})`;
+      };
+      pintarEfeito();
+      cabeca.append(el("span", "", p.nome), efeito);
       // A faixa já está na conta, escrita por quem estimou.
       const detalhe = [p.quando, p.propria ? "cálculo próprio" : ""].filter(Boolean);
+      if (p.ajuste && !p.propria) detalhe.push("outro valor: cálculo próprio");
       const conta = el("small", "", p.conta + (detalhe.length ? ` (${detalhe.join("; ")})` : ""));
       texto.append(cabeca, conta);
       linha.append(caixa, texto);
-      bloco.append(linha);
+      item.append(linha);
+      const a = p.ajuste;
+      if (a) {
+        // O botão de deslizar fica fora do rótulo: mexer nele marca a proposta.
+        const ajuste = el("div", "equilibrio-ajuste");
+        const entrada = el("input");
+        entrada.type = "range";
+        entrada.id = `equilibrio-${p.id}`;
+        entrada.min = String(a.minimo);
+        entrada.max = String(a.maximo);
+        entrada.step = String(a.passo);
+        entrada.value = String(a.padrao);
+        entrada.setAttribute("aria-label", `${a.rotulo}: ${p.nome}`);
+        const valor = el("output", "controle-valor", textoDoAjuste(a.formato, a.padrao));
+        valor.htmlFor.add(entrada.id);
+        entrada.addEventListener("input", () => {
+          const v = Number(entrada.value);
+          valores.set(p.id, v);
+          valor.textContent = textoDoAjuste(a.formato, v);
+          pintarEfeito();
+          if (!escolhidas.has(p.id)) {
+            escolhidas.add(p.id);
+            caixa.checked = true;
+          }
+          pintar();
+        });
+        voltarAjustes.push(() => {
+          entrada.value = String(a.padrao);
+          valor.textContent = textoDoAjuste(a.formato, a.padrao);
+          pintarEfeito();
+        });
+        ajuste.append(entrada, valor);
+        item.append(ajuste);
+      }
+      if (p.ver) {
+        const ver = el("a", "equilibrio-ver", `No site: ${p.ver.titulo}`);
+        ver.href = p.ver.endereco;
+        item.append(ver);
+      }
+      bloco.append(item);
     }
     grupos.append(bloco);
   }
@@ -386,9 +475,9 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const semNada = dividaNoTempo(eq, sim, eq.partidas[0]?.trajetoria ?? []);
   const dividaSem = semNada.divida[semNada.divida.length - 1] ?? sim.divida_inicial;
 
-  let ultima: Conta = contaDoEquilibrio(eq, partida, escolhidas);
+  let ultima: Conta = contaDoEquilibrio(eq, partida, escolhidas, valores);
   function pintar(): void {
-    const c = contaDoEquilibrio(eq, partida, escolhidas);
+    const c = contaDoEquilibrio(eq, partida, escolhidas, valores);
     ultima = c;
     resultado.replaceChildren(
       document.createTextNode(`Primário de ${eq.ano} com as suas escolhas: `),
@@ -422,7 +511,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
       el("b", "", faltaEstabiliza <= 0 ? "alcança" : `faltam ${bi(faltaEstabiliza)}`),
       document.createTextNode("."),
     );
-    const noTempo = primarioNoTempo(eq, indicePartida, escolhidas);
+    const noTempo = primarioNoTempo(eq, indicePartida, escolhidas, valores);
     const semPropostas = eq.partidas[indicePartida]?.trajetoria ?? [];
     const { desde, passa } = anoDoEquilibrio(eq.anos, noTempo);
     const fimDoPrimario = noTempo[noTempo.length - 1] ?? 0;
@@ -458,7 +547,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   }
   pintar();
 
-  const marcadas = (): PropostaDoPrimario[] => eq.propostas.filter((p) => escolhidas.has(p.id));
+  const marcadas = (): PropostaDoPrimario[] => marcadasCom(eq, escolhidas, valores);
   const fonte = `Fonte: ${eq.fonte}`;
   const pe = el("footer", "grafico-pe");
   const acoes = el("span", "acoes");

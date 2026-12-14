@@ -291,8 +291,13 @@ Entrou o gráfico de 2027 a 2035 e a 2ª etapa do pacote (ver o [PROXIMOS-PASSOS
 
 - **IR maior sobre JCP**: a nota 009/2026 do Cetad (Receita) estima R$ 5,98 bi em 2027 com
   mais 2,5 pontos no IRRF; não entrou porque é uma nota de cenário, não proposta em debate.
-- **Pisos da saúde e da educação pela inflação** e **imposto sobre grandes fortunas**: sem
-  estimativa oficial recente.
+- **Imposto sobre grandes fortunas**: sem estimativa oficial recente.
+- **Limites nos gastos obrigatórios** (tarde de 14/12): INSS, BPC, folha e pisos são cálculo
+  próprio, sem estimativa oficial; somam sem interação com o salário mínimo, a revisão do
+  INSS e o reajuste dos servidores, que cortam a mesma despesa; os pisos só economizam se o
+  gasto acompanhar o piso; e não dizem que mudança de lei ou da Constituição faria o corte.
+- **Os controles deslizantes** levam o efeito em linha reta a partir do valor de partida; um
+  corte de 100 % das emendas ou do abono não conta o que volta por outro lado.
 - **Penduricalhos em todos os níveis**: a decisão do STF de 25/03/2026 (limite de 35 % do
   teto) e os R$ 20 bi pagos acima do teto (República.org) somam estados e municípios; o
   simulador é do Governo Central, por isso só os R$ 2 a 3 bi da União.

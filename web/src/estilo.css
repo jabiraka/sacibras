@@ -4687,3 +4687,36 @@ select.escolha option.escolha-tema {
 .equilibrio-tempo {
   margin-top: 8px;
 }
+
+/* Equilibre o primário: o botão de deslizar e o atalho para a peça do site, alinhados ao texto
+   da proposta (a caixa tem 17 px e o vão, 9 px). */
+.equilibrio-item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.equilibrio-ajuste {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin-left: 26px;
+}
+
+.equilibrio-ajuste output {
+  min-width: 10.5rem;
+  text-align: right;
+}
+
+.equilibrio-ajuste input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--verde);
+}
+
+.equilibrio-ver {
+  margin-left: 26px;
+  font-size: 0.75rem;
+  color: var(--tinta-2);
+}

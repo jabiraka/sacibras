@@ -228,6 +228,22 @@ export interface PropostaDoPrimario {
   quando: string;
   /** O efeito em cada ano de `EquilibrioDoPrimario.anos`, em % do PIB. */
   serie: number[];
+  /** O botão de deslizar, quando a proposta tem margem para ajustar. */
+  ajuste?: AjusteDaProposta | null;
+  /** A peça do site sobre o mesmo gasto. */
+  ver?: Elo | null;
+}
+
+/** Efeito e série valem no `padrao` e mudam na proporção de (valor − zero) / (padrao − zero). */
+export interface AjusteDaProposta {
+  rotulo: string;
+  /** O valor ao lado do nome, com "{v}" no lugar do número. */
+  formato: string;
+  minimo: number;
+  maximo: number;
+  passo: number;
+  padrao: number;
+  zero: number;
 }
 
 /** Equilibre o primário (Caio, 13/12/2026): ponto de partida, propostas e as duas réguas. */

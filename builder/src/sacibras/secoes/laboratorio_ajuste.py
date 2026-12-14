@@ -19,8 +19,10 @@ from sacibras.calendario import dia_util
 from sacibras.fontes import bcb_fiscal, bcb_focus, fred, tesouro_direto, tesouro_rtn
 from sacibras.modelos import ajuste, estatistica
 from sacibras.schema import (
+    AjusteDaProposta,
     Cartao,
     CenarioDaLDO,
+    Elo,
     EquilibrioDoPrimario,
     Grafico,
     Intervalo,
@@ -1079,7 +1081,9 @@ def serie_da_proposta(p: relatorios.PropostaDoPrimario) -> list[float]:
     - "um_ano": só 2027;
     - "cresce" (o mínimo só com a inflação): cada ano sem ganho real soma ao anterior; o
       ganho que deixa de vir é o crescimento do PIB de dois anos antes, como manda a regra
-      do mínimo, e o peso de cada ponto no PIB fica o de 2027."""
+      do mínimo, e o peso de cada ponto no PIB fica o de 2027;
+    - "acumula" (o limite de uma despesa obrigatória): o corte de 2027, em % do PIB, volta a
+      cada ano e soma ao dos anteriores (em 2030, quatro vezes o de 2027)."""
     pib = _pib_nominal()
     primeiro = p.efeito / pib[2027] * 100
     serie: dict[int, float] = {}
@@ -1090,6 +1094,8 @@ def serie_da_proposta(p: relatorios.PropostaDoPrimario) -> list[float]:
                 acumulado += relatorios.PLDO_2027[a - 2].pib
             serie[a] = primeiro * acumulado / relatorios.GANHO_REAL_MINIMO_2027
         return [round(serie[a], 3) for a in ANOS_DO_EQUILIBRIO]
+    if p.duracao == "acumula":
+        return [round(primeiro * (a - 2026), 3) for a in ANOS_DO_EQUILIBRIO]
     ultimo = 2030 if p.duracao == "ate_2030" else (2027 if p.duracao == "um_ano" else 2035)
     for a in ANOS_DO_EQUILIBRIO:
         if a > ultimo:
@@ -1104,12 +1110,27 @@ def serie_da_proposta(p: relatorios.PropostaDoPrimario) -> list[float]:
     return [round(serie[a], 3) for a in ANOS_DO_EQUILIBRIO]
 
 
+def _ajuste(a: relatorios.AjusteDaProposta | None) -> AjusteDaProposta | None:
+    if a is None:
+        return None
+    return AjusteDaProposta(
+        rotulo=a.rotulo,
+        formato=a.formato,
+        minimo=a.minimo,
+        maximo=a.maximo,
+        passo=a.passo,
+        padrao=a.padrao,
+        zero=a.zero,
+    )
+
+
 def _quando(p: relatorios.PropostaDoPrimario) -> str:
     texto = {
         "sempre": "todo ano",
         "um_ano": "só em 2027",
         "ate_2030": "de 2027 a 2030",
         "cresce": "cresce todo ano",
+        "acumula": "o corte se soma a cada ano",
     }[p.duracao]
     if p.total_2030 is not None and p.duracao != "um_ano":
         return f"{texto}; {br(p.total_2030, 1)} bi de 2027 a 2030"
@@ -1175,6 +1196,8 @@ def equilibrio_2027() -> EquilibrioDoPrimario:
                 fonte=p.fonte,
                 quando=_quando(p),
                 serie=serie_da_proposta(p),
+                ajuste=_ajuste(p.ajuste),
+                ver=Elo(titulo=p.ver[0], endereco=p.ver[1]) if p.ver else None,
             )
             for p in r.PROPOSTAS_2027
         ],

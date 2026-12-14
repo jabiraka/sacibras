@@ -119,7 +119,14 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   (PLDO); o gráfico diz em que ano o déficit acaba e a frase diz quando a dívida para de
   subir. Entraram a 2ª etapa do pacote (PEC nº 26/2026 e PL nº 6.155/2026, números da
   Consultoria do Senado), o teto sem penduricalhos, a previdência dos militares e mais 10 %
-  dos benefícios tributários.
+  dos benefícios tributários. Desde a tarde de 14/12/2026 (Caio: *"Poderia colocar mais
+  parâmetros e não números prontos? [...] Link com oq temos também no site sobre os gastos, e
+  não limite só os gastos discricionários"*), a proposta pode ter `ajuste`
+  (`AjusteDaProposta`: rótulo, faixa, passo, padrão e `zero`; o efeito é proporcional,
+  efeito×(valor−zero)/(padrão−zero), e fora do padrão é cálculo próprio) e `ver`, a peça do
+  site sobre aquele gasto (o teste confere que o id existe em `organizacao.PARTES`). O grupo
+  "Limitar gastos obrigatórios" (INSS, BPC, folha e pisos de saúde e educação, bases do PLOA
+  2027 no Raio-X da Câmara) usa `duracao="acumula"`: x % a menos a cada ano, somando.
 - **Juros pagos, acumulados e com que dinheiro** (Caio, 09/12/2026: *"eles acham que quase
   metade da receita vai pra pagamento de juros, mas quase tudo é rolado"*): "pagos" é juros
   **mais correção** do orçamento da dívida (`fontes/tesouro_execucao_divida.py`; a fronteira

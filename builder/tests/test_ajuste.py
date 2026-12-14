@@ -273,6 +273,55 @@ def test_o_equilibrio_anda_no_tempo_ate_2035() -> None:
     assert minimo[1] == pytest.approx(minimo[0] * (2.4 + 2.3) / 2.4, abs=0.002)
 
 
+def test_as_propostas_ajustaveis_e_os_limites_das_obrigatorias() -> None:
+    from sacibras import relatorios
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    eq = equilibrio_2027()
+    por_id = {p.id: p for p in eq.propostas}
+    # Caio, 14/12/2026: reajuste do Bolsa Família para baixo e corte maior no fundo eleitoral
+    for id in ("bolsa-familia", "fundos-partidos", "emendas-30", "minimo-inpc", "servidores"):
+        a = por_id[id].ajuste
+        assert a is not None
+        assert a.minimo <= a.padrao <= a.maximo and a.minimo <= a.zero <= a.maximo
+        assert a.padrao != a.zero and "{v}" in a.formato
+        # o botão anda em passos que caem no valor de quem estimou
+        assert (a.padrao - a.minimo) / a.passo == pytest.approx(
+            round((a.padrao - a.minimo) / a.passo)
+        )
+    assert por_id["bolsa-familia"].ajuste.minimo < 0  # type: ignore[union-attr]
+    assert por_id["fundos-partidos"].ajuste.maximo == 100  # type: ignore[union-attr]
+    # os limites das obrigatórias: 1 % da base em 2027, somando a cada ano
+    inss = por_id["inss-limite"]
+    assert inss.grupo == relatorios.OBRIGATORIAS and inss.propria
+    assert inss.efeito == pytest.approx(relatorios.PLOA_2027_RGPS_BI / 100, abs=0.05)
+    assert inss.serie[3] == pytest.approx(4 * inss.serie[0], abs=0.003)
+    assert "1.218,7" in inss.conta
+
+
+def test_cada_proposta_aponta_uma_peca_que_o_site_tem() -> None:
+    from sacibras import organizacao
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    eq = equilibrio_2027()
+    com_elo = [p for p in eq.propostas if p.ver]
+    assert len(com_elo) >= 15
+    for p in com_elo:
+        assert p.ver is not None
+        assunto, peca = p.ver.endereco.removeprefix("#").split("/")
+        campo = {"g-": "graficos", "t-": "tabelas"}[peca[:2]]
+        juntos = "juntos" if campo == "graficos" else "tabelas_juntas"
+        ids = {
+            i
+            for parte in organizacao.PARTES[assunto]
+            for i in [
+                *getattr(parte, campo),
+                *(x for v in getattr(parte, juntos).values() for x in v),
+            ]
+        }
+        assert peca[2:] in ids, p.ver.endereco
+
+
 def test_o_simulador_da_ldo_leva_o_equilibrio() -> None:
     from sacibras.secoes.laboratorio_ajuste import _simulador_da_ldo
 

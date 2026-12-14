@@ -319,6 +319,20 @@ class CenarioDaLDO(Modelo):
     primario: float
 
 
+class AjusteDaProposta(Modelo):
+    """O botão de deslizar de uma proposta: o efeito e a série valem no `padrao` e mudam na
+    proporção de `(valor − zero) / (padrao − zero)`."""
+
+    rotulo: str
+    formato: str
+    """O valor escolhido ao lado do nome, com "{v}" no lugar do número."""
+    minimo: float
+    maximo: float
+    passo: float
+    padrao: float
+    zero: float = 0.0
+
+
 class PropostaDoPrimario(Modelo):
     """Uma escolha do simulador do primário: o efeito em 2027, em R$ bi (positivo melhora)."""
 
@@ -336,6 +350,9 @@ class PropostaDoPrimario(Modelo):
     """Como o efeito anda no tempo, em poucas palavras ("todo ano", "só em 2027")."""
     serie: list[float] = []
     """O efeito em cada ano de `EquilibrioDoPrimario.anos`, em % do PIB."""
+    ajuste: AjusteDaProposta | None = None
+    ver: Elo | None = None
+    """A peça do site sobre o mesmo gasto."""
 
 
 class PartidaDoPrimario(Modelo):
