@@ -285,6 +285,24 @@ Entraram o projeto da LDO 2027 e a conta nossa da dívida por cenário (ver o
   hipótese para depois de 2030.
 - **A mesma peça a cada PLDO** (abril) e a cada LDO sancionada: hoje os nomes dizem 2027.
 
+## Equilibre o primário ao longo do tempo, o que ficou de fora (14/12/2026)
+
+Entrou o gráfico de 2027 a 2035 e a 2ª etapa do pacote (ver o [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md)). Ficou:
+
+- **IR maior sobre JCP**: a nota 009/2026 do Cetad (Receita) estima R$ 5,98 bi em 2027 com
+  mais 2,5 pontos no IRRF; não entrou porque é uma nota de cenário, não proposta em debate.
+- **Pisos da saúde e da educação pela inflação** e **imposto sobre grandes fortunas**: sem
+  estimativa oficial recente.
+- **Penduricalhos em todos os níveis**: a decisão do STF de 25/03/2026 (limite de 35 % do
+  teto) e os R$ 20 bi pagos acima do teto (República.org) somam estados e municípios; o
+  simulador é do Governo Central, por isso só os R$ 2 a 3 bi da União.
+- **O espaço do PLP 114** (a IFI fala em uns R$ 10 bi): falta o número por ano.
+- **Interação entre as propostas** e o efeito do primário maior sobre os juros: a dívida usa
+  os juros e o crescimento do projeto da LDO.
+- **A conferir**: o IOF dos títulos isentos (R$ 4 bi, só a imprensa, SBT News de 07/12) e os
+  supersalários (R$ 3 bi, fala do ministro); a IFI deve estimar a 2ª etapa no RAF de
+  dezembro, e aí trocar os números do governo pelos dela.
+
 ## Equilibre o primário de 2027, o que ficou de fora (13/12/2026)
 
 Entrou o simulador com 15 propostas (ver o [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md)). Ficou:

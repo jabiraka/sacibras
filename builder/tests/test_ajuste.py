@@ -1,5 +1,6 @@
 """As contas de pressão e de ajuste fiscal do Laboratório, sem rede."""
 
+import itertools
 import math
 from datetime import date, timedelta
 
@@ -236,6 +237,40 @@ def test_o_equilibrio_de_2027_parte_do_projeto_e_soma_a_meta_com_o_desconto() ->
     minimo = next(p for p in eq.propostas if p.id == "minimo-inpc")
     assert minimo.efeito == pytest.approx(16.9)
     assert minimo.propria
+
+
+def test_o_equilibrio_anda_no_tempo_ate_2035() -> None:
+    from sacibras import relatorios
+    from sacibras.secoes.laboratorio_ajuste import _pib_nominal, equilibrio_2027
+
+    eq = equilibrio_2027()
+    assert eq.anos[0] == eq.ano and eq.anos[-1] == 2035
+    assert len(eq.requerido) == len(eq.anos)
+    governo, ifi = eq.partidas
+    assert len(governo.trajetoria) == len(ifi.trajetoria) == len(eq.anos)
+    # 2027 é o valor em R$ bi de cada partida; depois, o anexo de metas e a Tabela 17 da IFI
+    assert governo.trajetoria[0] == pytest.approx(governo.valor / eq.pib * 100, abs=0.001)
+    assert ifi.trajetoria[0] == pytest.approx(ifi.valor / eq.pib * 100, abs=0.001)
+    assert governo.trajetoria[-1] == relatorios.PLDO_2027[2035].primario
+    assert ifi.trajetoria[-1] == relatorios.IFI_PRIMARIO_CENARIO_BASE[2035]
+    pib = _pib_nominal()
+    por_id = {p.id: p for p in eq.propostas}
+    for p in eq.propostas:
+        assert len(p.serie) == len(eq.anos) and p.quando
+        assert p.serie[0] == pytest.approx(p.efeito / eq.pib * 100, abs=0.001)
+    # só em 2027: nada depois
+    assert all(v == 0 for v in por_id["compensacoes"].serie[1:])
+    # até 2030: nada de 2031 em diante
+    comprev = por_id["comprev"].serie
+    assert comprev[3] > 0 and all(v == 0 for v in comprev[4:])
+    # com a soma até 2030 do governo, os quatro anos voltam à soma (em R$ bi)
+    emendas = por_id["emendas-30"]
+    soma = sum(v / 100 * pib[a] for a, v in zip(eq.anos[:4], emendas.serie[:4], strict=True))
+    assert soma == pytest.approx(74.2, abs=0.2)
+    # o mínimo só com a inflação: cada ano sem ganho real soma ao anterior
+    minimo = por_id["minimo-inpc"].serie
+    assert all(b > a for a, b in itertools.pairwise(minimo))
+    assert minimo[1] == pytest.approx(minimo[0] * (2.4 + 2.3) / 2.4, abs=0.002)
 
 
 def test_o_simulador_da_ldo_leva_o_equilibrio() -> None:

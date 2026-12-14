@@ -328,10 +328,14 @@ class PropostaDoPrimario(Modelo):
     efeito: float
     faixa: tuple[float, float] | None = None
     permanente: bool
-    """Se vale também nos anos seguintes (só essas entram na conta da dívida)."""
+    """Se vale também depois de 2030 (o mínimo e o que fica para sempre)."""
     conta: str
     propria: bool = False
     fonte: str
+    quando: str = ""
+    """Como o efeito anda no tempo, em poucas palavras ("todo ano", "só em 2027")."""
+    serie: list[float] = []
+    """O efeito em cada ano de `EquilibrioDoPrimario.anos`, em % do PIB."""
 
 
 class PartidaDoPrimario(Modelo):
@@ -340,6 +344,8 @@ class PartidaDoPrimario(Modelo):
     rotulo: str
     valor: float
     """R$ bi."""
+    trajetoria: list[float] = []
+    """O primário sem as propostas em cada ano de `EquilibrioDoPrimario.anos` (% do PIB)."""
 
 
 class EquilibrioDoPrimario(Modelo):
@@ -359,6 +365,10 @@ class EquilibrioDoPrimario(Modelo):
     estabiliza: float
     """O primário que para a dívida no ano (% do PIB, do governo)."""
     propostas: list[PropostaDoPrimario]
+    anos: list[int] = []
+    """Os anos do gráfico ao longo do tempo (o primeiro é `ano`)."""
+    requerido: list[float] = []
+    """O primário que para a dívida em cada ano, pelo anexo de metas do governo (% do PIB)."""
     fonte: str
     nota: str
 

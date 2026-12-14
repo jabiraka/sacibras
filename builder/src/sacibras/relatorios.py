@@ -1241,13 +1241,21 @@ class PropostaDoPrimario:
     efeito: float
     faixa: tuple[float, float] | None
     """Quando quem estima dá uma faixa (ou um "até"), as pontas; o efeito é o meio."""
-    permanente: bool
-    """Se o efeito se repete nos anos seguintes (o que entra na conta da dívida)."""
+    duracao: str
+    """Como o efeito anda nos anos seguintes: "sempre" (a mesma fatia do PIB), "um_ano" (só
+    em 2027), "ate_2030" (a mesma fatia do PIB até 2030, como a lei manda) ou "cresce" (o
+    mínimo: cada ano sem ganho real soma ao anterior)."""
     conta: str
     """De onde vem o número, numa frase curta (vai para a tela)."""
     fonte: str
     propria: bool = False
     """Cálculo próprio sobre número oficial."""
+    total_2030: float | None = None
+    """A soma de 2027 a 2030 que quem estimou deu (R$ bi); de 2028 a 2030, repartimos igual."""
+
+    @property
+    def permanente(self) -> bool:
+        return self.duracao in ("sempre", "cresce")
 
 
 PLOA_2027_LIDO_EM = date(2026, 12, 13)
@@ -1268,6 +1276,76 @@ CUSTO_POR_REAL_DO_MINIMO_BI = 0.4132
 FONTE_PLOA_2027 = "PLOA 2027 (PLN nº 24/2026), Raio-X do Orçamento da Câmara"
 FONTE_RAF_118 = "IFI, Relatório de Acompanhamento Fiscal, RAF nº 118 (19/11/2026)"
 
+# Caio, 14/12/2026: *"Tem que ter um gráfico e propostas ao longo do tempo pra ver quando
+# equilibraria o déficit. Bem como outras propostas, por exemplo, quanto a gente economizaria
+# cortando outros benefícios? Ou limitar o salário dos funcionários públicos ao teto
+# constitucional sem benefícios? Veja outras ideias mais discutidas, de aumento de impostos e
+# diminuição de gastos!"* Tudo abaixo lido em 14/12/2026.
+#
+# IFI, RAF nº 113, junho de 2026 (www2.senado.leg.br/jspui/bitstream/id/935942/5/
+# RAF113_JUN2026_4_Cenarios_divida.pdf), p. 52, Tabela 17, "Projeções da IFI para o resultado
+# primário do Governo Central – cenário base (% do PIB)": "Resultado primário -0,4 -0,6 -0,6
+# -0,8 -1,1 -1,2 -1,4 -1,2 -1,1 -1,1" (2026 a 2035). É a projeção que o RAF nº 118 repete.
+#
+# Consultoria de Orçamentos do Senado, nota informativa sobre a PEC nº 26/2026 e o PL nº
+# 6.155/2026 (www12.senado.leg.br/orcamento/documentos/outros/ni_pec_ajuste_fiscal), com os
+# números da apresentação do Executivo de 07/12/2026, 2027 e soma de 2027 a 2030, em R$ bi:
+# "Custeio administrativo (gatilho) 4,1 [...] 17,8"; "Emendas parlamentares (gatilho) 17,2
+# [...] 74,2"; "Fundos Partidário e Eleitoral (gatilho) 0,5 [...] 5,3"; "Programa de gestão de
+# benefícios 16,0 [...] 67,7"; "Concessão judicial de benefícios 5,9 [...] 24,8"; "Alimentação
+# e transporte escolar no Fundeb 7,5 [...] 32,3"; "Precatórios 15,0 [...] 63,5"; "Crescimento
+# real abaixo de 1,8% e LC nº 239/2026 12,3 [...] 12,3"; total "78,4 [...] 297,8". Tabela 4
+# (PL): "Atividade rural na tributação mínima da alta renda 6,0 [...] 25,4"; "CIDE-Digital 7,0
+# [...] 29,6"; "CSLL dos bancos de 20% para 25% 5,0 [...] 21,2". A nota diz que só 39,4 % dos
+# precatórios de 2027 entram na meta e que a base do limite de 1,8 % não está definida.
+# A CONFERIR na apresentação (gov.br recusa a nuvem): o IOF dos títulos incentivados (LCI,
+# LCA), por decreto, "R$ 4 bi em 2027; R$ 16,9 bi for 2027–2030" (SBT News, 07/12/2026, "Novo
+# pacote fiscal do governo Lula: entenda ponto a ponto"); fecha o total de receita, "R$ 22
+# bilhões [...] e R$ 93,1 bilhões até 2030" (Agência Brasil, 07/12/2026).
+#
+# Supersalários: Bruno Moretti, ministro do Planejamento, sobre o projeto que a LC nº
+# 239/2026 manda o Congresso votar para disciplinar o teto: "nós fizemos uma previsão em
+# torno de R$ 3 bilhões, pelo menos, de economia" (Diário do Grande ABC, 11/11/2026); a
+# equipe econômica fala em "R$ 2 bilhões a R$ 3 bilhões por ano" (Correio da Manhã,
+# 24/11/2026). Para todos os entes, a República.org contou R$ 20 bi pagos acima do teto de
+# ago/2024 a jul/2025 (Agência Pública, mar/2026), sem separar a União.
+# Militares: PL nº 4.920/2024 (idade mínima de 55 anos para a reserva, fim da morte ficta);
+# "O governo estima que a medida gere uma economia de R$ 2 bilhões por ano" (Agência Câmara,
+# 05/02/2025).
+# Gastos tributários: R$ 440,0 bi em 2027 (2,98 % do PIB) no PLOA, segundo a Nota Técnica
+# Conjunta nº 4/2026 (Conorf/SF e Conof/CD, out/2026), p. 37; Simples Nacional 79,24,
+# rendimentos isentos do IRPF 70,12, entidades sem fins lucrativos 48,57 (p. 38).
+# LER DE NOVO quando a IFI publicar o RAF de dezembro (deve estimar a 2ª etapa), na votação da
+# PEC nº 26/2026 e quando o governo mandar o projeto dos supersalários.
+
+IFI_PRIMARIO_CENARIO_BASE: dict[int, float] = {
+    2026: -0.4,
+    2027: -0.6,
+    2028: -0.6,
+    2029: -0.8,
+    2030: -1.1,
+    2031: -1.2,
+    2032: -1.4,
+    2033: -1.2,
+    2034: -1.1,
+    2035: -1.1,
+}
+"""Primário do Governo Central no cenário base da IFI (% do PIB), RAF nº 113, Tabela 17."""
+GASTOS_TRIBUTARIOS_2027_BI = 440.0
+
+FONTE_RAF_113 = "IFI, Relatório de Acompanhamento Fiscal, RAF nº 113 (jun/2026), Tabela 17"
+FONTE_PEC_26 = (
+    "Consultoria de Orçamentos do Senado, nota informativa sobre a PEC nº 26/2026 e o PL nº "
+    "6.155/2026 (números do Executivo de 07/12/2026)"
+)
+FONTE_IOF_TITULOS = "SBT News, 07/12/2026, com números do governo (a conferir)"
+FONTE_SUPERSALARIOS = (
+    "Bruno Moretti, ministro do Planejamento, no Diário do Grande ABC (11/11/2026); Correio "
+    "da Manhã (24/11/2026)"
+)
+FONTE_MILITARES = "Agência Câmara (05/02/2025), PL nº 4.920/2024"
+FONTE_NTC_4_2026 = "Nota Técnica Conjunta nº 4/2026, Conorf/SF e Conof/CD (out/2026)"
+
 
 def _minimo_sem_ganho_real() -> float:
     """Quanto se poupa em 2027 se o mínimo só repuser o INPC: o valor sem o ganho real,
@@ -1276,7 +1354,8 @@ def _minimo_sem_ganho_real() -> float:
     return round((SALARIO_MINIMO_2027_PLOA - sem_ganho) * CUSTO_POR_REAL_DO_MINIMO_BI, 1)
 
 
-PACOTE = "Pacote do governo (PLP 299/2026)"
+PACOTE = "Pacote do governo, 1ª etapa (LC nº 239/2026, era o PLP 299)"
+SEGUNDA = "Pacote do governo, 2ª etapa (PEC nº 26 e PL nº 6.155, 07/12)"
 OUTRAS = "Outras propostas em debate"
 ANUNCIADO = "Anunciado depois do projeto (piora)"
 
@@ -1287,7 +1366,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         PACOTE,
         15.0,
         None,
-        True,
+        "sempre",
         "Estimativa da IFI para o art. 4º do PLP.",
         FONTE_RAF_118,
     ),
@@ -1297,7 +1376,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         PACOTE,
         4.5,
         None,
-        True,
+        "sempre",
         "Estimativa da IFI para o art. 9º do PLP.",
         FONTE_RAF_118,
     ),
@@ -1307,7 +1386,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         PACOTE,
         15.6,
         (12.8, 18.3),
-        False,
+        "um_ano",
         "IFI: de 12,8 a 18,3; só com o contingenciamento, e só antecipa caixa.",
         FONTE_RAF_118,
     ),
@@ -1317,8 +1396,8 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         PACOTE,
         2.0,
         None,
-        True,
-        "Estimativa da IFI (art. 2º do PLP).",
+        "um_ano",
+        "Estimativa da IFI (art. 2º do PLP); o que fica para trás é pago de 2028 a 2030.",
         FONTE_RAF_118,
     ),
     PropostaDoPrimario(
@@ -1327,8 +1406,8 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         PACOTE,
         5.3,
         (0.0, 5.3),
-        True,
-        "IFI: até 5,3 (art. 6º do PLP).",
+        "ate_2030",
+        "IFI: até 5,3 (art. 6º do PLP); a lei vale de 2027 a 2030.",
         FONTE_RAF_118,
     ),
     PropostaDoPrimario(
@@ -1337,19 +1416,151 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         PACOTE,
         0.5,
         (0.0, 0.5),
-        True,
-        "IFI: até 0,5 (art. 11 do PLP).",
+        "ate_2030",
+        "IFI: até 0,5 (art. 11 do PLP); a lei vale até 2030.",
         FONTE_RAF_118,
     ),
     PropostaDoPrimario(
+        "emendas-30",
+        "Cortar 30 % das emendas parlamentares",
+        SEGUNDA,
+        17.2,
+        None,
+        "sempre",
+        "Gatilho da PEC, se a dívida sobe.",
+        FONTE_PEC_26,
+        total_2030=74.2,
+    ),
+    PropostaDoPrimario(
+        "beneficios-inss",
+        "Revisão de benefícios do INSS e do BPC (fraudes)",
+        SEGUNDA,
+        16.0,
+        None,
+        "sempre",
+        "Programa de gestão de benefícios.",
+        FONTE_PEC_26,
+        total_2030=67.7,
+    ),
+    PropostaDoPrimario(
+        "precatorios",
+        "Adiar precatórios grandes sem acordo",
+        SEGUNDA,
+        15.0,
+        None,
+        "sempre",
+        "Só 39,4 % dos precatórios entram na meta.",
+        FONTE_PEC_26,
+        total_2030=63.5,
+    ),
+    PropostaDoPrimario(
+        "limite-18",
+        "Despesa crescendo menos de 1,8 % acima da inflação",
+        SEGUNDA,
+        12.3,
+        None,
+        "um_ano",
+        "O governo só conta 2027; a base da conta não está no texto.",
+        FONTE_PEC_26,
+        total_2030=12.3,
+    ),
+    PropostaDoPrimario(
+        "fundeb",
+        "Fundeb paga merenda e transporte escolar",
+        SEGUNDA,
+        7.5,
+        None,
+        "sempre",
+        "A PEC só leva até 10 % da complementação da União.",
+        FONTE_PEC_26,
+        total_2030=32.3,
+    ),
+    PropostaDoPrimario(
+        "judicial-inss",
+        "Mesmos critérios do INSS na Justiça",
+        SEGUNDA,
+        5.9,
+        None,
+        "sempre",
+        "Concessão judicial de benefícios.",
+        FONTE_PEC_26,
+        total_2030=24.8,
+    ),
+    PropostaDoPrimario(
+        "custeio-30",
+        "Cortar 30 % do custeio administrativo",
+        SEGUNDA,
+        4.1,
+        None,
+        "sempre",
+        "Gatilho da PEC; não vale para saúde e educação.",
+        FONTE_PEC_26,
+        total_2030=17.8,
+    ),
+    PropostaDoPrimario(
+        "fundos-partidos",
+        "Cortar 30 % dos fundos Partidário e Eleitoral",
+        SEGUNDA,
+        0.5,
+        None,
+        "sempre",
+        "Gatilho da PEC; pesa mais em ano de eleição.",
+        FONTE_PEC_26,
+        total_2030=5.3,
+    ),
+    PropostaDoPrimario(
+        "cide-digital",
+        "Cide sobre as big techs",
+        SEGUNDA,
+        7.0,
+        None,
+        "sempre",
+        "Imposto novo, no PL nº 6.155/2026.",
+        FONTE_PEC_26,
+        total_2030=29.6,
+    ),
+    PropostaDoPrimario(
+        "ir-rural",
+        "IR mínimo de 10 % para quem ganha mais de R$ 600 mil no campo",
+        SEGUNDA,
+        6.0,
+        None,
+        "sempre",
+        "Renda rural na tributação mínima da alta renda.",
+        FONTE_PEC_26,
+        total_2030=25.4,
+    ),
+    PropostaDoPrimario(
+        "csll-bancos",
+        "CSLL dos bancos de 20 % para 25 %",
+        SEGUNDA,
+        5.0,
+        None,
+        "sempre",
+        "No PL nº 6.155/2026.",
+        FONTE_PEC_26,
+        total_2030=21.2,
+    ),
+    PropostaDoPrimario(
+        "iof-titulos",
+        "IOF sobre LCI, LCA e outros títulos isentos",
+        SEGUNDA,
+        4.0,
+        None,
+        "sempre",
+        "Por decreto, só nos títulos novos.",
+        FONTE_IOF_TITULOS,
+        total_2030=16.9,
+    ),
+    PropostaDoPrimario(
         "minimo-inpc",
-        "Salário mínimo só com a inflação em 2027",
+        "Salário mínimo só com a inflação, de 2027 em diante",
         OUTRAS,
         _minimo_sem_ganho_real(),
         None,
-        True,
+        "cresce",
         "R$ 1.700 em vez de R$ 1.741, vezes R$ 413 mi por real (Previdência, BPC, abono, "
-        "seguro-desemprego).",
+        "seguro-desemprego); depois, cada ano sem ganho real soma ao anterior.",
         f"{FONTE_PLOA_2027}; PLDO 2027 (custo por real do mínimo)",
         propria=True,
     ),
@@ -1359,19 +1570,8 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         OUTRAS,
         34.0,
         None,
-        True,
+        "sempre",
         "Tudo o que o projeto põe no abono em 2027.",
-        FONTE_PLOA_2027,
-        propria=True,
-    ),
-    PropostaDoPrimario(
-        "emendas",
-        "Emendas parlamentares pela metade",
-        OUTRAS,
-        22.4,
-        None,
-        True,
-        "Metade dos R$ 44,8 bi reservados no projeto (individuais e de bancada).",
         FONTE_PLOA_2027,
         propria=True,
     ),
@@ -1381,10 +1581,43 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         OUTRAS,
         9.1,
         None,
-        True,
+        "sempre",
         "O que o projeto reserva para o reajuste de civis e militares.",
         f"{FONTE_PLOA_2027} (reserva para reajuste, MGI)",
         propria=True,
+    ),
+    PropostaDoPrimario(
+        "beneficios-30",
+        "Cortar mais 10 % dos benefícios tributários (30 % no total)",
+        OUTRAS,
+        15.0,
+        None,
+        "sempre",
+        "O mesmo que a IFI estimou para passar de 10 % a 20 %; dos R$ 440 bi em benefícios, "
+        "a lei só pega uma parte.",
+        f"{FONTE_RAF_118}; {FONTE_NTC_4_2026}",
+        propria=True,
+    ),
+    PropostaDoPrimario(
+        "supersalarios",
+        "Teto constitucional sem penduricalhos (União)",
+        OUTRAS,
+        3.0,
+        (2.0, 3.0),
+        "sempre",
+        "Governo: de 2 a 3 por ano; somando estados e municípios, R$ 20 bi foram pagos "
+        "acima do teto.",
+        FONTE_SUPERSALARIOS,
+    ),
+    PropostaDoPrimario(
+        "militares",
+        "Previdência dos militares (reserva aos 55 anos)",
+        OUTRAS,
+        2.0,
+        None,
+        "sempre",
+        "Estimativa do governo para o PL, parado na Câmara.",
+        FONTE_MILITARES,
     ),
     PropostaDoPrimario(
         "bolsa-familia",
@@ -1392,7 +1625,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         ANUNCIADO,
         -22.7,
         None,
-        True,
+        "sempre",
         "Estimativa da IFI.",
         FONTE_RAF_118,
     ),
@@ -1402,7 +1635,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         ANUNCIADO,
         -9.6,
         None,
-        True,
+        "sempre",
         "IFI: 4,6 no universitário e 5,0 na ampliação.",
         FONTE_RAF_118,
     ),
@@ -1412,7 +1645,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         ANUNCIADO,
         -5.0,
         None,
-        False,
+        "um_ano",
         "Estimativa da IFI, se a compra das dívidas contar como gasto.",
         FONTE_RAF_118,
     ),
@@ -1422,7 +1655,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         ANUNCIADO,
         -5.3,
         None,
-        True,
+        "sempre",
         "Estimativa da IFI.",
         FONTE_RAF_118,
     ),
@@ -1432,7 +1665,7 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         ANUNCIADO,
         -3.9,
         None,
-        False,
+        "um_ano",
         "IFI: 1,5, 1,3 e 1,1.",
         FONTE_RAF_118,
     ),

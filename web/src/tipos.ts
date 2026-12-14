@@ -219,11 +219,15 @@ export interface PropostaDoPrimario {
   grupo: string;
   efeito: number;
   faixa: [number, number] | null;
-  /** Se vale também nos anos seguintes (só essas entram na conta da dívida). */
+  /** Se vale também depois de 2030. */
   permanente: boolean;
   conta: string;
   propria: boolean;
   fonte: string;
+  /** Como o efeito anda no tempo, em poucas palavras ("todo ano", "só em 2027"). */
+  quando: string;
+  /** O efeito em cada ano de `EquilibrioDoPrimario.anos`, em % do PIB. */
+  serie: number[];
 }
 
 /** Equilibre o primário (Caio, 13/12/2026): ponto de partida, propostas e as duas réguas. */
@@ -231,7 +235,8 @@ export interface EquilibrioDoPrimario {
   ano: number;
   /** PIB nominal do ano no projeto do orçamento (R$ bi). */
   pib: number;
-  partidas: { rotulo: string; valor: number }[];
+  /** O primário sem as propostas: em R$ bi no primeiro ano e, ano a ano, em % do PIB. */
+  partidas: { rotulo: string; valor: number; trajetoria: number[] }[];
   /** O que a meta deixa descontar (R$ bi). */
   desconto_meta: number;
   meta: number;
@@ -239,6 +244,10 @@ export interface EquilibrioDoPrimario {
   /** O primário que para a dívida no ano (% do PIB, do governo). */
   estabiliza: number;
   propostas: PropostaDoPrimario[];
+  /** Os anos do gráfico ao longo do tempo (o primeiro é `ano`). */
+  anos: number[];
+  /** O primário que para a dívida em cada ano, pelo anexo de metas do governo (% do PIB). */
+  requerido: number[];
   fonte: string;
   nota: string;
 }

@@ -401,8 +401,8 @@ function caixaDoEquilibrio(sim: SimuladorLDO): HTMLElement | null {
   const eq = sim.equilibrio;
   if (!eq) return null;
   const caixa = guardar(
-    `Equilibre o primário de ${eq.ano}`,
-    "Escolha propostas e veja o resultado contra a meta",
+    "Equilibre o primário",
+    "Escolha propostas e veja em que ano o déficit acaba",
     () => montarEquilibrio(eq, sim),
   );
   caixa.id = "equilibrio-ldo";

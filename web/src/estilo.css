@@ -4673,3 +4673,17 @@ select.escolha option.escolha-tema {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+
+/* Equilibre o primário, ao longo do tempo (Caio, 14/12/2026). */
+.equilibrio-subtitulo {
+  margin: 28px 0 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fio);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.equilibrio-tempo {
+  margin-top: 8px;
+}

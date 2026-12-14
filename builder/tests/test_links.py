@@ -86,3 +86,16 @@ def test_orcamento_de_2027_e_a_ifi_tem_endereco() -> None:
     assert urls(relatorios.FONTE_RAF_118) == [
         "https://www12.senado.leg.br/ifi/pdf/raf118_nov2026.pdf"
     ]
+    assert urls(relatorios.FONTE_RAF_113) == [
+        "https://www12.senado.leg.br/ifi/pdf/raf113_jun2026.pdf"
+    ]
+    assert urls(relatorios.FONTE_PEC_26) == [
+        "https://www12.senado.leg.br/orcamento/documentos/outros/ni_pec_ajuste_fiscal"
+    ]
+    for fonte in (
+        relatorios.FONTE_IOF_TITULOS,
+        relatorios.FONTE_SUPERSALARIOS,
+        relatorios.FONTE_MILITARES,
+        relatorios.FONTE_NTC_4_2026,
+    ):
+        assert urls(fonte), fonte

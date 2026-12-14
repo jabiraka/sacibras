@@ -110,7 +110,16 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   (`relatorios.PROPOSTAS_2027`, cada uma com fonte e a conta; as nossas dizem "cálculo
   próprio") e vê o resultado contra a meta com o desconto, o piso e o primário que estabiliza
   a dívida. Os efeitos somam sem interação; corte de despesa só melhora o primário se o
-  espaço no limite de gastos não for usado, e a tela diz isso.
+  espaço no limite de gastos não for usado, e a tela diz isso. Desde 14/12/2026 (Caio: *"Tem
+  que ter um gráfico e propostas ao longo do tempo pra ver quando equilibraria o déficit"*;
+  *"Não precisa equilibrar o primário já em 2027, pode ser ao longo do tempo"*), anda de 2027
+  a 2035: cada proposta tem `duracao` ("sempre", "um_ano", "ate_2030", "cresce") e, quando o
+  governo deu, `total_2030`; `serie_da_proposta` leva o efeito a % do PIB ano a ano (cálculo
+  próprio depois de 2027) e soma à linha de base da IFI (RAF 113, Tabela 17) ou à do governo
+  (PLDO); o gráfico diz em que ano o déficit acaba e a frase diz quando a dívida para de
+  subir. Entraram a 2ª etapa do pacote (PEC nº 26/2026 e PL nº 6.155/2026, números da
+  Consultoria do Senado), o teto sem penduricalhos, a previdência dos militares e mais 10 %
+  dos benefícios tributários.
 - **Juros pagos, acumulados e com que dinheiro** (Caio, 09/12/2026: *"eles acham que quase
   metade da receita vai pra pagamento de juros, mas quase tudo é rolado"*): "pagos" é juros
   **mais correção** do orçamento da dívida (`fontes/tesouro_execucao_divida.py`; a fronteira

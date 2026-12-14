@@ -409,6 +409,44 @@ REGRAS: list[Regra] = [
         nome="IFI, RAF nº 118 (nov/2026)",
         url="https://www12.senado.leg.br/ifi/pdf/raf118_nov2026.pdf",
     ),
+    # Abertos em 14/12/2026, para o simulador do primário ao longo do tempo: o cenário base da
+    # IFI, a nota do Senado sobre a 2ª etapa do ajuste e as reportagens com os números que a
+    # nota não traz.
+    Regra(
+        padrao=r"RAF nº 113",
+        nome="IFI, RAF nº 113 (jun/2026)",
+        url="https://www12.senado.leg.br/ifi/pdf/raf113_jun2026.pdf",
+    ),
+    Regra(
+        padrao=r"PEC nº 26/2026",
+        nome="Senado, nota informativa sobre a PEC nº 26/2026",
+        url="https://www12.senado.leg.br/orcamento/documentos/outros/ni_pec_ajuste_fiscal",
+    ),
+    Regra(
+        padrao=r"SBT News, 07/12/2026",
+        nome="SBT News, o pacote ponto a ponto (07/12/2026)",
+        url="https://sbtnews.sbt.com.br/noticia/economia/novo-pacote-fiscal-do-governo-lula-entenda-ponto-a-ponto",
+    ),
+    Regra(
+        padrao=r"Diário do Grande ABC \(11/11/2026\)",
+        nome="Diário do Grande ABC, Moretti e os supersalários (11/11/2026)",
+        url="https://www.dgabc.com.br/Noticia/4368263/moretti-estima-que-projeto-que-limita-supersalarios-pode-render-economia-de-cerca-de-r-3-bi",
+    ),
+    Regra(
+        padrao=r"Correio da Manhã \(24/11/2026\)",
+        nome="Correio da Manhã, limite aos supersalários (24/11/2026)",
+        url="https://www.correiodamanha.com.br/economia/funcionalismo-publico/2026/11/337017-governo-federal-avalia-limitar-supersalarios-no-funcionalismo.html",
+    ),
+    Regra(
+        padrao=r"Agência Câmara \(05/02/2025\)",
+        nome="Agência Câmara, projeto dos militares (05/02/2025)",
+        url="https://www.camara.leg.br/noticias/1130850-projeto-do-governo-altera-aposentadoria-dos-militares",
+    ),
+    Regra(
+        padrao=r"Nota Técnica Conjunta nº 4/2026",
+        nome="Conorf/SF e Conof/CD, subsídios ao PLOA 2027",
+        url="https://www2.senado.leg.br/jspui/bitstream/id/962805/1/NTC4-2026_Subsidios_apreciacao_PLOA_2027_2026.pdf",
+    ),
     # O projeto da LDO 2027 (matéria 173677 no Senado, a mesma de `tramitacao.PROJETOS`); a
     # página abre na ficha do Congresso Nacional (conferida em 25/11/2026).
     Regra(

@@ -4,13 +4,17 @@
 // contra a meta, contra o piso da meta e contra o primário que faria a dívida parar de subir.
 // Os efeitos vêm do builder (relatorios.PROPOSTAS_2027), com a fonte de cada um; os que são
 // cálculo próprio dizem isso. Os efeitos somam como se um não mexesse no outro.
+// Caio, 14/12/2026: "Tem que ter um gráfico e propostas ao longo do tempo pra ver quando
+// equilibraria o déficit" e "Não precisa equilibrar o primário já em 2027, pode ser ao longo do
+// tempo". Cada proposta traz o efeito ano a ano até 2035 (% do PIB) e o gráfico mostra o
+// primário com as escolhas, o ano em que o déficit acaba e o ano em que a dívida para de subir.
 
 import { numero, sinal } from "./formato";
-import { botoesDaImagem, type Desenho, type Figura } from "./grafico";
+import { botoesDaImagem, montarGrafico, type Desenho, type Figura } from "./grafico";
 import { fonteComEnderecos } from "./fontes";
 import { el } from "./pecas";
-import { ate, trajetoriaDaLDO } from "./simulador-ldo";
-import type { EquilibrioDoPrimario, PropostaDoPrimario, SimuladorLDO } from "./tipos";
+import { anoEmQueCai, ate, trajetoriaDaLDO } from "./simulador-ldo";
+import type { EquilibrioDoPrimario, Grafico, PropostaDoPrimario, SimuladorLDO } from "./tipos";
 
 /** O resultado das escolhas, nas contas que o painel e a imagem mostram. */
 export interface Conta {
@@ -21,8 +25,6 @@ export interface Conta {
   paraMeta: number;
   /** O primário (no conceito do resultado) que cumpre a meta, o piso e o que estabiliza. */
   marcos: { meta: number; piso: number; estabiliza: number };
-  /** Quanto as propostas permanentes somam, em % do PIB. */
-  permanentes: number;
 }
 
 export function contaDoEquilibrio(
@@ -33,7 +35,6 @@ export function contaDoEquilibrio(
   const marcadas = eq.propostas.filter((p) => escolhidas.has(p.id));
   const soma = marcadas.reduce((a, p) => a + p.efeito, 0);
   const resultado = partida + soma;
-  const permanentes = marcadas.filter((p) => p.permanente).reduce((a, p) => a + p.efeito, 0);
   return {
     partida,
     soma,
@@ -44,8 +45,54 @@ export function contaDoEquilibrio(
       piso: eq.meta_piso - eq.desconto_meta,
       estabiliza: (eq.estabiliza / 100) * eq.pib,
     },
-    permanentes: (permanentes / eq.pib) * 100,
   };
+}
+
+/** O primário ano a ano (% do PIB): a trajetória da partida mais a soma das escolhidas. */
+export function primarioNoTempo(
+  eq: EquilibrioDoPrimario,
+  partida: number,
+  escolhidas: Set<string>,
+): number[] {
+  const base = eq.partidas[partida]?.trajetoria ?? eq.anos.map(() => 0);
+  const marcadas = eq.propostas.filter((p) => escolhidas.has(p.id));
+  return eq.anos.map((_, i) => (base[i] ?? 0) + marcadas.reduce((a, p) => a + (p.serie[i] ?? 0), 0));
+}
+
+/** O ano a partir do qual o primário fica em zero ou acima até o fim; null se não fica.
+ *  `passa` é o primeiro ano acima de zero, quando ele não se sustenta. */
+export function anoDoEquilibrio(
+  anos: number[],
+  primario: number[],
+): { desde: number | null; passa: number | null } {
+  let desde: number | null = null;
+  for (let i = anos.length - 1; i >= 0; i--) {
+    if ((primario[i] ?? -1) < -0.0005) break;
+    desde = anos[i] ?? null;
+  }
+  const i = primario.findIndex((v) => v >= -0.0005);
+  return { desde, passa: desde === null && i >= 0 ? (anos[i] ?? null) : null };
+}
+
+/** A dívida com o primário escolhido: o simulador da LDO com o primário de cada ano trocado
+ *  pela diferença entre a escolha e a trajetória do governo (mesmo juro e crescimento). */
+export function dividaNoTempo(
+  eq: EquilibrioDoPrimario,
+  sim: SimuladorLDO,
+  primario: number[],
+): { anos: number[]; divida: number[]; cai: number | null } {
+  const fim = Math.min(eq.anos[eq.anos.length - 1] ?? 2035, 2035);
+  const s = ate(sim, fim);
+  const governo = eq.partidas[0]?.trajetoria ?? [];
+  const trocado: SimuladorLDO = {
+    ...s,
+    primario: s.anos.map((a, i) => {
+      const j = eq.anos.indexOf(a);
+      return (s.primario[i] ?? 0) + (j >= 0 ? (primario[j] ?? 0) - (governo[j] ?? 0) : 0);
+    }),
+  };
+  const t = trajetoriaDaLDO(trocado, { crescimento: 0, juro: 0, primario: 0 });
+  return { anos: s.anos, divida: t, cai: anoEmQueCai(s, t) };
 }
 
 const pct = (eq: EquilibrioDoPrimario, bi: number): string => {
@@ -199,16 +246,57 @@ function desenho(eq: EquilibrioDoPrimario, c: Conta, marcadas: PropostaDoPrimari
   };
 }
 
+/** O gráfico ao longo do tempo: o primário com as escolhas, sem elas e o que para a dívida
+ *  (este, pelo anexo de metas do governo), com a linha do zero. */
+function graficoNoTempo(
+  eq: EquilibrioDoPrimario,
+  rotuloPartida: string,
+  com: number[],
+  sem: number[],
+  desde: number | null,
+): Grafico {
+  const pontos = (v: number[]): [string, number | null][] =>
+    eq.anos.map((a, i) => [`${a}-01-01`, Math.round((v[i] ?? 0) * 100) / 100]);
+  const ultimo = eq.anos[eq.anos.length - 1] ?? 2035;
+  return {
+    id: "equilibrio-no-tempo",
+    titulo:
+      desde === null
+        ? `Primário com as escolhas: o déficit não acaba até ${ultimo}`
+        : desde === eq.ano
+          ? `Primário com as escolhas: sem déficit de ${eq.ano} a ${ultimo}`
+          : `Primário com as escolhas: o déficit acaba em ${desde}`,
+    subtitulo: `Governo Central; sem as propostas, a linha de ${rotuloPartida === "IFI" ? "base da IFI" : "base do governo"}`,
+    tipo: "linha",
+    unidade: "% do PIB",
+    casas: 2,
+    periodicidade: "A",
+    series: [
+      { id: "com", nome: "Com as escolhas", papel: "realizado", tracejado_desde: null, pontos: pontos(com) },
+      { id: "sem", nome: `Sem as propostas (${rotuloPartida})`, papel: "previsao", tracejado_desde: null, pontos: pontos(sem) },
+      { id: "requerido", nome: "Para a dívida parar de subir (governo)", papel: "referencia", tracejado_desde: null, pontos: pontos(eq.requerido) },
+    ],
+    faixa: null,
+    intervalos: [],
+    linhas: [{ valor: 0, rotulo: "déficit zero" }],
+    janela_anos: null,
+    fonte: eq.fonte,
+    nota: eq.nota,
+    largura: "inteira",
+  };
+}
+
 export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): HTMLElement[] {
   const painel = el("div", "simulador equilibrio");
   const escolhidas = new Set<string>();
   let partida = eq.partidas[0]?.valor ?? 0;
+  let indicePartida = 0;
   let rotuloPartida = eq.partidas[0]?.rotulo ?? "";
 
   // De onde parte: o projeto do governo ou a projeção da IFI.
   const linhaPartida = el("label", "controle");
-  const rotulo = el("span", "controle-rotulo", `Primário de ${eq.ano} antes das propostas`);
-  rotulo.append(el("small", "", "do Governo Central, sem descontos"));
+  const rotulo = el("span", "controle-rotulo", "Ponto de partida, sem as propostas");
+  rotulo.append(el("small", "", `primário do Governo Central em ${eq.ano}, sem descontos`));
   const lista = el("select", "escolha");
   lista.id = "equilibrio-partida";
   eq.partidas.forEach((p, i) => {
@@ -220,6 +308,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     const p = eq.partidas[Number(lista.value)];
     if (!p) return;
     partida = p.valor;
+    indicePartida = Number(lista.value);
     rotuloPartida = p.rotulo;
     pintar();
   });
@@ -234,9 +323,10 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     for (const [id, c] of caixas) c.checked = escolhidas.has(id);
     pintar();
   };
-  const primeiroGrupo = eq.propostas[0]?.grupo ?? "";
-  const doPacote = eq.propostas.filter((p) => p.grupo === primeiroGrupo).map((p) => p.id);
-  const pacote = el("button", "botao", "Só o pacote do governo");
+  const doPacote = eq.propostas
+    .filter((p) => p.grupo.startsWith("Pacote do governo"))
+    .map((p) => p.id);
+  const pacote = el("button", "botao", "Só os pacotes do governo");
   pacote.type = "button";
   pacote.addEventListener("click", () => marcarSo(doPacote));
   const limpar = el("button", "botao", "Limpar");
@@ -268,10 +358,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
         el("b", p.efeito < 0 ? "piora" : "melhora", `${biSinal(p.efeito)} (${pct(eq, p.efeito)})`),
       );
       // A faixa já está na conta, escrita por quem estimou.
-      const detalhe = [
-        p.permanente ? "" : `só em ${eq.ano}`,
-        p.propria ? "cálculo próprio" : "",
-      ].filter(Boolean);
+      const detalhe = [p.quando, p.propria ? "cálculo próprio" : ""].filter(Boolean);
       const conta = el("small", "", p.conta + (detalhe.length ? ` (${detalhe.join("; ")})` : ""));
       texto.append(cabeca, conta);
       linha.append(caixa, texto);
@@ -285,13 +372,19 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const estabiliza = el("p", "posicao");
   const divida = el("p", "posicao");
   const tela = el("div");
-  const nota = el("p", "nota", eq.nota);
 
-  // A dívida: as propostas permanentes valem todo ano, na conta do simulador da LDO.
-  const fimDaDivida = Math.min(2035, sim.anos[sim.anos.length - 1] ?? 2035);
-  const ateFim = ate(sim, fimDaDivida);
-  const semNada = trajetoriaDaLDO(ateFim, { crescimento: 0, juro: 0, primario: 0 });
-  const dividaSem = semNada[semNada.length - 1] ?? sim.divida_inicial;
+  // Ao longo do tempo: o primário ano a ano, o ano do equilíbrio e a dívida.
+  const tituloTempo = el(
+    "h4",
+    "equilibrio-subtitulo",
+    `Ano a ano, de ${eq.ano} a ${eq.anos[eq.anos.length - 1] ?? 2035}`,
+  );
+  const titulo2027 = el("h4", "equilibrio-subtitulo", `Só ${eq.ano}: a meta do ano`);
+  const tempo = el("p", "posicao");
+  const telaTempo = el("div", "equilibrio-tempo");
+  const ultimoAno = eq.anos[eq.anos.length - 1] ?? 2035;
+  const semNada = dividaNoTempo(eq, sim, eq.partidas[0]?.trajetoria ?? []);
+  const dividaSem = semNada.divida[semNada.divida.length - 1] ?? sim.divida_inicial;
 
   let ultima: Conta = contaDoEquilibrio(eq, partida, escolhidas);
   function pintar(): void {
@@ -324,26 +417,43 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     const faltaEstabiliza = c.marcos.estabiliza - c.resultado;
     estabiliza.replaceChildren(
       document.createTextNode(
-        `Para a dívida parar de subir, ${numero(eq.estabiliza, 1)} % do PIB (${bi(c.marcos.estabiliza)}): `,
+        `Para a dívida parar de subir já em ${eq.ano}, ${numero(eq.estabiliza, 1)} % do PIB (${bi(c.marcos.estabiliza)}): `,
       ),
       el("b", "", faltaEstabiliza <= 0 ? "alcança" : `faltam ${bi(faltaEstabiliza)}`),
       document.createTextNode("."),
     );
-    if (Math.abs(c.permanentes) < 0.005) {
-      divida.textContent = "";
-      divida.hidden = true;
-    } else {
-      const t = trajetoriaDaLDO(ateFim, { crescimento: 0, juro: 0, primario: c.permanentes });
-      const fim = t[t.length - 1] ?? dividaSem;
-      divida.hidden = false;
-      divida.replaceChildren(
-        document.createTextNode(
-          `Se as propostas permanentes valessem todo ano, a dívida em ${fimDaDivida}: `,
-        ),
-        el("b", "", `${numero(fim, 1)} % do PIB`),
-        document.createTextNode(` (${numero(dividaSem, 1)} % com as metas do projeto).`),
-      );
-    }
+    const noTempo = primarioNoTempo(eq, indicePartida, escolhidas);
+    const semPropostas = eq.partidas[indicePartida]?.trajetoria ?? [];
+    const { desde, passa } = anoDoEquilibrio(eq.anos, noTempo);
+    const fimDoPrimario = noTempo[noTempo.length - 1] ?? 0;
+    tempo.replaceChildren(
+      document.createTextNode("Ao longo do tempo, o déficit "),
+      el(
+        "b",
+        "",
+        desde === eq.ano
+          ? `não aparece: o primário fica acima de zero de ${eq.ano} a ${ultimoAno}`
+          : desde !== null
+            ? `acaba em ${desde}`
+            : passa !== null
+              ? `some em ${passa}, mas volta antes de ${ultimoAno}`
+              : `não acaba até ${ultimoAno}`,
+      ),
+      document.createTextNode(
+        ` (em ${ultimoAno}, ${sinal(fimDoPrimario, 2)} % do PIB, contra ${sinal(semPropostas[semPropostas.length - 1] ?? 0, 2)} % sem as propostas).`,
+      ),
+    );
+    const d = dividaNoTempo(eq, sim, noTempo);
+    const fimDaDivida = d.divida[d.divida.length - 1] ?? dividaSem;
+    divida.hidden = false;
+    divida.replaceChildren(
+      document.createTextNode("A dívida bruta "),
+      el("b", "", d.cai !== null ? `para de subir em ${d.cai}` : `não para de subir até ${ultimoAno}`),
+      document.createTextNode(
+        ` e chega a ${numero(fimDaDivida, 1)} % do PIB em ${ultimoAno} (${numero(dividaSem, 1)} % na linha do governo), com os juros e o crescimento do projeto da LDO.`,
+      ),
+    );
+    telaTempo.replaceChildren(montarGrafico(graficoNoTempo(eq, rotuloPartida, noTempo, semPropostas, desde)));
     tela.replaceChildren(regua(c));
   }
   pintar();
@@ -368,5 +478,5 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   pe.append(el("span", "fonte", fonte), acoes);
 
   painel.append(linhaPartida, atalhos, grupos);
-  return [painel, resultado, meta, estabiliza, divida, tela, nota, pe];
+  return [painel, tituloTempo, tempo, divida, telaTempo, titulo2027, resultado, meta, estabiliza, tela, pe];
 }

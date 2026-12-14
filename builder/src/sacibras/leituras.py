@@ -70,13 +70,16 @@ LEITURAS: list[Leitura] = [
         "`tramitação`). Sancionada, a meta de 2027 vai para leis.METAS_DAS_LDOS.",
     ),
     Leitura(
-        "Propostas para o primário de 2027 (IFI, PLP 299/2026 e o que foi anunciado depois)",
+        "Propostas para o primário de 2027 em diante (IFI, LC 239/2026, PEC nº 26/2026, PL "
+        "nº 6.155/2026 e o que foi anunciado depois)",
         "relatorios.PROPOSTAS_2027",
-        date(2026, 12, 13),
+        date(2026, 12, 14),
         date(2027, 1, 20),
         "IFI, Relatório de Acompanhamento Fiscal (sai todo mês): as tabelas das medidas "
-        "anunciadas e do pacote. Proposta aprovada ou derrubada sai do simulador; número novo "
-        "da IFI troca o daqui.",
+        "anunciadas e dos pacotes, e o cenário base (Tabela 17 do RAF nº 113 é a de agora). "
+        "Proposta derrubada sai do simulador; aprovada fica, enquanto o ponto de partida (PLOA "
+        "e IFI) não a contar; número novo da IFI troca o do governo e o da imprensa. Do PC, "
+        "conferir o IOF dos títulos na apresentação de 07/12/2026.",
     ),
     Leitura(
         "Primário, PIB, abono, emendas e reajuste dos servidores no projeto do orçamento de 2027",
