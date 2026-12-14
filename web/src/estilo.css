@@ -4720,3 +4720,159 @@ select.escolha option.escolha-tema {
   font-size: 0.75rem;
   color: var(--tinta-2);
 }
+
+/* O resumo das escolhas, no fim do "Equilibre o primário": um cartão para print. */
+.equilibrio-resumo-cartao {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--fio);
+  border-top: 4px solid var(--verde);
+  border-radius: 10px;
+  background: var(--superficie);
+  max-width: 680px;
+}
+.equilibrio-resumo-chamada {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-titulo {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.equilibrio-resumo-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.equilibrio-resumo-numero {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--verde-claro);
+}
+.equilibrio-resumo-numero span,
+.equilibrio-resumo-numero small {
+  font-size: 0.75rem;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-numero b {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+.equilibrio-resumo-legenda {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-legenda span::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 3px solid var(--verde);
+}
+.equilibrio-resumo-legenda .sem::before {
+  border-top: 2px dashed var(--tinta-3);
+}
+.equilibrio-resumo-linha {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.equilibrio-resumo-linha .zero {
+  stroke: var(--eixo);
+  stroke-width: 1;
+}
+.equilibrio-resumo-linha .com {
+  fill: none;
+  stroke: var(--verde);
+  stroke-width: 3;
+}
+.equilibrio-resumo-linha .sem {
+  fill: none;
+  stroke: var(--tinta-3);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.equilibrio-resumo-linha .ponto {
+  fill: var(--verde);
+}
+.equilibrio-resumo-linha .eixo {
+  fill: var(--tinta-3);
+  font-size: 11px;
+}
+.equilibrio-resumo-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.equilibrio-resumo-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+.equilibrio-resumo-lista li.soma {
+  padding-top: 6px;
+  border-top: 1px solid var(--fio);
+  font-weight: 600;
+}
+.equilibrio-resumo-lista b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.equilibrio-resumo-lista b.melhora {
+  color: var(--verde);
+}
+.equilibrio-resumo-lista b.piora {
+  color: var(--vermelho);
+}
+.equilibrio-resumo-pe {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--tinta-3);
+}
+@media (max-width: 560px) {
+  .equilibrio-resumo-cartao {
+    padding: 14px;
+  }
+  .equilibrio-resumo-numeros {
+    grid-template-columns: 1fr;
+  }
+  .equilibrio-resumo-numero {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  .equilibrio-resumo-numero small {
+    grid-column: 1 / -1;
+  }
+  .equilibrio-resumo-linha .eixo {
+    font-size: 20px;
+  }
+}
+.equilibrio-resumo-marca {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--tinta-2);
+}

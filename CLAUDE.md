@@ -127,6 +127,11 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   site sobre aquele gasto (o teste confere que o id existe em `organizacao.PARTES`). O grupo
   "Limitar gastos obrigatórios" (INSS, BPC, folha e pisos de saúde e educação, bases do PLOA
   2027 no Raio-X da Câmara) usa `duracao="acumula"`: x % a menos a cada ano, somando.
+  No fim fica o "Resumo das suas escolhas" (Caio, 14/12/2026: *"mostra o resumo do que
+  acontece com as escolhas dele para ele print"*; *"Ordene do maior para o menor efeito [...]
+  só as top x"*): um cartão com o ano em que o déficit acaba, o primário de 2027 e do último
+  ano, a dívida, a linha no tempo e as `NO_RESUMO` (5) maiores escolhas pelo efeito em 2027,
+  o resto somado numa linha; o PNG/Copiar dele (`desenhoDoResumo`) desenha o mesmo no canvas.
 - **Juros pagos, acumulados e com que dinheiro** (Caio, 09/12/2026: *"eles acham que quase
   metade da receita vai pra pagamento de juros, mas quase tudo é rolado"*): "pagos" é juros
   **mais correção** do orçamento da dívida (`fontes/tesouro_execucao_divida.py`; a fronteira

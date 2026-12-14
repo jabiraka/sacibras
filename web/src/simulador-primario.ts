@@ -12,6 +12,10 @@
 // que dê margem pra ajustar, ajuste. Link com oq temos também no site sobre os gastos". As
 // propostas com `ajuste` ganham um botão de deslizar; fora do valor de quem estimou, o efeito é
 // proporcional (cálculo próprio). Cada uma pode apontar a peça do site sobre o mesmo gasto.
+// Caio, 14/12/2026: "No relatório final para o usuário mostra o resumo do que acontece com as
+// escolhas dele para ele print e mostrar depois pra galera" e "Ordene do maior para o menor
+// efeito, nao precisa mostrar todas as escolhas só as top x". O resumo no fim do simulador junta
+// o ano do equilíbrio, o primário, a dívida e as principais escolhas, e vira imagem (PNG).
 
 import { numero, sinal } from "./formato";
 import { botoesDaImagem, montarGrafico, type Desenho, type Figura } from "./grafico";
@@ -19,6 +23,8 @@ import { fonteComEnderecos } from "./fontes";
 import { el } from "./pecas";
 import { anoEmQueCai, ate, trajetoriaDaLDO } from "./simulador-ldo";
 import type { EquilibrioDoPrimario, Grafico, PropostaDoPrimario, SimuladorLDO } from "./tipos";
+
+declare const __ENDERECO__: string;
 
 /** O resultado das escolhas, nas contas que o painel e a imagem mostram. */
 export interface Conta {
@@ -133,6 +139,52 @@ export function dividaNoTempo(
   };
   const t = trajetoriaDaLDO(trocado, { crescimento: 0, juro: 0, primario: 0 });
   return { anos: s.anos, divida: t, cai: anoEmQueCai(s, t) };
+}
+
+/** Quantas escolhas o resumo lista; as outras saem somadas numa linha. */
+export const NO_RESUMO = 5;
+
+/** As escolhas do maior para o menor efeito em 2027, em módulo: as `n` primeiras e o resto. */
+export function principais(
+  marcadas: PropostaDoPrimario[],
+  n = NO_RESUMO,
+): { topo: PropostaDoPrimario[]; outras: number; resto: number } {
+  const ordem = [...marcadas].sort((a, b) => Math.abs(b.efeito) - Math.abs(a.efeito));
+  const fora = ordem.slice(n);
+  return {
+    topo: ordem.slice(0, n),
+    outras: fora.length,
+    resto: fora.reduce((s, p) => s + p.efeito, 0),
+  };
+}
+
+/** A frase do ano em que o déficit acaba, curta, para o título do resumo. */
+export function fraseDoEquilibrio(
+  ano: number,
+  ultimo: number,
+  desde: number | null,
+  passa: number | null,
+): string {
+  if (desde === ano) return `Sem déficit de ${ano} a ${ultimo}`;
+  if (desde !== null) return `O déficit acaba em ${desde}`;
+  if (passa !== null) return `O déficit some em ${passa}, mas volta antes de ${ultimo}`;
+  return `O déficit não acaba até ${ultimo}`;
+}
+
+/** O que o resumo mostra: na tela e na imagem, os mesmos números. */
+interface Resumo {
+  titulo: string;
+  partida: string;
+  anos: number[];
+  com: number[];
+  sem: number[];
+  primeiro: number;
+  fim: number;
+  fimSem: number;
+  divida: number;
+  dividaGoverno: number;
+  cai: number | null;
+  marcadas: PropostaDoPrimario[];
 }
 
 const pct = (eq: EquilibrioDoPrimario, bi: number): string => {
@@ -326,6 +378,257 @@ function graficoNoTempo(
   };
 }
 
+/** Os três números do resumo: rótulo, valor grande e a linha de baixo. */
+function numerosDoResumo(eq: EquilibrioDoPrimario, r: Resumo): [string, string, string][] {
+  const ultimo = r.anos[r.anos.length - 1] ?? 2035;
+  return [
+    [`Primário em ${eq.ano}`, bi(r.primeiro), `${pct(eq, r.primeiro)} do PIB`],
+    [`Primário em ${ultimo}`, `${sinal(r.fim, 2)} % do PIB`, `sem as propostas, ${sinal(r.fimSem, 2)} %`],
+    [
+      `Dívida bruta em ${ultimo}`,
+      `${numero(r.divida, 1)} % do PIB`,
+      r.cai !== null ? `para de subir em ${r.cai}` : `não para de subir até ${ultimo}`,
+    ],
+  ];
+}
+
+/** As linhas da lista do resumo: as principais escolhas e, se houver, o resto somado. */
+function linhasDoResumo(r: Resumo): { nome: string; efeito: number; forte?: boolean }[] {
+  if (!r.marcadas.length) return [];
+  const { topo, outras, resto } = principais(r.marcadas);
+  const linhas: { nome: string; efeito: number; forte?: boolean }[] = topo.map((p) => ({
+    nome: `${p.nome}${p.propria ? "\u00a0*" : ""}`,
+    efeito: p.efeito,
+  }));
+  if (outras) {
+    linhas.push({ nome: outras === 1 ? "Mais 1 escolha" : `Mais ${outras} escolhas`, efeito: resto });
+  }
+  const soma = r.marcadas.reduce((s, p) => s + p.efeito, 0);
+  linhas.push({ nome: "Soma das escolhas", efeito: soma, forte: true });
+  return linhas;
+}
+
+/** A linha do primário com e sem as escolhas, pequena, em SVG (cores pelas variáveis do CSS). */
+function linhaDoResumo(r: Resumo): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const w = 600;
+  const h = 150;
+  const m = { e: 34, d: 12, t: 10, b: 22 };
+  const todos = [...r.com, ...r.sem, 0];
+  const min = Math.min(...todos);
+  const max = Math.max(...todos);
+  const folga = (max - min || 1) * 0.12;
+  const y = (v: number): number =>
+    m.t + ((max + folga - v) / (max - min + 2 * folga)) * (h - m.t - m.b);
+  const x = (i: number): number => m.e + (i / Math.max(1, r.anos.length - 1)) * (w - m.e - m.d);
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.setAttribute("class", "equilibrio-resumo-linha");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Primário com e sem as escolhas, em % do PIB");
+  const no = (tag: string, attrs: Record<string, string>, texto?: string): SVGElement => {
+    const e = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (texto) e.textContent = texto;
+    svg.append(e);
+    return e;
+  };
+  no("line", { x1: String(m.e), x2: String(w - m.d), y1: String(y(0)), y2: String(y(0)), class: "zero" });
+  no("text", { x: String(m.e - 6), y: String(y(0) + 4), class: "eixo", "text-anchor": "end" }, "0 %");
+  const caminho = (v: number[]): string => v.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p)}`).join("");
+  no("path", { d: caminho(r.sem), class: "sem" });
+  no("path", { d: caminho(r.com), class: "com" });
+  const ultimo = r.anos.length - 1;
+  no("circle", { cx: String(x(ultimo)), cy: String(y(r.com[ultimo] ?? 0)), r: "4", class: "ponto" });
+  r.anos.forEach((a, i) => {
+    if (i !== 0 && i !== ultimo && i % 2) return;
+    const ancora = i === 0 ? "start" : i === ultimo ? "end" : "middle";
+    const xi = i === 0 ? x(i) - 14 : i === ultimo ? x(i) + 10 : x(i);
+    no("text", { x: String(xi), y: String(h - 4), class: "eixo", "text-anchor": ancora }, String(a));
+  });
+  return svg;
+}
+
+/** O resumo na tela: o cartão para a pessoa tirar print. */
+function cartaoDoResumo(eq: EquilibrioDoPrimario, r: Resumo): HTMLElement {
+  const cartao = el("div", "equilibrio-resumo-cartao");
+  cartao.append(el("p", "equilibrio-resumo-chamada", "Meu plano para o primário"));
+  cartao.append(el("h4", "equilibrio-resumo-titulo", r.titulo));
+  const numeros = el("div", "equilibrio-resumo-numeros");
+  for (const [rotulo, valor, baixo] of numerosDoResumo(eq, r)) {
+    const caixa = el("div", "equilibrio-resumo-numero");
+    caixa.append(el("span", "", rotulo), el("b", "", valor), el("small", "", baixo));
+    numeros.append(caixa);
+  }
+  cartao.append(numeros);
+  const legenda = el("p", "equilibrio-resumo-legenda");
+  legenda.append(el("span", "com", "Com as escolhas"), el("span", "sem", "Sem as propostas"));
+  cartao.append(legenda, linhaDoResumo(r));
+  const linhas = linhasDoResumo(r);
+  if (linhas.length) {
+    cartao.append(el("p", "equilibrio-resumo-sub", `As principais escolhas, pelo efeito em ${eq.ano}`));
+    const lista = el("ol", "equilibrio-resumo-lista");
+    for (const l of linhas) {
+      const li = el("li", l.forte ? "soma" : "");
+      const valor = el("b", l.efeito < -0.005 ? "piora" : "melhora", biSinal(l.efeito));
+      li.append(el("span", "", l.nome), valor);
+      lista.append(li);
+    }
+    cartao.append(lista);
+  } else {
+    cartao.append(el("p", "equilibrio-resumo-sub", "Nenhuma proposta escolhida ainda."));
+  }
+  const pe = [`Partida: ${r.partida}`];
+  if (r.marcadas.some((p) => p.propria)) pe.push("* cálculo próprio");
+  pe.push(`Dívida na linha do governo: ${numero(r.dividaGoverno, 1)} % do PIB`);
+  cartao.append(
+    el("p", "equilibrio-resumo-pe", `${pe.join(" · ")}.`),
+    el("p", "equilibrio-resumo-marca", `sacibras · painel da economia brasileira · ${__ENDERECO__}`),
+  );
+  return cartao;
+}
+
+/** O mesmo resumo no canvas, para o PNG e o Copiar. */
+function desenhoDoResumo(eq: EquilibrioDoPrimario, r: Resumo): Desenho {
+  const css = getComputedStyle(document.documentElement);
+  const v = (nome: string): string => css.getPropertyValue(nome).trim();
+  const familia = getComputedStyle(document.body).fontFamily;
+  const largura = 640;
+  const altoNumeros = 74;
+  const altoLinha = 150;
+  const linhas = linhasDoResumo(r);
+  const alturaItem = 24;
+  const topoLista = altoNumeros + 14 + 20 + altoLinha + 16;
+  const h = topoLista + (linhas.length ? 22 + linhas.length * alturaItem : 24);
+  return {
+    w: largura,
+    h,
+    pintar: (ctx, x0, y0) => {
+      ctx.textBaseline = "top";
+      // Os três números.
+      const nums = numerosDoResumo(eq, r);
+      const lw = (largura - 2 * 12) / 3;
+      nums.forEach(([rotulo, valor, baixo], i) => {
+        const x = x0 + i * (lw + 12);
+        ctx.fillStyle = v("--verde-claro");
+        ctx.beginPath();
+        ctx.roundRect(x, y0, lw, altoNumeros, 8);
+        ctx.fill();
+        ctx.textAlign = "left";
+        ctx.fillStyle = v("--tinta-2");
+        ctx.font = `400 11.5px ${familia}`;
+        ctx.fillText(rotulo, x + 12, y0 + 10);
+        ctx.fillStyle = v("--tinta");
+        ctx.font = `600 20px ${familia}`;
+        ctx.fillText(valor, x + 12, y0 + 28);
+        ctx.fillStyle = v("--tinta-2");
+        ctx.font = `400 11px ${familia}`;
+        let b = baixo;
+        while (b.length > 3 && ctx.measureText(b).width > lw - 20) b = `${b.slice(0, -2)}…`;
+        ctx.fillText(b, x + 12, y0 + 54);
+      });
+      // A legenda e a linha.
+      let y = y0 + altoNumeros + 14;
+      ctx.font = `400 12px ${familia}`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = v("--verde");
+      ctx.beginPath();
+      ctx.moveTo(x0, y + 7);
+      ctx.lineTo(x0 + 16, y + 7);
+      ctx.stroke();
+      ctx.fillStyle = v("--tinta-2");
+      ctx.fillText("Com as escolhas", x0 + 22, y);
+      const xs = x0 + 22 + ctx.measureText("Com as escolhas").width + 18;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = v("--tinta-3");
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xs, y + 7);
+      ctx.lineTo(xs + 16, y + 7);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillText("Sem as propostas", xs + 22, y);
+      y += 20;
+      const todos = [...r.com, ...r.sem, 0];
+      const min = Math.min(...todos);
+      const max = Math.max(...todos);
+      const folga = (max - min || 1) * 0.12;
+      const e = 34;
+      const yDe = (p: number): number =>
+        y + 6 + ((max + folga - p) / (max - min + 2 * folga)) * (altoLinha - 28);
+      const xDe = (i: number): number =>
+        x0 + e + (i / Math.max(1, r.anos.length - 1)) * (largura - e - 10);
+      ctx.strokeStyle = v("--eixo");
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x0 + e, yDe(0));
+      ctx.lineTo(x0 + largura - 10, yDe(0));
+      ctx.stroke();
+      ctx.fillStyle = v("--tinta-3");
+      ctx.font = `400 11px ${familia}`;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText("0 %", x0 + e - 6, yDe(0));
+      const tracar = (s: number[], cor: string, larg: number, tracejado: boolean): void => {
+        ctx.strokeStyle = cor;
+        ctx.lineWidth = larg;
+        ctx.setLineDash(tracejado ? [5, 4] : []);
+        ctx.beginPath();
+        s.forEach((p, i) => (i ? ctx.lineTo(xDe(i), yDe(p)) : ctx.moveTo(xDe(i), yDe(p))));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+      tracar(r.sem, v("--tinta-3"), 2, true);
+      tracar(r.com, v("--verde"), 3, false);
+      const u = r.anos.length - 1;
+      ctx.fillStyle = v("--verde");
+      ctx.beginPath();
+      ctx.arc(xDe(u), yDe(r.com[u] ?? 0), 4, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = v("--tinta-3");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      r.anos.forEach((a, i) => {
+        if (i !== 0 && i !== u && i % 2) return;
+        ctx.fillText(String(a), xDe(i), y + altoLinha - 16);
+      });
+      // A lista das principais escolhas.
+      y = y0 + topoLista;
+      ctx.textAlign = "left";
+      ctx.fillStyle = v("--tinta-2");
+      ctx.font = `500 12px ${familia}`;
+      if (!linhas.length) {
+        ctx.fillText("Nenhuma proposta escolhida ainda.", x0, y);
+        return;
+      }
+      ctx.fillText(`As principais escolhas, pelo efeito em ${eq.ano}`, x0, y);
+      y += 22;
+      ctx.textBaseline = "middle";
+      for (const l of linhas) {
+        if (l.forte) {
+          ctx.strokeStyle = v("--fio");
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0, y);
+          ctx.lineTo(x0 + largura, y);
+          ctx.stroke();
+        }
+        ctx.font = `${l.forte ? 600 : 400} 13px ${familia}`;
+        ctx.fillStyle = v("--tinta");
+        ctx.textAlign = "left";
+        let n = l.nome;
+        while (n.length > 3 && ctx.measureText(n).width > largura - 120) n = `${n.slice(0, -2)}…`;
+        ctx.fillText(n, x0, y + alturaItem / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = l.efeito < -0.005 ? v("--vermelho") : v("--verde");
+        ctx.font = `600 13px ${familia}`;
+        ctx.fillText(biSinal(l.efeito), x0 + largura, y + alturaItem / 2);
+        y += alturaItem;
+      }
+    },
+  };
+}
+
 export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): HTMLElement[] {
   const painel = el("div", "simulador equilibrio");
   const escolhidas = new Set<string>();
@@ -475,6 +778,11 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const semNada = dividaNoTempo(eq, sim, eq.partidas[0]?.trajetoria ?? []);
   const dividaSem = semNada.divida[semNada.divida.length - 1] ?? sim.divida_inicial;
 
+  // O resumo no fim, para print: o mesmo que a imagem do "PNG" ao lado dele.
+  const tituloResumo = el("h4", "equilibrio-subtitulo", "Resumo das suas escolhas");
+  const telaResumo = el("div", "equilibrio-resumo");
+  let resumo: Resumo | null = null;
+
   let ultima: Conta = contaDoEquilibrio(eq, partida, escolhidas, valores);
   function pintar(): void {
     const c = contaDoEquilibrio(eq, partida, escolhidas, valores);
@@ -544,6 +852,21 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     );
     telaTempo.replaceChildren(montarGrafico(graficoNoTempo(eq, rotuloPartida, noTempo, semPropostas, desde)));
     tela.replaceChildren(regua(c));
+    resumo = {
+      titulo: fraseDoEquilibrio(eq.ano, ultimoAno, desde, passa),
+      partida: `${rotuloPartida} (${bi(c.partida)} em ${eq.ano})`,
+      anos: eq.anos,
+      com: noTempo,
+      sem: semPropostas,
+      primeiro: c.resultado,
+      fim: fimDoPrimario,
+      fimSem: semPropostas[semPropostas.length - 1] ?? 0,
+      divida: fimDaDivida,
+      dividaGoverno: dividaSem,
+      cai: d.cai,
+      marcadas: marcadasCom(eq, escolhidas, valores),
+    };
+    telaResumo.replaceChildren(cartaoDoResumo(eq, resumo));
   }
   pintar();
 
@@ -566,6 +889,45 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   );
   pe.append(el("span", "fonte", fonte), acoes);
 
+  const peResumo = el("footer", "grafico-pe equilibrio-resumo-acoes");
+  const acoesResumo = el("span", "acoes");
+  acoesResumo.append(
+    ...botoesDaImagem((): Figura | null =>
+      resumo
+        ? {
+            id: "meu-plano-do-primario",
+            titulo: resumo.titulo,
+            sub: `Meu plano para o primário do Governo Central, de ${eq.ano} a ${ultimoAno}`,
+            // A lista inteira das fontes fica no site; a imagem diz de onde vêm, em poucas palavras.
+            fonte:
+              "Fonte: a de cada proposta no simulador (IFI, Consultoria de Orçamentos do Senado, " +
+              `PLOA e PLDO ${eq.ano}, imprensa) e cálculo próprio.`,
+            nota:
+              (resumo.marcadas.some((p) => p.propria) ? "* cálculo próprio. " : "") +
+              `Partida: ${resumo.partida}. Efeitos somados sem interação; a dívida usa os juros e o crescimento do projeto da LDO.`,
+            legenda: [],
+            desenho: desenhoDoResumo(eq, resumo),
+          }
+        : null,
+    ),
+  );
+  peResumo.append(el("span", "fonte", "Baixe ou copie a imagem para compartilhar"), acoesResumo);
+
   painel.append(linhaPartida, atalhos, grupos);
-  return [painel, tituloTempo, tempo, divida, telaTempo, titulo2027, resultado, meta, estabiliza, tela, pe];
+  return [
+    painel,
+    tituloTempo,
+    tempo,
+    divida,
+    telaTempo,
+    titulo2027,
+    resultado,
+    meta,
+    estabiliza,
+    tela,
+    pe,
+    tituloResumo,
+    telaResumo,
+    peResumo,
+  ];
 }
