@@ -1059,7 +1059,16 @@ def equilibrio_2027() -> EquilibrioDoPrimario:
     o outro, e as propostas de `relatorios.PROPOSTAS_2027` para a pessoa marcar."""
     r = relatorios
     lido = f"lido em {r.PLOA_2027_LIDO_EM:%d/%m/%Y}"
-    fontes = dict.fromkeys(p.fonte for p in r.PROPOSTAS_2027)
+    # Cada fonte uma vez: o PLOA aparece em várias propostas, às vezes com um detalhe entre
+    # parênteses, que vai junto do nome dele.
+    partes = dict.fromkeys(x for p in r.PROPOSTAS_2027 for x in p.fonte.split("; "))
+    ploa = r.FONTE_PLOA_2027
+    detalhes = [x[len(ploa) + 2 : -1] for x in partes if x.startswith(f"{ploa} (")]
+    fontes = [
+        (f"{ploa} ({'; '.join(detalhes)})" if detalhes else ploa) if x.startswith(ploa) else x
+        for x in partes
+    ]
+    fontes = list(dict.fromkeys(fontes))
     return EquilibrioDoPrimario(
         ano=2027,
         pib=r.PLOA_2027_PIB_BI,

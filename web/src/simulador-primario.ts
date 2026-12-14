@@ -48,7 +48,10 @@ export function contaDoEquilibrio(
   };
 }
 
-const pct = (eq: EquilibrioDoPrimario, bi: number): string => `${numero((bi / eq.pib) * 100, 2)} %`;
+const pct = (eq: EquilibrioDoPrimario, bi: number): string => {
+  const v = (bi / eq.pib) * 100;
+  return Math.abs(v) < 0.005 && v !== 0 ? "menos de 0,01 %" : `${numero(v, 2)} %`;
+};
 const bi = (v: number): string => `R$ ${numero(v, 1)} bi`;
 const biSinal = (v: number): string => `${sinal(v, 1).replace(/^([+−])/, "$1R$ ")} bi`;
 
@@ -264,8 +267,8 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
         el("span", "", p.nome),
         el("b", p.efeito < 0 ? "piora" : "melhora", `${biSinal(p.efeito)} (${pct(eq, p.efeito)})`),
       );
+      // A faixa já está na conta, escrita por quem estimou.
       const detalhe = [
-        p.faixa ? `de ${bi(p.faixa[0])} a ${bi(p.faixa[1])}` : "",
         p.permanente ? "" : `só em ${eq.ano}`,
         p.propria ? "cálculo próprio" : "",
       ].filter(Boolean);
@@ -354,7 +357,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
       (): Figura => ({
         id: "equilibrio-primario",
         titulo: `Primário de ${eq.ano}: ${bi(ultima.resultado)} (${pct(eq, ultima.resultado)} do PIB)`,
-        sub: `Partindo de ${rotuloPartida} (${bi(ultima.partida)}), com ${marcadas().length} propostas`,
+        sub: `Partida: ${rotuloPartida} (${bi(ultima.partida)}); ${marcadas().length} propostas escolhidas`,
         fonte: fonteComEnderecos(fonte),
         nota: marcadas().some((p) => p.propria) ? "* cálculo próprio. " + eq.nota : eq.nota,
         legenda: [],
