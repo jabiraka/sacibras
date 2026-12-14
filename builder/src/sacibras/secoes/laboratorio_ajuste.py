@@ -19,11 +19,16 @@ from sacibras.calendario import dia_util
 from sacibras.fontes import bcb_fiscal, bcb_focus, fred, tesouro_direto, tesouro_rtn
 from sacibras.modelos import ajuste, estatistica
 from sacibras.schema import (
+    AjusteDaProposta,
     Cartao,
     CenarioDaLDO,
+    Elo,
+    EquilibrioDoPrimario,
     Grafico,
     Intervalo,
     LinhaTabela,
+    PartidaDoPrimario,
+    PropostaDoPrimario,
     SimuladorLDO,
     Tabela,
 )
@@ -1051,6 +1056,171 @@ def _conferencia_com_o_tesouro(
     return pior
 
 
+ANOS_DO_EQUILIBRIO = list(range(2027, 2036))
+"""Até 2035: o fim das projeções da IFI e do horizonte do anexo de metas."""
+
+
+def _pib_nominal() -> dict[int, float]:
+    """O PIB nominal de cada ano (R$ bi): o do PLOA em 2027 e, depois, crescendo com o PIB
+    real e o deflator do anexo de metas do projeto da LDO (cálculo próprio)."""
+    r = relatorios
+    pib = {2027: r.PLOA_2027_PIB_BI}
+    for a in ANOS_DO_EQUILIBRIO[1:]:
+        ano = r.PLDO_2027[a]
+        pib[a] = pib[a - 1] * (1 + ano.pib / 100) * (1 + ano.deflator / 100)
+    return pib
+
+
+def serie_da_proposta(p: relatorios.PropostaDoPrimario) -> list[float]:
+    """O efeito da proposta em cada ano, em % do PIB (cálculo próprio sobre o número de 2027
+    e, quando há, a soma até 2030 de quem estimou):
+
+    - com a soma até 2030, o que passa de 2027 é repartido igual de 2028 a 2030;
+    - "sempre": a fatia do PIB do último ano conhecido continua até 2035;
+    - "ate_2030": a mesma fatia do PIB de 2027 a 2030, depois nada;
+    - "um_ano": só 2027;
+    - "cresce" (o mínimo só com a inflação): cada ano sem ganho real soma ao anterior; o
+      ganho que deixa de vir é o crescimento do PIB de dois anos antes, como manda a regra
+      do mínimo, e o peso de cada ponto no PIB fica o de 2027;
+    - "acumula" (o limite de uma despesa obrigatória): o corte de 2027, em % do PIB, volta a
+      cada ano e soma ao dos anteriores (em 2030, quatro vezes o de 2027)."""
+    pib = _pib_nominal()
+    primeiro = p.efeito / pib[2027] * 100
+    serie: dict[int, float] = {}
+    if p.duracao == "cresce":
+        acumulado = relatorios.GANHO_REAL_MINIMO_2027
+        for a in ANOS_DO_EQUILIBRIO:
+            if a > 2027:
+                acumulado += relatorios.PLDO_2027[a - 2].pib
+            serie[a] = primeiro * acumulado / relatorios.GANHO_REAL_MINIMO_2027
+        return [round(serie[a], 3) for a in ANOS_DO_EQUILIBRIO]
+    if p.duracao == "acumula":
+        return [round(primeiro * (a - 2026), 3) for a in ANOS_DO_EQUILIBRIO]
+    ultimo = 2030 if p.duracao == "ate_2030" else (2027 if p.duracao == "um_ano" else 2035)
+    for a in ANOS_DO_EQUILIBRIO:
+        if a > ultimo:
+            serie[a] = 0.0
+        elif p.total_2030 is not None and a <= 2030:
+            bi = p.efeito if a == 2027 else (p.total_2030 - p.efeito) / 3
+            serie[a] = bi / pib[a] * 100
+        elif p.total_2030 is not None:
+            serie[a] = serie[2030]
+        else:
+            serie[a] = primeiro
+    return [round(serie[a], 3) for a in ANOS_DO_EQUILIBRIO]
+
+
+def _ajuste(a: relatorios.AjusteDaProposta | None) -> AjusteDaProposta | None:
+    if a is None:
+        return None
+    return AjusteDaProposta(
+        rotulo=a.rotulo,
+        formato=a.formato,
+        minimo=a.minimo,
+        maximo=a.maximo,
+        passo=a.passo,
+        padrao=a.padrao,
+        zero=a.zero,
+    )
+
+
+def _quando(p: relatorios.PropostaDoPrimario) -> str:
+    texto = {
+        "sempre": "todo ano",
+        "um_ano": "só em 2027",
+        "ate_2030": "de 2027 a 2030",
+        "cresce": "cresce todo ano",
+        "acumula": "o corte se soma a cada ano",
+    }[p.duracao]
+    if p.total_2030 is not None and p.duracao != "um_ano":
+        return f"{texto}; {br(p.total_2030, 1)} bi de 2027 a 2030"
+    return texto
+
+
+def trajetorias_do_primario() -> tuple[list[float], list[float]]:
+    """O primário sem as propostas, ano a ano (% do PIB): o do governo (o PLOA em 2027 e o
+    anexo de metas do projeto da LDO depois) e o da IFI (o RAF nº 113, com os R$ 86,1 bi de
+    2027 que o RAF nº 118 repete)."""
+    r = relatorios
+    pib = _pib_nominal()
+    governo = [
+        r.PLOA_2027_PRIMARIO_BI / pib[a] * 100 if a == 2027 else r.PLDO_2027[a].primario
+        for a in ANOS_DO_EQUILIBRIO
+    ]
+    ifi = [
+        r.IFI_2027_PRIMARIO_BI / pib[a] * 100 if a == 2027 else r.IFI_PRIMARIO_CENARIO_BASE[a]
+        for a in ANOS_DO_EQUILIBRIO
+    ]
+    return [round(v, 3) for v in governo], [round(v, 3) for v in ifi]
+
+
+def equilibrio_2027(
+    focus_primario: dict[int, float] | None = None, fonte_focus: str = ""
+) -> EquilibrioDoPrimario:
+    """Equilibre o primário de 2027: o projeto do orçamento como ponto de partida, a IFI como
+    o outro, e as propostas de `relatorios.PROPOSTAS_2027` para a pessoa marcar. O Focus do
+    primário (setor público consolidado), quando vem, entra como referência no gráfico."""
+    r = relatorios
+    lido = f"lido em {r.PLOA_2027_LIDO_EM:%d/%m/%Y}"
+    # Cada fonte uma vez: o PLOA aparece em várias propostas, às vezes com um detalhe entre
+    # parênteses, que vai junto do nome dele.
+    partes = dict.fromkeys(x for p in r.PROPOSTAS_2027 for x in p.fonte.split("; "))
+    ploa = r.FONTE_PLOA_2027
+    detalhes = [x[len(ploa) + 2 : -1] for x in partes if x.startswith(f"{ploa} (")]
+    fontes = [
+        (f"{ploa} ({'; '.join(detalhes)})" if detalhes else ploa) if x.startswith(ploa) else x
+        for x in partes
+    ]
+    fontes = list(dict.fromkeys([*fontes, r.FONTE_RAF_113]))
+    focus = {a: v for a, v in (focus_primario or {}).items() if a in ANOS_DO_EQUILIBRIO}
+    if focus and fonte_focus:
+        fontes.append(fonte_focus)
+    governo, ifi = trajetorias_do_primario()
+    return EquilibrioDoPrimario(
+        ano=2027,
+        pib=r.PLOA_2027_PIB_BI,
+        partidas=[
+            PartidaDoPrimario(
+                rotulo="Projeto do governo", valor=r.PLOA_2027_PRIMARIO_BI, trajetoria=governo
+            ),
+            PartidaDoPrimario(rotulo="IFI", valor=r.IFI_2027_PRIMARIO_BI, trajetoria=ifi),
+        ],
+        desconto_meta=round(r.PLOA_2027_PARA_META_BI - r.PLOA_2027_PRIMARIO_BI, 1),
+        meta=round(r.PLDO_2027_META_BI, 1),
+        meta_piso=round(r.PLDO_2027_FAIXA_BI[0], 1),
+        estabiliza=r.PLDO_2027_ESTABILIZA,
+        propostas=[
+            PropostaDoPrimario(
+                id=p.id,
+                nome=p.nome,
+                grupo=p.grupo,
+                efeito=p.efeito,
+                faixa=p.faixa,
+                permanente=p.permanente,
+                conta=p.conta,
+                propria=p.propria,
+                fonte=p.fonte,
+                quando=_quando(p),
+                serie=serie_da_proposta(p),
+                ajuste=_ajuste(p.ajuste),
+                ver=Elo(titulo=p.ver[0], endereco=p.ver[1]) if p.ver else None,
+            )
+            for p in r.PROPOSTAS_2027
+        ],
+        anos=ANOS_DO_EQUILIBRIO,
+        requerido=[r.PLDO_2027_REQUERIDO[a] for a in ANOS_DO_EQUILIBRIO],
+        focus_primario=[focus.get(a) for a in ANOS_DO_EQUILIBRIO] if focus else [],
+        fonte=f"{'; '.join(fontes)}; {r.FONTE_PLDO_2027} ({lido})",
+        nota=(
+            "Efeitos somados como se um não mexesse no outro. Corte de despesa só melhora o "
+            "primário se o espaço aberto no limite de gastos não for usado em outra coisa. Depois "
+            "de 2027, o efeito de cada proposta é cálculo próprio a partir do número de 2027 (e "
+            "da soma até 2030, quando o governo deu). A linha do governo já supõe o ajuste das "
+            "metas; somar propostas a ela pode contar a mesma coisa duas vezes."
+        ),
+    )
+
+
 def _simulador_da_ldo(
     partida: float,
     governo: dict[int, ajuste.AnoDaDivida],
@@ -1060,6 +1230,8 @@ def _simulador_da_ldo(
     realizada: dict[int, float],
     erro: tuple[float, float, float],
     fonte: str,
+    focus_primario: dict[int, float] | None = None,
+    fonte_focus: str = "",
 ) -> SimuladorLDO:
     """A linha de base (o projeto, até o último ano dele) e os botões. Os controles somam o
     mesmo tanto em todos os anos: o botão do Focus leva cada um à diferença média entre o
@@ -1114,6 +1286,7 @@ def _simulador_da_ldo(
             "Cálculo próprio, não previsão. Cada controle vale para todos os anos e não mexe nos "
             f"outros. Depois de {max(governo)}, repete as hipóteses do último ano do projeto."
         ),
+        equilibrio=equilibrio_2027(focus_primario, fonte_focus),
     )
 
 
@@ -1211,7 +1384,19 @@ def ldo_proposta(ctx: Contexto) -> Pecas:
 
         central, baixo, alto = historia(medio), historia(menor), historia(maior)
         ctx.memo["laboratorio_simulador_ldo"] = _simulador_da_ldo(
-            partida, governo, mercado, sobra, focus, realizada, (menor, medio, maior), fonte
+            partida,
+            governo,
+            mercado,
+            sobra,
+            focus,
+            realizada,
+            (menor, medio, maior),
+            fonte,
+            focus_primario=primario_focus,
+            fonte_focus=(
+                f"Banco Central, Focus de {bcb_focus.data_da_ultima_edicao():%d/%m/%Y} "
+                "(primário do setor público consolidado, mediana)"
+            ),
         )
         inicio = (date(min(proj), 1, 1), partida)
         series.append(

@@ -103,6 +103,41 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   primário) e botões que carregam o projeto, as médias do Focus e o erro da história. Diz
   aonde a dívida chega, quando para de subir e de quanto a meta teria de ser para ela
   voltar ao nível de partida, sempre com a faixa do erro que as metas já tiveram.
+  **E o "Equilibre o primário de 2027"** (Caio, 13/12/2026: *"colocar uma simulação pra
+  balancear o primário, onde a pessoa escolhe algumas propostas e isso afeta o déficit"*;
+  `EquilibrioDoPrimario`, `web/src/simulador-primario.ts`), na mesma parte: parte do
+  primário efetivo do projeto de orçamento (ou da projeção da IFI), a pessoa marca propostas
+  (`relatorios.PROPOSTAS_2027`, cada uma com fonte e a conta; as nossas dizem "cálculo
+  próprio") e vê o resultado contra a meta com o desconto, o piso e o primário que estabiliza
+  a dívida. Os efeitos somam sem interação; corte de despesa só melhora o primário se o
+  espaço no limite de gastos não for usado, e a tela diz isso. Desde 14/12/2026 (Caio: *"Tem
+  que ter um gráfico e propostas ao longo do tempo pra ver quando equilibraria o déficit"*;
+  *"Não precisa equilibrar o primário já em 2027, pode ser ao longo do tempo"*), anda de 2027
+  a 2035: cada proposta tem `duracao` ("sempre", "um_ano", "ate_2030", "cresce") e, quando o
+  governo deu, `total_2030`; `serie_da_proposta` leva o efeito a % do PIB ano a ano (cálculo
+  próprio depois de 2027) e soma à linha de base da IFI (RAF 113, Tabela 17) ou à do governo
+  (PLDO); o gráfico diz em que ano o déficit acaba e a frase diz quando a dívida para de
+  subir. Entraram a 2ª etapa do pacote (PEC nº 26/2026 e PL nº 6.155/2026, números da
+  Consultoria do Senado), o teto sem penduricalhos, a previdência dos militares e mais 10 %
+  dos benefícios tributários. Desde a tarde de 14/12/2026 (Caio: *"Poderia colocar mais
+  parâmetros e não números prontos? [...] Link com oq temos também no site sobre os gastos, e
+  não limite só os gastos discricionários"*), a proposta pode ter `ajuste`
+  (`AjusteDaProposta`: rótulo, faixa, passo, padrão e `zero`; o efeito é proporcional,
+  efeito×(valor−zero)/(padrão−zero), e fora do padrão é cálculo próprio) e `ver`, a peça do
+  site sobre aquele gasto (o teste confere que o id existe em `organizacao.PARTES`). O grupo
+  "Limitar gastos obrigatórios" (INSS, BPC, folha e pisos de saúde e educação, bases do PLOA
+  2027 no Raio-X da Câmara) usa `duracao="acumula"`: x % a menos a cada ano, somando.
+  No fim fica o "Resumo das suas escolhas" (Caio, 14/12/2026: *"mostra o resumo do que
+  acontece com as escolhas dele para ele print"*; *"Ordene do maior para o menor efeito [...]
+  só as top x"*): um cartão com o ano em que o déficit acaba, o primário de 2027 e do último
+  ano, a dívida, a linha no tempo e as `NO_RESUMO` (5) maiores escolhas pelo efeito em 2027,
+  o resto somado numa linha; o PNG/Copiar dele (`desenhoDoResumo`) desenha o mesmo no canvas.
+  Trajetória atual x com as escolhas (Caio, 14/12/2026: *"Mostre a estimativa da trajetória
+  atual x com as escolhas pra comparar"*): a "trajetória atual" é a partida escolhida, por padrão a
+  projeção da IFI (Governo Central até 2035); o cartão traz a tabela das duas e há um gráfico
+  da dívida. O Focus (`focus_primario`) é do setor público consolidado e só cobre uns 4 anos,
+  então entra só como linha de referência, nunca como partida; o Focus da DBGG vai no gráfico
+  da dívida.
 - **Juros pagos, acumulados e com que dinheiro** (Caio, 09/12/2026: *"eles acham que quase
   metade da receita vai pra pagamento de juros, mas quase tudo é rolado"*): "pagos" é juros
   **mais correção** do orçamento da dívida (`fontes/tesouro_execucao_divida.py`; a fronteira
@@ -347,7 +382,7 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   quanto de IBS e CBS vai numa compra, só com a lei lida (`leis.py`) e as contas oficiais da
   alíquota (`relatorios.py`), com a faixa entre o teto da lei e a soma das contas mais
   recentes; não compara com o imposto de hoje, porque não há número oficial por produto. Fora
-  os três simuladores e o da LDO (no Laboratório), cenário montado pela pessoa não entra sem o
+  os três simuladores, o da LDO e o do primário de 2027 (no Laboratório), cenário montado pela pessoa não entra sem o
   "sim" do Caio.
 - **Primário que estabiliza a dívida: sempre com a hipótese no nome** (Caio, 25/11/2026:
   *"Temos que achar um jeito de conciliar esses dois, ou as pessoas ficarão confusas"*,

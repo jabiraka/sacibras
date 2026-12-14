@@ -1419,6 +1419,17 @@ def montar(saida: Path) -> list[Item]:
             itens.append(
                 _item("Simule a dívida com as metas da LDO 2027", f"{local} · simulador", alvo)
             )
+            if dados["simulador_ldo"].get("equilibrio"):
+                itens.append(
+                    _item(
+                        "Equilibre o primário: em que ano o déficit acaba",
+                        f"{local} · simulador",
+                        alvo,
+                        extra="déficit propostas corte de gastos abono emendas salário mínimo "
+                        "benefícios tributários orçamento supersalários teto militares PEC "
+                        "26/2026 CSLL bancos big techs precatórios INSS",
+                    )
+                )
         if dados.get("simulador_reforma"):
             parte = next(
                 (

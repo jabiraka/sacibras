@@ -2758,6 +2758,183 @@ input.escolha[type="number"] {
   accent-color: var(--verde);
 }
 
+/* Equilibre o primário: as propostas por grupo, cada uma com o efeito e a conta, e a régua
+   do resultado com o zero, a partida, a meta, o piso e o primário que estabiliza a dívida. */
+.equilibrio-grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 12px 20px;
+  align-items: start;
+}
+
+.equilibrio-grupo {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.equilibrio-grupo legend {
+  padding: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--tinta-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.equilibrio-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.equilibrio-nome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 10px;
+  color: var(--tinta);
+}
+
+@media (max-width: 640px) {
+  .equilibrio-nome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.equilibrio-nome b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.equilibrio-nome b.melhora {
+  color: var(--verde);
+}
+
+.equilibrio-nome b.piora {
+  color: var(--vermelho);
+}
+
+.equilibrio-texto small {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--tinta-3);
+}
+
+.equilibrio-regua {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 6px;
+}
+
+.equilibrio-trilho {
+  position: relative;
+  height: 30px;
+  margin: 0 6px;
+  background: linear-gradient(var(--fio), var(--fio)) center / 100% 1px no-repeat;
+}
+
+.equilibrio-barra {
+  position: absolute;
+  top: 7px;
+  height: 16px;
+  border-radius: 2px;
+  transition: left 0.2s, width 0.2s;
+}
+
+.equilibrio-barra.positivo {
+  background: var(--verde);
+}
+
+.equilibrio-barra.negativo {
+  background: var(--vermelho);
+}
+
+.equilibrio-zero,
+.equilibrio-marco {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.equilibrio-zero {
+  border-left: 1.5px solid var(--eixo);
+}
+
+.equilibrio-marco {
+  border-left: 2px solid var(--tinta-2);
+}
+
+.equilibrio-marco.piso,
+.equilibrio-legenda .piso i {
+  border-left-style: dashed;
+  border-color: var(--tinta-3);
+}
+
+.equilibrio-marco.meta,
+.equilibrio-legenda .meta i {
+  border-color: var(--amarelo);
+}
+
+.equilibrio-marco.estabiliza,
+.equilibrio-legenda .estabiliza i {
+  border-color: var(--azul);
+}
+
+.equilibrio-partida {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--superficie);
+  box-shadow: inset 0 0 0 2px var(--tinta);
+}
+
+.equilibrio-eixo {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 6px;
+  font-size: 0.6875rem;
+  color: var(--tinta-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.equilibrio-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.75rem;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.equilibrio-legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.equilibrio-legenda i {
+  display: inline-block;
+  height: 12px;
+  border-left: 2px solid var(--tinta-2);
+}
+
+.equilibrio-legenda .partida i {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--tinta);
+}
+
 /* Os atalhos dos simuladores (voltar ao Focus; as alíquotas da reforma). */
 .cenarios {
   display: flex;
@@ -4495,4 +4672,239 @@ select.escolha option.escolha-tema {
   background: var(--azul-fundo, rgba(60, 120, 220, 0.12));
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+/* Equilibre o primário, ao longo do tempo (Caio, 14/12/2026). */
+.equilibrio-subtitulo {
+  margin: 28px 0 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fio);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.equilibrio-tempo {
+  margin-top: 8px;
+}
+
+/* Equilibre o primário: o botão de deslizar e o atalho para a peça do site, alinhados ao texto
+   da proposta (a caixa tem 17 px e o vão, 9 px). */
+.equilibrio-item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.equilibrio-ajuste {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin-left: 26px;
+}
+
+.equilibrio-ajuste output {
+  min-width: 10.5rem;
+  text-align: right;
+}
+
+.equilibrio-ajuste input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--verde);
+}
+
+.equilibrio-ver {
+  margin-left: 26px;
+  font-size: 0.75rem;
+  color: var(--tinta-2);
+}
+
+/* O resumo das escolhas, no fim do "Equilibre o primário": um cartão para print. */
+.equilibrio-resumo-cartao {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--fio);
+  border-top: 4px solid var(--verde);
+  border-radius: 10px;
+  background: var(--superficie);
+  max-width: 680px;
+}
+.equilibrio-resumo-chamada {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-titulo {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.equilibrio-resumo-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.equilibrio-resumo-numero {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--verde-claro);
+}
+.equilibrio-resumo-numero span,
+.equilibrio-resumo-numero small {
+  font-size: 0.75rem;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-numero b {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+.equilibrio-resumo-legenda {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-legenda span::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 3px solid var(--verde);
+}
+.equilibrio-resumo-legenda .sem::before {
+  border-top: 2px dashed var(--tinta-3);
+}
+.equilibrio-resumo-linha {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.equilibrio-resumo-linha .zero {
+  stroke: var(--eixo);
+  stroke-width: 1;
+}
+.equilibrio-resumo-linha .com {
+  fill: none;
+  stroke: var(--verde);
+  stroke-width: 3;
+}
+.equilibrio-resumo-linha .sem {
+  fill: none;
+  stroke: var(--tinta-3);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.equilibrio-resumo-linha .ponto {
+  fill: var(--verde);
+}
+.equilibrio-resumo-linha .eixo {
+  fill: var(--tinta-3);
+  font-size: 11px;
+}
+.equilibrio-resumo-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.equilibrio-resumo-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+.equilibrio-resumo-lista li.soma {
+  padding-top: 6px;
+  border-top: 1px solid var(--fio);
+  font-weight: 600;
+}
+.equilibrio-resumo-lista b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.equilibrio-resumo-lista b.melhora {
+  color: var(--verde);
+}
+.equilibrio-resumo-lista b.piora {
+  color: var(--vermelho);
+}
+.equilibrio-resumo-pe {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--tinta-3);
+}
+@media (max-width: 560px) {
+  .equilibrio-resumo-cartao {
+    padding: 14px;
+  }
+  .equilibrio-resumo-numeros {
+    grid-template-columns: 1fr;
+  }
+  .equilibrio-resumo-numero {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  .equilibrio-resumo-numero small {
+    grid-column: 1 / -1;
+  }
+  .equilibrio-resumo-linha .eixo {
+    font-size: 20px;
+  }
+}
+.equilibrio-resumo-marca {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.equilibrio-resumo-tabela th,
+.equilibrio-resumo-tabela td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fio);
+  text-align: right;
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+.equilibrio-resumo-tabela tbody th {
+  text-align: left;
+  padding-left: 0;
+}
+.equilibrio-resumo-tabela thead th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  vertical-align: bottom;
+}
+.equilibrio-resumo-tabela .com {
+  background: var(--verde-claro);
+  color: var(--tinta);
+  font-weight: 600;
+}
+.equilibrio-resumo-tabela tr:last-child th,
+.equilibrio-resumo-tabela tr:last-child td {
+  border-bottom: 0;
 }

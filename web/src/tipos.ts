@@ -208,6 +208,66 @@ export interface SimuladorLDO {
   cenarios: CenarioDaLDO[];
   fonte: string;
   nota: string;
+  /** O simulador das propostas para o primário do primeiro ano, na mesma parte. */
+  equilibrio?: EquilibrioDoPrimario | null;
+}
+
+/** Uma escolha do simulador do primário: o efeito no ano, em R$ bi (positivo melhora). */
+export interface PropostaDoPrimario {
+  id: string;
+  nome: string;
+  grupo: string;
+  efeito: number;
+  faixa: [number, number] | null;
+  /** Se vale também depois de 2030. */
+  permanente: boolean;
+  conta: string;
+  propria: boolean;
+  fonte: string;
+  /** Como o efeito anda no tempo, em poucas palavras ("todo ano", "só em 2027"). */
+  quando: string;
+  /** O efeito em cada ano de `EquilibrioDoPrimario.anos`, em % do PIB. */
+  serie: number[];
+  /** O botão de deslizar, quando a proposta tem margem para ajustar. */
+  ajuste?: AjusteDaProposta | null;
+  /** A peça do site sobre o mesmo gasto. */
+  ver?: Elo | null;
+}
+
+/** Efeito e série valem no `padrao` e mudam na proporção de (valor − zero) / (padrao − zero). */
+export interface AjusteDaProposta {
+  rotulo: string;
+  /** O valor ao lado do nome, com "{v}" no lugar do número. */
+  formato: string;
+  minimo: number;
+  maximo: number;
+  passo: number;
+  padrao: number;
+  zero: number;
+}
+
+/** Equilibre o primário (Caio, 13/12/2026): ponto de partida, propostas e as duas réguas. */
+export interface EquilibrioDoPrimario {
+  ano: number;
+  /** PIB nominal do ano no projeto do orçamento (R$ bi). */
+  pib: number;
+  /** O primário sem as propostas: em R$ bi no primeiro ano e, ano a ano, em % do PIB. */
+  partidas: { rotulo: string; valor: number; trajetoria: number[] }[];
+  /** O que a meta deixa descontar (R$ bi). */
+  desconto_meta: number;
+  meta: number;
+  meta_piso: number;
+  /** O primário que para a dívida no ano (% do PIB, do governo). */
+  estabiliza: number;
+  propostas: PropostaDoPrimario[];
+  /** Os anos do gráfico ao longo do tempo (o primeiro é `ano`). */
+  anos: number[];
+  /** O primário que para a dívida em cada ano, pelo anexo de metas do governo (% do PIB). */
+  requerido: number[];
+  /** A mediana do Focus para o primário do setor público consolidado, onde existe. */
+  focus_primario?: (number | null)[];
+  fonte: string;
+  nota: string;
 }
 
 /** Um tipo de compra na reforma do consumo: quanto da alíquota cheia paga e quanto volta. */

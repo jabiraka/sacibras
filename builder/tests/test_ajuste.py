@@ -1,5 +1,6 @@
 """As contas de pressão e de ajuste fiscal do Laboratório, sem rede."""
 
+import itertools
 import math
 from datetime import date, timedelta
 
@@ -211,3 +212,135 @@ def test_o_primario_requerido_do_governo_e_o_primario_mais_a_alta_da_divida() ->
         refeito = proj[a].primario + proj[a].divida - proj[a - 1].divida
         # 2027 é o ano em que o gráfico e a tabela do anexo não batem (2,2 contra 2,4)
         assert abs(refeito - grafico) < (0.25 if a == 2027 else 0.11)
+
+
+def test_o_equilibrio_de_2027_parte_do_projeto_e_soma_a_meta_com_o_desconto() -> None:
+    from sacibras import relatorios
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    eq = equilibrio_2027()
+    assert eq.ano == 2027
+    assert eq.partidas[0].valor == relatorios.PLOA_2027_PRIMARIO_BI
+    # o resultado com os descontos que o projeto apresenta é o efetivo mais o desconto
+    assert abs(eq.partidas[0].valor + eq.desconto_meta - relatorios.PLOA_2027_PARA_META_BI) < 0.05
+    assert eq.meta == pytest.approx(73.2)
+    assert eq.meta_piso == pytest.approx(36.6)
+    # meta de 0,50 % do PIB, no PIB do projeto
+    assert abs(eq.meta / eq.pib * 100 - 0.5) < 0.01
+    ids = [p.id for p in eq.propostas]
+    assert len(ids) == len(set(ids))
+    for p in eq.propostas:
+        assert p.nome and p.conta and p.fonte and p.efeito != 0
+        if p.faixa:
+            assert p.faixa[0] <= p.efeito <= p.faixa[1]
+    # o mínimo só com a inflação: R$ 1.700 em vez de R$ 1.741, R$ 413,2 mi por real
+    minimo = next(p for p in eq.propostas if p.id == "minimo-inpc")
+    assert minimo.efeito == pytest.approx(16.9)
+    assert minimo.propria
+
+
+def test_o_equilibrio_anda_no_tempo_ate_2035() -> None:
+    from sacibras import relatorios
+    from sacibras.secoes.laboratorio_ajuste import _pib_nominal, equilibrio_2027
+
+    eq = equilibrio_2027()
+    assert eq.anos[0] == eq.ano and eq.anos[-1] == 2035
+    assert len(eq.requerido) == len(eq.anos)
+    governo, ifi = eq.partidas
+    assert len(governo.trajetoria) == len(ifi.trajetoria) == len(eq.anos)
+    # 2027 é o valor em R$ bi de cada partida; depois, o anexo de metas e a Tabela 17 da IFI
+    assert governo.trajetoria[0] == pytest.approx(governo.valor / eq.pib * 100, abs=0.001)
+    assert ifi.trajetoria[0] == pytest.approx(ifi.valor / eq.pib * 100, abs=0.001)
+    assert governo.trajetoria[-1] == relatorios.PLDO_2027[2035].primario
+    assert ifi.trajetoria[-1] == relatorios.IFI_PRIMARIO_CENARIO_BASE[2035]
+    pib = _pib_nominal()
+    por_id = {p.id: p for p in eq.propostas}
+    for p in eq.propostas:
+        assert len(p.serie) == len(eq.anos) and p.quando
+        assert p.serie[0] == pytest.approx(p.efeito / eq.pib * 100, abs=0.001)
+    # só em 2027: nada depois
+    assert all(v == 0 for v in por_id["compensacoes"].serie[1:])
+    # até 2030: nada de 2031 em diante
+    comprev = por_id["comprev"].serie
+    assert comprev[3] > 0 and all(v == 0 for v in comprev[4:])
+    # com a soma até 2030 do governo, os quatro anos voltam à soma (em R$ bi)
+    emendas = por_id["emendas-30"]
+    soma = sum(v / 100 * pib[a] for a, v in zip(eq.anos[:4], emendas.serie[:4], strict=True))
+    assert soma == pytest.approx(74.2, abs=0.2)
+    # o mínimo só com a inflação: cada ano sem ganho real soma ao anterior
+    minimo = por_id["minimo-inpc"].serie
+    assert all(b > a for a, b in itertools.pairwise(minimo))
+    assert minimo[1] == pytest.approx(minimo[0] * (2.4 + 2.3) / 2.4, abs=0.002)
+
+
+def test_as_propostas_ajustaveis_e_os_limites_das_obrigatorias() -> None:
+    from sacibras import relatorios
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    eq = equilibrio_2027()
+    por_id = {p.id: p for p in eq.propostas}
+    # Caio, 14/12/2026: reajuste do Bolsa Família para baixo e corte maior no fundo eleitoral
+    for id in ("bolsa-familia", "fundos-partidos", "emendas-30", "minimo-inpc", "servidores"):
+        a = por_id[id].ajuste
+        assert a is not None
+        assert a.minimo <= a.padrao <= a.maximo and a.minimo <= a.zero <= a.maximo
+        assert a.padrao != a.zero and "{v}" in a.formato
+        # o botão anda em passos que caem no valor de quem estimou
+        assert (a.padrao - a.minimo) / a.passo == pytest.approx(
+            round((a.padrao - a.minimo) / a.passo)
+        )
+    assert por_id["bolsa-familia"].ajuste.minimo < 0  # type: ignore[union-attr]
+    assert por_id["fundos-partidos"].ajuste.maximo == 100  # type: ignore[union-attr]
+    # os limites das obrigatórias: 1 % da base em 2027, somando a cada ano
+    inss = por_id["inss-limite"]
+    assert inss.grupo == relatorios.OBRIGATORIAS and inss.propria
+    assert inss.efeito == pytest.approx(relatorios.PLOA_2027_RGPS_BI / 100, abs=0.05)
+    assert inss.serie[3] == pytest.approx(4 * inss.serie[0], abs=0.003)
+    assert "1.218,7" in inss.conta
+
+
+def test_cada_proposta_aponta_uma_peca_que_o_site_tem() -> None:
+    from sacibras import organizacao
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    eq = equilibrio_2027()
+    com_elo = [p for p in eq.propostas if p.ver]
+    assert len(com_elo) >= 15
+    for p in com_elo:
+        assert p.ver is not None
+        assunto, peca = p.ver.endereco.removeprefix("#").split("/")
+        campo = {"g-": "graficos", "t-": "tabelas"}[peca[:2]]
+        juntos = "juntos" if campo == "graficos" else "tabelas_juntas"
+        ids = {
+            i
+            for parte in organizacao.PARTES[assunto]
+            for i in [
+                *getattr(parte, campo),
+                *(x for v in getattr(parte, juntos).values() for x in v),
+            ]
+        }
+        assert peca[2:] in ids, p.ver.endereco
+
+
+def test_o_simulador_da_ldo_leva_o_equilibrio() -> None:
+    from sacibras.secoes.laboratorio_ajuste import _simulador_da_ldo
+
+    partida, governo, divida = _governo()
+    sobra = ajuste.sobras(partida, governo, divida)
+    sim = _simulador_da_ldo(
+        partida, governo, governo, sobra, {2035: 103.0}, {2025: 78.6}, (0.1, 0.6, 1.2), "fonte"
+    )
+    assert sim.equilibrio is not None
+    assert sim.equilibrio.propostas
+
+
+def test_o_focus_do_primario_vai_como_referencia_nos_anos_que_ele_tem() -> None:
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    sem = equilibrio_2027()
+    assert sem.focus_primario == []
+    eq = equilibrio_2027({2026: -0.5, 2027: -0.6, 2028: -0.4, 2029: -0.2}, "Banco Central, Focus")
+    assert eq.focus_primario[:3] == [-0.6, -0.4, -0.2]
+    assert all(v is None for v in eq.focus_primario[3:])
+    assert len(eq.focus_primario) == len(eq.anos)
+    assert "Focus" in eq.fonte

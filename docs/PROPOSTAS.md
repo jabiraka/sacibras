@@ -285,6 +285,45 @@ Entraram o projeto da LDO 2027 e a conta nossa da dívida por cenário (ver o
   hipótese para depois de 2030.
 - **A mesma peça a cada PLDO** (abril) e a cada LDO sancionada: hoje os nomes dizem 2027.
 
+## Equilibre o primário ao longo do tempo, o que ficou de fora (14/12/2026)
+
+Entrou o gráfico de 2027 a 2035 e a 2ª etapa do pacote (ver o [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md)). Ficou:
+
+- **IR maior sobre JCP**: a nota 009/2026 do Cetad (Receita) estima R$ 5,98 bi em 2027 com
+  mais 2,5 pontos no IRRF; não entrou porque é uma nota de cenário, não proposta em debate.
+- **Imposto sobre grandes fortunas**: sem estimativa oficial recente.
+- **Limites nos gastos obrigatórios** (tarde de 14/12): INSS, BPC, folha e pisos são cálculo
+  próprio, sem estimativa oficial; somam sem interação com o salário mínimo, a revisão do
+  INSS e o reajuste dos servidores, que cortam a mesma despesa; os pisos só economizam se o
+  gasto acompanhar o piso; e não dizem que mudança de lei ou da Constituição faria o corte.
+- **Os controles deslizantes** levam o efeito em linha reta a partir do valor de partida; um
+  corte de 100 % das emendas ou do abono não conta o que volta por outro lado.
+- **Penduricalhos em todos os níveis**: a decisão do STF de 25/03/2026 (limite de 35 % do
+  teto) e os R$ 20 bi pagos acima do teto (República.org) somam estados e municípios; o
+  simulador é do Governo Central, por isso só os R$ 2 a 3 bi da União.
+- **O espaço do PLP 114** (a IFI fala em uns R$ 10 bi): falta o número por ano.
+- **Interação entre as propostas** e o efeito do primário maior sobre os juros: a dívida usa
+  os juros e o crescimento do projeto da LDO.
+- **A conferir**: o IOF dos títulos isentos (R$ 4 bi, só a imprensa, SBT News de 07/12) e os
+  supersalários (R$ 3 bi, fala do ministro); a IFI deve estimar a 2ª etapa no RAF de
+  dezembro, e aí trocar os números do governo pelos dela.
+
+## Equilibre o primário de 2027, o que ficou de fora (13/12/2026)
+
+Entrou o simulador com 15 propostas (ver o [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md)). Ficou:
+
+- **Piso da saúde e da educação pela inflação**: falta um número oficial do piso de 2026 e do
+  efeito; a IFI só cita a ideia.
+- **Imposto maior sobre JCP, LCI/LCA e bets**: sem estimativa regular para 2027 (as de 2025
+  eram da MP 1.303, que caducou).
+- **Supersalários**: as estimativas variam muito e nenhuma sai com regularidade.
+- **Contingenciamento**: é o mecanismo que já existe, não uma proposta; a peça poderia mostrar
+  quanto teria de ser bloqueado para cumprir o piso.
+- **Interação entre as propostas** (o mínimo menor também baixa o abono e o BPC) e **grupos
+  que se excluem** (cortar 20 % dos benefícios contém o corte de 10 % do pacote).
+- **Os números que só a imprensa leu**: o custo de R$ 413,2 mi por real do mínimo e a reserva
+  de R$ 9,1 bi para os servidores; reler no Anexo V do PLOA e na PLDO (`leituras.py`).
+
 ## Estatais por dentro (sessão de 25/11/2026)
 
 A ficha de cada estatal saiu só com o Anexo I da Sest (anual, 2021 a 2025). Para ir além:
