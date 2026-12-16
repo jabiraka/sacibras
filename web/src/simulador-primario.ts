@@ -29,7 +29,7 @@
 // imposto" ou "menos gasto" e mostra um placar fixo com o ano em que o déficit acaba.
 
 import { numero, sinal } from "./formato";
-import { botoesDaImagem, montarGrafico, type Desenho, type Figura } from "./grafico";
+import { botoesDaImagem, linhasDoTexto, montarGrafico, tema, type Desenho, type Figura } from "./grafico";
 import { fonteComEnderecos } from "./fontes";
 import { el } from "./pecas";
 import { anoEmQueCai, ate, trajetoriaDaLDO } from "./simulador-ldo";
@@ -1018,8 +1018,8 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const explicaResumo = el(
     "p",
     "equilibrio-explica",
-    "Um cartão com o que as suas escolhas fazem. Baixe a imagem ou copie para mandar a quem " +
-      "quiser.",
+    "Um cartão com o que as suas escolhas fazem. Compartilhe a imagem e o link para outras " +
+      "pessoas fazerem o plano delas, ou baixe a imagem em pé, no formato do celular.",
   );
   const telaResumo = el("div", "equilibrio-resumo");
   let resumo: Resumo | null = null;
@@ -1161,6 +1161,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const peResumo = el("footer", "grafico-pe equilibrio-resumo-acoes");
   const acoesResumo = el("span", "acoes");
   acoesResumo.append(
+    ...botoesDeCompartilhar(() => (resumo ? { eq, r: resumo } : null)),
     ...botoesDaImagem((): Figura | null =>
       resumo
         ? {
@@ -1180,7 +1181,10 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
         : null,
     ),
   );
-  peResumo.append(el("span", "fonte", "Baixe ou copie a imagem para compartilhar"), acoesResumo);
+  peResumo.append(
+    el("span", "fonte", "Mande a imagem e o link do simulador, ou baixe a imagem"),
+    acoesResumo,
+  );
 
   painel.append(
     titulo1,
@@ -1213,4 +1217,337 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     telaResumo,
     peResumo,
   ];
+}
+
+// Caio, 16/12/2026: "Imagem de celular, se tiver um botão lá pra compartilhar o resumo das
+// escolhas melhor ainda". O resumo também sai em pé, no formato da tela do celular (1080 × 1920),
+// com o convite e o endereço do simulador, e o botão "Compartilhar" manda a imagem e o link pelo
+// menu do próprio celular; onde o navegador não sabe compartilhar, ele copia o link.
+
+/** A largura e a altura da imagem em pé, antes de dobrar (1080 × 1920 no arquivo). */
+const CELULAR = { w: 540, h: 960 };
+
+/** O endereço do simulador, para o link que vai junto. */
+function enderecoDoSimulador(): string {
+  return `${location.origin}${location.pathname}#laboratorio/equilibrio`;
+}
+
+/** O resumo em pé, para o celular: o título grande, os dois números que mais contam, a linha
+ *  do primário, as principais escolhas e o convite com o endereço. */
+async function pngDoResumoCelular(eq: EquilibrioDoPrimario, r: Resumo): Promise<Blob | null> {
+  const t = tema();
+  const css = getComputedStyle(document.documentElement);
+  const v = (nome: string, reserva: string): string => css.getPropertyValue(nome).trim() || reserva;
+  const familia = getComputedStyle(document.body).fontFamily;
+  const fonte = (peso: number, px: number): string => `${peso} ${px}px ${familia}`;
+  const { w } = CELULAR;
+  const m = 40;
+  const util = w - 2 * m;
+  const ultimo = r.anos[r.anos.length - 1] ?? 2035;
+  const u = r.anos.length - 1;
+  const p = (x: number | undefined): string => `${sinal(x ?? 0, 2)} %`;
+
+  const medidor = document.createElement("canvas").getContext("2d");
+  if (!medidor) return null;
+  medidor.font = fonte(700, 36);
+  const titulo = linhasDoTexto(medidor, r.titulo, util);
+  const linhas = linhasDoResumo(r);
+  medidor.font = fonte(400, 15);
+  const itens = linhas.map((l) => ({ ...l, texto: linhasDoTexto(medidor, l.nome, util - 104).slice(0, 3) }));
+  medidor.font = fonte(400, 11.5);
+  const notaTexto =
+    `Partida: ${r.partida}. Governo Central, % do PIB. Efeitos somados sem interação` +
+    (r.marcadas.some((x) => x.propria) ? "; * cálculo próprio" : "") +
+    ". Fontes de cada proposta no simulador.";
+  const nota = linhasDoTexto(medidor, notaTexto, util);
+
+  const altTitulo = titulo.length * 42;
+  const altNumeros = 108;
+  const altLinha = 144;
+  const altLista = itens.length ? 28 + itens.reduce((s, l) => s + l.texto.length * 20 + 10, 0) : 24;
+  const altConvite = 104;
+  const altNota = nota.length * 16;
+  const conteudo =
+    6 + 34 + 46 + 22 + altTitulo + 8 + 20 + 22 + altNumeros + 20 + altLinha + 18 + altLista + 18 + altNota + 16 + altConvite + m;
+  const h = Math.max(CELULAR.h, Math.ceil(conteudo));
+  // Sobra espaço numa lista curta: ele vai para entre os blocos, e o convite fica no pé.
+  const folga = Math.max(0, (h - conteudo) / 4);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w * 2;
+  canvas.height = h * 2;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.scale(2, 2);
+  ctx.fillStyle = t.superficie || "#fdfcf7";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = t.verde || "#00853a";
+  ctx.fillRect(0, 0, w, 6);
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+
+  // A marca no topo.
+  let y = 6 + 34;
+  const marca = (x: number, yy: number, lado: number): void => {
+    ctx.fillStyle = "#ffd400";
+    ctx.beginPath();
+    ctx.moveTo(x + lado / 2, yy);
+    ctx.lineTo(x + lado, yy + lado / 2);
+    ctx.lineTo(x + lado / 2, yy + lado);
+    ctx.lineTo(x, yy + lado / 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#0b2a6f";
+    ctx.beginPath();
+    ctx.arc(x + lado / 2, yy + lado / 2, lado / 4, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  marca(m, y - 2, 20);
+  ctx.fillStyle = t.tinta;
+  ctx.font = fonte(600, 16);
+  ctx.fillText("sacibras", m + 28, y);
+  const larguraNome = ctx.measureText("sacibras").width;
+  ctx.fillStyle = t.tinta2;
+  ctx.font = fonte(400, 16);
+  ctx.fillText("· Equilibre o primário", m + 34 + larguraNome, y);
+  y += 46;
+
+  ctx.fillStyle = t.verde;
+  ctx.font = fonte(600, 13);
+  ctx.fillText("MEU PLANO PARA O PRIMÁRIO", m, y);
+  y += 22;
+  ctx.fillStyle = t.tinta;
+  ctx.font = fonte(700, 36);
+  for (const l of titulo) {
+    ctx.fillText(l, m, y);
+    y += 42;
+  }
+  y += 8;
+  ctx.fillStyle = t.tinta2;
+  ctx.font = fonte(400, 15);
+  ctx.fillText(`Governo Central, de ${eq.ano} a ${ultimo}, com as minhas escolhas`, m, y);
+  y += 20 + 22 + folga;
+
+  // Os dois números: a dívida no fim e o primário no começo, contra a trajetória atual.
+  const gap = 14;
+  const larg = (util - gap) / 2;
+  const numeros: [string, string, string][] = [
+    [`Dívida bruta em ${ultimo}, % do PIB`, `${numero(r.divida, 1)} %`, `${numero(r.dividaSem, 1)} % sem as escolhas`],
+    [`Primário em ${eq.ano}, % do PIB`, p(r.com[0]), `${p(r.sem[0])} sem as escolhas`],
+  ];
+  numeros.forEach(([rotulo, valor, sem], i) => {
+    const x = m + i * (larg + gap);
+    ctx.fillStyle = t.verdeClaro || v("--verde-claro", "#e3f0e6");
+    ctx.beginPath();
+    ctx.roundRect(x, y, larg, altNumeros, 12);
+    ctx.fill();
+    ctx.fillStyle = t.tinta2;
+    ctx.font = fonte(500, 13);
+    ctx.fillText(rotulo, x + 16, y + 14);
+    ctx.fillStyle = t.tinta;
+    ctx.font = fonte(700, 34);
+    ctx.fillText(valor, x + 16, y + 36);
+    ctx.fillStyle = t.tinta2;
+    ctx.font = fonte(400, 13);
+    ctx.fillText(sem, x + 16, y + 80);
+  });
+  y += altNumeros + 20 + folga;
+
+  // A linha do primário, com e sem as escolhas.
+  ctx.font = fonte(400, 13);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = t.verde;
+  ctx.beginPath();
+  ctx.moveTo(m, y + 8);
+  ctx.lineTo(m + 18, y + 8);
+  ctx.stroke();
+  ctx.fillStyle = t.tinta2;
+  ctx.fillText("Com as escolhas", m + 24, y);
+  const xs = m + 24 + ctx.measureText("Com as escolhas").width + 18;
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = t.tinta3;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(xs, y + 8);
+  ctx.lineTo(xs + 18, y + 8);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillText(`Trajetória atual (${r.atual})`, xs + 24, y);
+  const topo = y + 26;
+  const todos = [...r.com, ...r.sem, 0];
+  const min = Math.min(...todos);
+  const max = Math.max(...todos);
+  const folgaY = (max - min || 1) * 0.12;
+  const e = 38;
+  const alto = altLinha - 26 - 26;
+  const yDe = (x: number): number => topo + ((max + folgaY - x) / (max - min + 2 * folgaY)) * alto;
+  const xDe = (i: number): number => m + e + (i / Math.max(1, u)) * (util - e - 8);
+  ctx.strokeStyle = t.eixo || t.tinta3;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(m + e, yDe(0));
+  ctx.lineTo(m + util - 8, yDe(0));
+  ctx.stroke();
+  ctx.fillStyle = t.tinta3;
+  ctx.font = fonte(400, 12);
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillText("0 %", m + e - 6, yDe(0));
+  const tracar = (s: number[], cor: string, largura: number, tracejado: boolean): void => {
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = largura;
+    ctx.setLineDash(tracejado ? [6, 5] : []);
+    ctx.beginPath();
+    s.forEach((x, i) => (i ? ctx.lineTo(xDe(i), yDe(x)) : ctx.moveTo(xDe(i), yDe(x))));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  tracar(r.sem, t.tinta3, 2, true);
+  tracar(r.com, t.verde, 3.5, false);
+  ctx.fillStyle = t.verde;
+  ctx.beginPath();
+  ctx.arc(xDe(u), yDe(r.com[u] ?? 0), 5, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = t.tinta3;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  r.anos.forEach((a, i) => {
+    if (i !== 0 && i !== u && i % 2) return;
+    ctx.fillText(String(a), xDe(i), topo + alto + 10);
+  });
+  ctx.textAlign = "left";
+  y += altLinha + 18 + folga;
+
+  // As principais escolhas.
+  ctx.fillStyle = t.tinta2;
+  ctx.font = fonte(500, 14);
+  if (!itens.length) {
+    ctx.fillText("Nenhuma proposta escolhida ainda.", m, y);
+  } else {
+    ctx.fillText(`As principais escolhas, pelo efeito em ${eq.ano}`, m, y);
+    y += 28;
+    for (const l of itens) {
+      if (l.forte) {
+        ctx.strokeStyle = t.fio;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(m, y - 6);
+        ctx.lineTo(m + util, y - 6);
+        ctx.stroke();
+      }
+      ctx.fillStyle = t.tinta;
+      ctx.font = fonte(l.forte ? 600 : 400, 15);
+      l.texto.forEach((linha, i) => ctx.fillText(linha, m, y + i * 20));
+      ctx.textAlign = "right";
+      ctx.fillStyle = l.efeito < -0.005 ? v("--vermelho", "#b42318") : t.verde;
+      ctx.font = fonte(700, 15);
+      ctx.fillText(biSinal(l.efeito), m + util, y);
+      ctx.textAlign = "left";
+      y += l.texto.length * 20 + 10;
+    }
+  }
+
+  // A nota e, no pé, o convite com o endereço.
+  const yConvite = h - m - altConvite;
+  let yn = yConvite - 16 - altNota;
+  ctx.fillStyle = t.tinta3;
+  ctx.font = fonte(400, 11.5);
+  for (const l of nota) {
+    ctx.fillText(l, m, yn);
+    yn += 16;
+  }
+  ctx.fillStyle = t.verde;
+  ctx.beginPath();
+  ctx.roundRect(m, yConvite, util, altConvite, 14);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = fonte(700, 21);
+  ctx.fillText("Faça o seu plano no simulador", m + 20, yConvite + 18);
+  ctx.font = fonte(600, 17);
+  ctx.fillText(__ENDERECO__, m + 20, yConvite + 48);
+  ctx.globalAlpha = 0.85;
+  ctx.font = fonte(400, 14);
+  ctx.fillText("Laboratório › Equilibre o primário", m + 20, yConvite + 74);
+  ctx.globalAlpha = 1;
+
+  return new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/png"));
+}
+
+/** "Compartilhar" (a imagem em pé e o link, pelo menu do celular, ou o link copiado onde o
+ *  navegador não compartilha) e "Imagem para celular" (a mesma imagem, baixada). A imagem
+ *  começa a sair no toque, para o menu abrir ainda dentro dele (o Safari exige). */
+function botoesDeCompartilhar(
+  obter: () => { eq: EquilibrioDoPrimario; r: Resumo } | null,
+): HTMLButtonElement[] {
+  let feita: { r: Resumo; blob: Promise<Blob | null> } | null = null;
+  const imagem = (): Promise<Blob | null> | null => {
+    const o = obter();
+    if (!o) return null;
+    if (feita?.r !== o.r) feita = { r: o.r, blob: pngDoResumoCelular(o.eq, o.r) };
+    return feita.blob;
+  };
+  const sabeCompartilhar = typeof navigator.share === "function";
+  const compartilhar = el("button", "principal", sabeCompartilhar ? "Compartilhar" : "Copiar link");
+  compartilhar.type = "button";
+  compartilhar.title = sabeCompartilhar
+    ? "Mandar a imagem das suas escolhas e o link do simulador"
+    : "Copiar o link do simulador, com uma frase sobre as suas escolhas";
+  let volta = 0;
+  const avisar = (texto: string): void => {
+    compartilhar.textContent = texto;
+    window.clearTimeout(volta);
+    volta = window.setTimeout(
+      () => (compartilhar.textContent = sabeCompartilhar ? "Compartilhar" : "Copiar link"),
+      2000,
+    );
+  };
+  compartilhar.addEventListener("pointerdown", () => void imagem());
+  compartilhar.addEventListener("click", () => {
+    const o = obter();
+    if (!o) return;
+    const url = enderecoDoSimulador();
+    const frase = `${o.r.titulo} com as minhas escolhas. Faça o seu plano no simulador do sacibras:`;
+    const copiarLink = (): void => {
+      if (!navigator.clipboard?.writeText) {
+        avisar("Não deu: copie o endereço");
+        return;
+      }
+      navigator.clipboard
+        .writeText(`${frase} ${url}`)
+        .then(() => avisar("Link copiado ✓"))
+        .catch(() => avisar("Não deu: copie o endereço"));
+    };
+    if (!sabeCompartilhar) {
+      copiarLink();
+      return;
+    }
+    const titulo = "Meu plano para o primário";
+    void (imagem() ?? Promise.resolve(null))
+      .then((blob) => {
+        const arquivo = blob ? new File([blob], "meu-plano-do-primario.png", { type: "image/png" }) : null;
+        // Com arquivo, alguns apps largam o `url`: o endereço vai também no texto.
+        if (arquivo && navigator.canShare?.({ files: [arquivo] })) {
+          return navigator.share({ title: titulo, text: `${frase} ${url}`, files: [arquivo] });
+        }
+        return navigator.share({ title: titulo, text: frase, url });
+      })
+      .catch((erro: unknown) => {
+        if (erro instanceof DOMException && erro.name === "AbortError") return;
+        copiarLink();
+      });
+  });
+  const baixar = el("button", "", "Imagem para celular");
+  baixar.type = "button";
+  baixar.title = "Baixar o resumo em pé, no formato da tela do celular";
+  baixar.addEventListener("click", () => {
+    void imagem()?.then((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "meu-plano-do-primario-celular.png";
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  });
+  return [compartilhar, baixar];
 }
