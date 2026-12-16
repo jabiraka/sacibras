@@ -4716,9 +4716,268 @@ select.escolha option.escolha-tema {
 }
 
 .equilibrio-ver {
-  margin-left: 26px;
   font-size: 0.75rem;
   color: var(--tinta-2);
+}
+
+/* Equilibre o primário na página dele (Caio, 16/12/2026: "Deixe uma sessão separada só para o
+   simulador, e deixe mais intuitivo os textos"): a explicação de entrada, os passos, as
+   propostas em cartões com o que cada uma é, o filtro e o placar preso embaixo da tela. */
+.equilibrio-pagina,
+.equilibrio-pagina .equilibrio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.equilibrio-pagina .equilibrio-grupos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 18px 20px;
+}
+
+.equilibrio-pagina .equilibrio-grupo {
+  align-content: start;
+}
+
+.equilibrio-intro {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--verde);
+  border-radius: 14px;
+  background: var(--verde-claro);
+  max-width: 72ch;
+}
+
+.equilibrio-intro p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--tinta-2);
+}
+
+.equilibrio-intro b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.equilibrio-passo {
+  margin: 22px 0 2px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--tinta);
+  scroll-margin-top: 90px;
+}
+
+.equilibrio .equilibrio-passo:first-child {
+  margin-top: 0;
+}
+
+.equilibrio-explica {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+
+.equilibrio-barra-de-escolha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 4px 0 6px;
+}
+
+.equilibrio-barra-de-escolha .cenarios {
+  margin: 0;
+}
+
+.equilibrio-filtro {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  background: var(--vidro-sutil);
+}
+
+.equilibrio-filtro .botao {
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.875rem;
+}
+
+.equilibrio-filtro .botao[aria-pressed="true"] {
+  border-color: var(--borda-forte);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.equilibrio-grupo-explica {
+  margin: -2px 0 2px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+.equilibrio-item {
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: var(--vidro-sutil);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.equilibrio-item:has(> .equilibrio-proposta input:checked) {
+  border-color: var(--verde);
+  background: var(--verde-claro);
+}
+
+.equilibrio-item[hidden],
+.equilibrio-grupo[hidden] {
+  display: none;
+}
+
+.equilibrio-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 2px;
+}
+
+.equilibrio-etiquetas .etiqueta {
+  padding: 1px 8px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+
+.equilibrio-etiquetas .etiqueta.receita {
+  border-color: var(--azul);
+  color: var(--azul);
+}
+
+.equilibrio-etiquetas .etiqueta.gasto {
+  border-color: var(--verde);
+  color: var(--verde);
+}
+
+.equilibrio-fatia {
+  font-size: 0.6875rem;
+  color: var(--tinta-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.equilibrio-o-que-e {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+.equilibrio-origem {
+  margin-left: 26px;
+  font-size: 0.75rem;
+  color: var(--tinta-3);
+}
+
+.equilibrio-origem summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.equilibrio-origem p {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+.equilibrio-origem .equilibrio-ver {
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.equilibrio-placar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto)) 1fr;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 16px;
+  background: var(--vidro-forte);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px var(--sombra-pop-2);
+}
+
+.equilibrio-placar-item {
+  display: grid;
+  gap: 0;
+}
+
+.equilibrio-placar-item small {
+  font-size: 0.6875rem;
+  color: var(--tinta-3);
+}
+
+.equilibrio-placar-item b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+
+.equilibrio-placar-item b.melhora {
+  color: var(--verde);
+}
+
+.equilibrio-placar-ir {
+  justify-self: end;
+  font-size: 0.8125rem;
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .equilibrio-placar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 10px;
+    padding: 8px 12px;
+  }
+
+  .equilibrio-placar-item b {
+    font-size: 0.8125rem;
+  }
+
+  .equilibrio-placar-ir {
+    display: none;
+  }
+
+  .equilibrio-barra-de-escolha {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .equilibrio-filtro {
+    justify-content: space-between;
+  }
+
+  .equilibrio-filtro .botao {
+    flex: 1;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
 }
 
 /* O resumo das escolhas, no fim do "Equilibre o primário": um cartão para print. */

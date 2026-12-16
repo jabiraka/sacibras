@@ -25,6 +25,7 @@ from sacibras.schema import (
     Elo,
     EquilibrioDoPrimario,
     Grafico,
+    GrupoDoPrimario,
     Intervalo,
     LinhaTabela,
     PartidaDoPrimario,
@@ -1181,9 +1182,23 @@ def equilibrio_2027(
         pib=r.PLOA_2027_PIB_BI,
         partidas=[
             PartidaDoPrimario(
-                rotulo="Projeto do governo", valor=r.PLOA_2027_PRIMARIO_BI, trajetoria=governo
+                rotulo="Projeto do governo",
+                valor=r.PLOA_2027_PRIMARIO_BI,
+                trajetoria=governo,
+                explica=(
+                    "O primário que o governo escreveu no projeto do orçamento de 2027 e, depois, "
+                    "nas metas do projeto da LDO. Já supõe que o ajuste prometido acontece."
+                ),
             ),
-            PartidaDoPrimario(rotulo="IFI", valor=r.IFI_2027_PRIMARIO_BI, trajetoria=ifi),
+            PartidaDoPrimario(
+                rotulo="IFI",
+                valor=r.IFI_2027_PRIMARIO_BI,
+                trajetoria=ifi,
+                explica=(
+                    "A projeção da IFI, a Instituição Fiscal Independente do Senado, para as "
+                    "contas como estão hoje: é a nossa trajetória atual."
+                ),
+            ),
         ],
         desconto_meta=round(r.PLOA_2027_PARA_META_BI - r.PLOA_2027_PRIMARIO_BI, 1),
         meta=round(r.PLDO_2027_META_BI, 1),
@@ -1204,8 +1219,14 @@ def equilibrio_2027(
                 serie=serie_da_proposta(p),
                 ajuste=_ajuste(p.ajuste),
                 ver=Elo(titulo=p.ver[0], endereco=p.ver[1]) if p.ver else None,
+                explica=p.explica,
+                lado=p.lado,
             )
             for p in r.PROPOSTAS_2027
+        ],
+        grupos=[
+            GrupoDoPrimario(nome=g, explica=r.GRUPOS_DO_PRIMARIO[g])
+            for g in dict.fromkeys(p.grupo for p in r.PROPOSTAS_2027)
         ],
         anos=ANOS_DO_EQUILIBRIO,
         requerido=[r.PLDO_2027_REQUERIDO[a] for a in ANOS_DO_EQUILIBRIO],

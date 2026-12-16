@@ -353,6 +353,17 @@ class PropostaDoPrimario(Modelo):
     ajuste: AjusteDaProposta | None = None
     ver: Elo | None = None
     """A peça do site sobre o mesmo gasto."""
+    explica: str = ""
+    """O que a proposta é, em palavras simples."""
+    lado: Literal["receita", "gasto"] = "gasto"
+    """Se melhora o primário com mais imposto ("receita") ou com menos gasto ("gasto")."""
+
+
+class GrupoDoPrimario(Modelo):
+    """Um grupo de propostas do simulador do primário e o que ele é, em palavras simples."""
+
+    nome: str
+    explica: str
 
 
 class PartidaDoPrimario(Modelo):
@@ -363,6 +374,8 @@ class PartidaDoPrimario(Modelo):
     """R$ bi."""
     trajetoria: list[float] = []
     """O primário sem as propostas em cada ano de `EquilibrioDoPrimario.anos` (% do PIB)."""
+    explica: str = ""
+    """De onde vem a partida, em palavras simples."""
 
 
 class EquilibrioDoPrimario(Modelo):
@@ -382,6 +395,8 @@ class EquilibrioDoPrimario(Modelo):
     estabiliza: float
     """O primário que para a dívida no ano (% do PIB, do governo)."""
     propostas: list[PropostaDoPrimario]
+    grupos: list[GrupoDoPrimario] = []
+    """Os grupos das propostas, na ordem da tela, com o que cada um é."""
     anos: list[int] = []
     """Os anos do gráfico ao longo do tempo (o primeiro é `ano`)."""
     requerido: list[float] = []
@@ -616,6 +631,7 @@ class Subcategoria(Modelo):
             "simulador-selic",
             "simulador-reforma",
             "simulador-ldo",
+            "equilibrio-primario",
             "alertas",
             "salario-minimo",
             "fichas-estatais",

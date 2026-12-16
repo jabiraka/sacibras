@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from typing import Literal
 
 # ------------------------------------------------------------------ nota de crédito
 
@@ -1276,6 +1277,11 @@ class PropostaDoPrimario:
     ver: tuple[str, str] | None = None
     """(nome, endereço) da peça do site sobre o mesmo gasto ("#fiscal/t-despesa-obrigatoria");
     Caio, 14/12/2026: *"Link com oq temos também no site sobre os gastos"*."""
+    explica: str = ""
+    """O que a proposta é, em palavras simples, para quem nunca ouviu falar dela (Caio,
+    16/12/2026: *"deixe mais intuitivo os textos, com explicações do que isso significa"*)."""
+    lado: Literal["receita", "gasto"] = "gasto"
+    """Se melhora o primário fazendo entrar mais imposto ou sair menos gasto."""
 
     @property
     def permanente(self) -> bool:
@@ -1393,7 +1399,28 @@ PACOTE = "Pacote do governo, 1ª etapa (LC nº 239/2026, era o PLP 299)"
 SEGUNDA = "Pacote do governo, 2ª etapa (PEC nº 26 e PL nº 6.155, 07/12)"
 OUTRAS = "Outras propostas em debate"
 OBRIGATORIAS = "Limitar gastos obrigatórios (cálculo próprio)"
-ANUNCIADO = "Anunciado depois do projeto"
+GRUPOS_DO_PRIMARIO: dict[str, str] = {
+    PACOTE: (
+        "A primeira parte do pacote fiscal do governo, que virou lei complementar: corta "
+        "benefícios tributários e segura alguns pagamentos. Os números são da IFI, a "
+        "Instituição Fiscal Independente do Senado."
+    ),
+    SEGUNDA: (
+        "A segunda parte do pacote, apresentada em 07/12: uma PEC e um projeto de lei que "
+        "cortam gastos se a dívida subir e cobram mais impostos. Ainda dependem do Congresso. "
+        "Os números são do governo."
+    ),
+    OUTRAS: (
+        "Ideias que aparecem no debate público e que o governo não propôs agora. Onde ninguém "
+        "estimou o efeito, a conta é nossa, a partir dos números do orçamento."
+    ),
+    OBRIGATORIAS: (
+        "Gastos que a lei manda pagar, como aposentadorias, salários e os pisos de saúde e "
+        "educação. Aqui você escolhe quanto cada um cresce a menos por ano; fazer isso pede "
+        "mudar leis ou a Constituição. A conta é nossa."
+    ),
+}
+"""O que cada grupo de propostas é, para quem não acompanha o noticiário fiscal."""
 
 DESPESA_POR_TIPO = ("Despesa do Governo Central por tipo", "#fiscal/t-despesa-obrigatoria")
 OBRIGATORIA_E_DISCRICIONARIA = (
@@ -1403,7 +1430,6 @@ OBRIGATORIA_E_DISCRICIONARIA = (
 BENEFICIOS_TRIBUTARIOS = ("Benefícios tributários", "#impostos/g-gasto-tributario")
 FOLHA_DA_UNIAO = ("Folha da União", "#fiscal/g-folha-uniao")
 EMENDAS = ("Emendas parlamentares", "#fiscal/t-emendas-tipos")
-PROGRAMAS_SOCIAIS = ("Casas que recebem programas sociais", "#trabalho/g-programas-sociais")
 
 
 def _corte(minimo: float, maximo: float, passo: float, padrao: float) -> AjusteDaProposta:
@@ -1419,7 +1445,12 @@ def _bi_br(v: float) -> str:
 
 
 def _obrigatoria(
-    id: str, nome: str, base: float, conta: str, ver: tuple[str, str] = DESPESA_POR_TIPO
+    id: str,
+    nome: str,
+    base: float,
+    conta: str,
+    ver: tuple[str, str] = DESPESA_POR_TIPO,
+    explica: str = "",
 ) -> PropostaDoPrimario:
     """Uma despesa obrigatória que cresce 1 % a menos por ano que no projeto (ajustável)."""
     return PropostaDoPrimario(
@@ -1434,6 +1465,7 @@ def _obrigatoria(
         propria=True,
         ajuste=_limite(),
         ver=ver,
+        explica=explica,
     )
 
 
@@ -1448,6 +1480,11 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Estimativa da IFI para o art. 4º do PLP.",
         FONTE_RAF_118,
         ver=BENEFICIOS_TRIBUTARIOS,
+        explica=(
+            "Benefícios tributários são impostos que alguns setores deixam de pagar. Cortar 20 % "
+            "deles, em vez de 10 %, faz entrar mais imposto."
+        ),
+        lado="receita",
     ),
     PropostaDoPrimario(
         "reidi",
@@ -1459,6 +1496,11 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Estimativa da IFI para o art. 9º do PLP.",
         FONTE_RAF_118,
         ver=BENEFICIOS_TRIBUTARIOS,
+        explica=(
+            "O Reidi tira impostos de obras de infraestrutura. Um teto para essa isenção faz entrar"
+            " mais imposto."
+        ),
+        lado="receita",
     ),
     PropostaDoPrimario(
         "compensacoes",
@@ -1469,6 +1511,11 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "um_ano",
         "IFI: de 12,8 a 18,3; só com o contingenciamento, e só antecipa caixa.",
         FONTE_RAF_118,
+        explica=(
+            "Empresas com crédito de imposto podem usá-lo para pagar outros impostos. Limitar isso "
+            "segura dinheiro no caixa em 2027, mas não cria receita nova."
+        ),
+        lado="receita",
     ),
     PropostaDoPrimario(
         "kandir",
@@ -1479,6 +1526,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "um_ano",
         "Estimativa da IFI (art. 2º do PLP); o que fica para trás é pago de 2028 a 2030.",
         FONTE_RAF_118,
+        explica=(
+            "A Lei Kandir manda a União compensar os estados por um imposto que eles deixaram de "
+            "cobrar. Pagar menos em 2027 alivia o ano, e o resto fica para 2028 a 2030."
+        ),
     ),
     PropostaDoPrimario(
         "comprev",
@@ -1489,6 +1540,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "ate_2030",
         "IFI: até 5,3 (art. 6º do PLP); a lei vale de 2027 a 2030.",
         FONTE_RAF_118,
+        explica=(
+            "As previdências acertam contas entre si quando alguém contribuiu para mais de uma. Um "
+            "teto no que a União paga nesse acerto reduz o gasto até 2030."
+        ),
     ),
     PropostaDoPrimario(
         "proex",
@@ -1499,6 +1554,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "ate_2030",
         "IFI: até 0,5 (art. 11 do PLP); a lei vale até 2030.",
         FONTE_RAF_118,
+        explica=(
+            "O Proex ajuda a financiar exportações com dinheiro público. Limitar o programa a R$ 1 "
+            "bi reduz o gasto."
+        ),
     ),
     PropostaDoPrimario(
         "emendas-30",
@@ -1512,6 +1571,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         total_2030=74.2,
         ajuste=_corte(0, 100, 10, 30),
         ver=EMENDAS,
+        explica=(
+            "Emendas são a parte do orçamento que deputados e senadores mandam para onde escolhem. "
+            "A PEC corta 30 % delas se a dívida subir; você pode escolher outro corte."
+        ),
     ),
     PropostaDoPrimario(
         "beneficios-inss",
@@ -1524,6 +1587,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         FONTE_PEC_26,
         total_2030=67.7,
         ver=DESPESA_POR_TIPO,
+        explica=(
+            "Um pente-fino nas aposentadorias, pensões e no BPC para achar e cortar pagamentos "
+            "indevidos."
+        ),
     ),
     PropostaDoPrimario(
         "precatorios",
@@ -1535,6 +1602,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Só 39,4 % dos precatórios entram na meta.",
         FONTE_PEC_26,
         total_2030=63.5,
+        explica=(
+            "Precatórios são dívidas que a Justiça manda o governo pagar. A PEC adia o pagamento "
+            "dos maiores quando não há acordo com quem vai receber."
+        ),
     ),
     PropostaDoPrimario(
         "limite-18",
@@ -1547,6 +1618,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         FONTE_PEC_26,
         total_2030=12.3,
         ver=OBRIGATORIA_E_DISCRICIONARIA,
+        explica=(
+            "A regra fiscal deixa o gasto crescer um pouco acima da inflação a cada ano. A PEC põe "
+            "esse crescimento abaixo de 1,8 %; o governo só calculou o efeito em 2027."
+        ),
     ),
     PropostaDoPrimario(
         "fundeb",
@@ -1558,6 +1633,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "A PEC só leva até 10 % da complementação da União.",
         FONTE_PEC_26,
         total_2030=32.3,
+        explica=(
+            "Parte do dinheiro que a União põe no Fundeb, o fundo da educação básica, passa a pagar"
+            " merenda e transporte escolar, que hoje saem de outra parte do orçamento."
+        ),
     ),
     PropostaDoPrimario(
         "judicial-inss",
@@ -1570,6 +1649,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         FONTE_PEC_26,
         total_2030=24.8,
         ver=DESPESA_POR_TIPO,
+        explica=(
+            "Os juízes passam a seguir as mesmas regras do INSS para conceder benefícios, e menos "
+            "benefícios saem pela Justiça."
+        ),
     ),
     PropostaDoPrimario(
         "custeio-30",
@@ -1583,6 +1666,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         total_2030=17.8,
         ajuste=_corte(0, 50, 5, 30),
         ver=OBRIGATORIA_E_DISCRICIONARIA,
+        explica=(
+            "Custeio é o gasto para a máquina pública funcionar, como aluguel, energia e viagens. A"
+            " PEC corta 30 % se a dívida subir; saúde e educação ficam de fora."
+        ),
     ),
     PropostaDoPrimario(
         "fundos-partidos",
@@ -1595,6 +1682,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         FONTE_PEC_26,
         total_2030=5.3,
         ajuste=_corte(0, 100, 10, 30),
+        explica=(
+            "Dinheiro público que vai para os partidos e para as campanhas eleitorais. A PEC corta "
+            "30 % se a dívida subir; você pode cortar mais."
+        ),
     ),
     PropostaDoPrimario(
         "cide-digital",
@@ -1606,6 +1697,8 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Imposto novo, no PL nº 6.155/2026.",
         FONTE_PEC_26,
         total_2030=29.6,
+        explica=("Uma contribuição nova, cobrada das grandes empresas de tecnologia."),
+        lado="receita",
     ),
     PropostaDoPrimario(
         "ir-rural",
@@ -1617,6 +1710,11 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Renda rural na tributação mínima da alta renda.",
         FONTE_PEC_26,
         total_2030=25.4,
+        explica=(
+            "Quem ganha mais de R$ 600 mil por ano paga um imposto de renda mínimo de 10 %. A "
+            "proposta passa a contar também a renda da atividade rural nessa conta."
+        ),
+        lado="receita",
     ),
     PropostaDoPrimario(
         "csll-bancos",
@@ -1629,6 +1727,11 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         FONTE_PEC_26,
         total_2030=21.2,
         ajuste=AjusteDaProposta("Alíquota", "alíquota de {v} %", 20, 30, 1, 25, zero=20),
+        explica=(
+            "A CSLL é um imposto sobre o lucro das empresas. Para os bancos, ela sobe de 20 % para "
+            "25 %; você pode escolher outra alíquota."
+        ),
+        lado="receita",
     ),
     PropostaDoPrimario(
         "iof-titulos",
@@ -1641,6 +1744,11 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         FONTE_IOF_TITULOS,
         total_2030=16.9,
         ver=BENEFICIOS_TRIBUTARIOS,
+        explica=(
+            "LCI, LCA e outros títulos não pagam imposto de renda. A proposta cobra IOF deles, só "
+            "nos títulos novos."
+        ),
+        lado="receita",
     ),
     PropostaDoPrimario(
         "minimo-inpc",
@@ -1657,6 +1765,11 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
             "Ganho real cortado", "{v} % do ganho real cortado", 0, 100, 25, 100
         ),
         ver=DESPESA_POR_TIPO,
+        explica=(
+            "O salário mínimo sobe com a inflação e mais um ganho real. Aposentadorias, BPC, abono "
+            "e seguro-desemprego seguem o mínimo, então um ganho real menor reduz esses gastos, e a"
+            " economia cresce a cada ano."
+        ),
     ),
     PropostaDoPrimario(
         "abono",
@@ -1670,6 +1783,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         propria=True,
         ajuste=_corte(0, 100, 25, 100),
         ver=DESPESA_POR_TIPO,
+        explica=(
+            "O abono salarial paga até um salário mínimo por ano a quem tem carteira assinada e "
+            "ganha pouco. Você escolhe quanto dele cortar."
+        ),
     ),
     PropostaDoPrimario(
         "servidores",
@@ -1685,6 +1802,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
             "Reajuste dado", "{v} % do reajuste previsto", 0, 100, 25, 0, zero=100
         ),
         ver=FOLHA_DA_UNIAO,
+        explica=(
+            "O orçamento de 2027 guarda R$ 9,1 bi para reajustar o salário dos servidores civis e "
+            "militares. Dar só parte do reajuste economiza a diferença."
+        ),
     ),
     PropostaDoPrimario(
         "beneficios-30",
@@ -1699,6 +1820,11 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         propria=True,
         ajuste=AjusteDaProposta("Corte a mais", "mais {v} %", 0, 40, 5, 10),
         ver=BENEFICIOS_TRIBUTARIOS,
+        explica=(
+            "Ir além dos 20 % no corte dos benefícios tributários: cada 10 % a mais faz entrar mais"
+            " imposto."
+        ),
+        lado="receita",
     ),
     PropostaDoPrimario(
         "supersalarios",
@@ -1711,6 +1837,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "acima do teto.",
         FONTE_SUPERSALARIOS,
         ver=FOLHA_DA_UNIAO,
+        explica=(
+            "Algumas carreiras recebem acima do teto do serviço público somando auxílios e "
+            "gratificações, os penduricalhos. Fazer valer o teto na União economiza esse dinheiro."
+        ),
     ),
     PropostaDoPrimario(
         "militares",
@@ -1722,18 +1852,30 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         "Estimativa do governo para o PL, parado na Câmara.",
         FONTE_MILITARES,
         ver=FOLHA_DA_UNIAO,
+        explica=(
+            "O projeto põe idade mínima de 55 anos para os militares irem para a reserva. Está "
+            "parado na Câmara."
+        ),
     ),
     _obrigatoria(
         "inss-limite",
         "Benefícios do INSS crescendo menos",
         PLOA_2027_RGPS_BI,
         "Pede mudar a lei (idade, cálculo ou reajuste); soma com o mínimo e a revisão.",
+        explica=(
+            "Aposentadorias e pensões do INSS são o maior gasto do governo. Crescer menos pede "
+            "mudar a lei: idade, cálculo ou reajuste."
+        ),
     ),
     _obrigatoria(
         "bpc-limite",
         "BPC crescendo menos",
         PLOA_2027_BPC_BI,
         "Pede mudar a Loas (critério de renda ou valor); soma com o mínimo e a revisão.",
+        explica=(
+            "O BPC paga um salário mínimo por mês a idosos e pessoas com deficiência de baixa "
+            "renda. Crescer menos pede mudar quem tem direito ou o valor."
+        ),
     ),
     _obrigatoria(
         "pessoal-limite",
@@ -1741,6 +1883,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         PLOA_2027_PESSOAL_BI,
         "Menos contratações ou reajustes menores; soma com o reajuste dos servidores.",
         FOLHA_DA_UNIAO,
+        explica=(
+            "Os salários dos servidores federais. Crescer menos quer dizer contratar menos ou dar "
+            "reajustes menores."
+        ),
     ),
     _obrigatoria(
         "pisos-limite",
@@ -1748,58 +1894,10 @@ PROPOSTAS_2027: list[PropostaDoPrimario] = [
         PLOA_2027_PISO_SAUDE_BI + PLOA_2027_PISO_EDUCACAO_BI,
         "Pede mudar a Constituição; só poupa se o gasto acompanhar o piso (na educação, o "
         "programado passa dele).",
-    ),
-    PropostaDoPrimario(
-        "bolsa-familia",
-        "Reajuste do Bolsa Família",
-        ANUNCIADO,
-        -22.7,
-        None,
-        "sempre",
-        "IFI: R$ 22,7 bi com o reajuste de 15 % anunciado; abaixo de zero, o benefício cai.",
-        FONTE_RAF_118,
-        ajuste=AjusteDaProposta("Reajuste", "reajuste de {v} %", -20, 30, 5, 15),
-        ver=PROGRAMAS_SOCIAIS,
-    ),
-    PropostaDoPrimario(
-        "pe-de-meia",
-        "Pé-de-Meia universitário e para todo o ensino médio público",
-        ANUNCIADO,
-        -9.6,
-        None,
-        "sempre",
-        "IFI: 4,6 no universitário e 5,0 na ampliação.",
-        FONTE_RAF_118,
-    ),
-    PropostaDoPrimario(
-        "desenrola",
-        "Desenrola 3.0",
-        ANUNCIADO,
-        -5.0,
-        None,
-        "um_ano",
-        "Estimativa da IFI, se a compra das dívidas contar como gasto.",
-        FONTE_RAF_118,
-    ),
-    PropostaDoPrimario(
-        "bets",
-        "Proibir as bets (receita que deixa de entrar)",
-        ANUNCIADO,
-        -5.3,
-        None,
-        "sempre",
-        "Estimativa da IFI.",
-        FONTE_RAF_118,
-    ),
-    PropostaDoPrimario(
-        "outras-anunciadas",
-        "Canetas emagrecedoras no SUS, Pix MEI e perdão a MEIs",
-        ANUNCIADO,
-        -3.9,
-        None,
-        "um_ano",
-        "IFI: 1,5, 1,3 e 1,1.",
-        FONTE_RAF_118,
+        explica=(
+            "A Constituição manda gastar um mínimo em saúde e em educação. Crescer menos pede mudar"
+            " a Constituição."
+        ),
     ),
 ]
 

@@ -19,8 +19,14 @@
 // Caio, 14/12/2026: "Mostre a estimativa da trajetória atual x com as escolhas pra comparar
 // [...] acho que temos a trajetória esperada do focus, nao temos? Ou a nossa estimativa". A
 // trajetória atual é a projeção da IFI (Governo Central, até 2035), que abre selecionada; o
-// Focus só pergunta o primário do setor público consolidado e até uns quatro anos à frente, por
-// isso entra como referência no gráfico do primário e no da dívida, não como partida.
+// Focus pergunta o primário do setor público consolidado, não só o do Governo Central, por isso
+// entra como referência no gráfico do primário e no da dívida, não como partida.
+// Caio, 16/12/2026: "melhore um pouco a user interface para escolher as metas, e pode retirar as
+// opções de gastos que vão aumentar ao invés de diminuir o déficit. Deixe uma sessão separada só
+// para o simulador, e deixe mais intuitivo os textos, com explicações do que isso significa". O
+// simulador ganhou página própria (Laboratório › Equilibre o primário), só tem propostas que
+// melhoram o primário, explica cada uma e cada grupo em palavras simples, filtra por "mais
+// imposto" ou "menos gasto" e mostra um placar fixo com o ano em que o déficit acaba.
 
 import { numero, sinal } from "./formato";
 import { botoesDaImagem, montarGrafico, type Desenho, type Figura } from "./grafico";
@@ -737,30 +743,105 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   let indicePartida = Math.max(0, eq.partidas.findIndex((p) => p.rotulo === "IFI"));
   let partida = eq.partidas[indicePartida]?.valor ?? 0;
   let rotuloPartida = eq.partidas[indicePartida]?.rotulo ?? "";
+  const ultimoAno = eq.anos[eq.anos.length - 1] ?? 2035;
+  const ifi = eq.partidas.find((p) => p.rotulo === "IFI");
 
-  // De onde parte: o projeto do governo ou a projeção da IFI.
-  const linhaPartida = el("label", "controle");
-  const rotulo = el("span", "controle-rotulo", "Ponto de partida, sem as propostas");
-  rotulo.append(el("small", "", `primário do Governo Central em ${eq.ano}, sem descontos`));
+  // O que é isto, em palavras simples, antes de qualquer número.
+  const intro = el("div", "equilibrio-intro");
+  const paragrafo = (rotulo: string, texto: string): HTMLElement => {
+    const p = el("p");
+    p.append(el("b", "", rotulo), document.createTextNode(` ${texto}`));
+    return p;
+  };
+  intro.append(
+    paragrafo(
+      "O que é o primário.",
+      "É o que o governo arrecada menos o que ele gasta, sem contar os juros da dívida. " +
+        "Quando gasta mais do que arrecada, o primário fica negativo: é o déficit. Para cobrir " +
+        "a diferença, o governo pega dinheiro emprestado, e a dívida cresce.",
+    ),
+    paragrafo(
+      "O que você faz aqui.",
+      (ifi
+        ? `Pela projeção da IFI, o órgão do Senado que acompanha as contas públicas, o governo ` +
+          `fecha ${eq.ano} com ${ifi.valor < 0 ? "déficit" : "saldo"} de ${bi(Math.abs(ifi.valor))}. `
+        : "") +
+        "Escolha cortes de gastos e aumentos de impostos que estão em debate e veja em que ano " +
+        "o déficit acaba e o que acontece com a dívida.",
+    ),
+  );
+
+  // Passo 1: de onde parte, o projeto do governo ou a projeção da IFI.
+  const titulo1 = el("h4", "equilibrio-passo", "1. De onde partir");
+  const linhaPartida = el("label", "controle equilibrio-partida-escolha");
+  const rotulo = el("span", "controle-rotulo", "As contas sem nenhuma proposta");
+  rotulo.append(el("small", "", `primário do Governo Central em ${eq.ano}`));
   const lista = el("select", "escolha");
   lista.id = "equilibrio-partida";
   eq.partidas.forEach((p, i) => {
-    const o = el("option", "", `${p.rotulo}: ${bi(p.valor)}`);
+    const nome = p.rotulo === "IFI" ? "Trajetória atual, pela IFI" : p.rotulo;
+    const o = el("option", "", `${nome}: ${bi(p.valor)} em ${eq.ano}`);
     o.value = String(i);
     lista.append(o);
   });
   lista.value = String(indicePartida);
+  const explicaPartida = el("p", "equilibrio-explica");
+  const pintarPartida = (): void => {
+    explicaPartida.textContent = eq.partidas[indicePartida]?.explica ?? "";
+    explicaPartida.hidden = !explicaPartida.textContent;
+  };
+  pintarPartida();
   lista.addEventListener("change", () => {
     const p = eq.partidas[Number(lista.value)];
     if (!p) return;
     partida = p.valor;
     indicePartida = Number(lista.value);
     rotuloPartida = p.rotulo;
+    pintarPartida();
     pintar();
   });
   linhaPartida.append(rotulo, lista);
 
-  // Atalhos.
+  // Passo 2: as propostas. Todas melhoram o primário (Caio, 16/12/2026).
+  const titulo2 = el("h4", "equilibrio-passo", "2. Escolha as propostas");
+  const explicaPropostas = el(
+    "p",
+    "equilibrio-explica",
+    `Todas melhoram as contas: fazem entrar mais imposto ou sair menos gasto. O número verde é ` +
+      `quanto cada uma rende em ${eq.ano}, em reais e em % do PIB, o tamanho da economia. ` +
+      "As que têm um botão de deslizar deixam você escolher o tamanho do corte.",
+  );
+
+  // Filtro (todas, mais imposto, menos gasto) e atalhos.
+  const barra = el("div", "equilibrio-barra-de-escolha");
+  const filtro = el("div", "equilibrio-filtro");
+  filtro.setAttribute("role", "group");
+  filtro.setAttribute("aria-label", "Mostrar");
+  type Filtro = "todas" | "receita" | "gasto";
+  let filtrando: Filtro = "todas";
+  const botoesDoFiltro = new Map<Filtro, HTMLButtonElement>();
+  const itens: { lado: string; item: HTMLElement; bloco: HTMLElement }[] = [];
+  const aplicarFiltro = (): void => {
+    for (const [f, b] of botoesDoFiltro) b.setAttribute("aria-pressed", String(f === filtrando));
+    for (const x of itens) x.item.hidden = filtrando !== "todas" && x.lado !== filtrando;
+    for (const bloco of new Set(itens.map((x) => x.bloco))) {
+      bloco.hidden = itens.every((x) => x.bloco !== bloco || x.item.hidden);
+    }
+  };
+  for (const [f, nome] of [
+    ["todas", "Todas"],
+    ["receita", "Mais imposto"],
+    ["gasto", "Menos gasto"],
+  ] as const) {
+    const b = el("button", "botao", nome);
+    b.type = "button";
+    b.addEventListener("click", () => {
+      filtrando = f;
+      aplicarFiltro();
+    });
+    botoesDoFiltro.set(f, b);
+    filtro.append(b);
+  }
   const atalhos = el("div", "cenarios");
   const caixas = new Map<string, HTMLInputElement>();
   const voltarAjustes: (() => void)[] = [];
@@ -775,22 +856,32 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const doPacote = eq.propostas
     .filter((p) => p.grupo.startsWith("Pacote do governo"))
     .map((p) => p.id);
-  const pacote = el("button", "botao", "Só os pacotes do governo");
+  const pacote = el("button", "botao", "Marcar o pacote do governo");
   pacote.type = "button";
   pacote.addEventListener("click", () => marcarSo(doPacote));
-  const limpar = el("button", "botao", "Limpar");
+  const limpar = el("button", "botao", "Desmarcar tudo");
   limpar.type = "button";
   limpar.addEventListener("click", () => marcarSo([]));
   atalhos.append(pacote, limpar);
+  barra.append(filtro, atalhos);
 
-  // As propostas, por grupo.
+  // As propostas, por grupo, cada grupo com o que ele é.
   const grupos = el("div", "equilibrio-grupos");
-  const nomesDosGrupos = [...new Set(eq.propostas.map((p) => p.grupo))];
+  const nomesDosGrupos = eq.grupos?.length
+    ? eq.grupos.map((g) => g.nome)
+    : [...new Set(eq.propostas.map((p) => p.grupo))];
   for (const g of nomesDosGrupos) {
+    const daqui = eq.propostas.filter((x) => x.grupo === g);
+    if (!daqui.length) continue;
     const bloco = el("fieldset", "equilibrio-grupo");
     bloco.append(el("legend", "", g));
-    for (const p of eq.propostas.filter((x) => x.grupo === g)) {
+    const sobre = eq.grupos?.find((x) => x.nome === g)?.explica;
+    if (sobre) bloco.append(el("p", "equilibrio-grupo-explica", sobre));
+    for (const p of daqui) {
       const item = el("div", "equilibrio-item");
+      const lado = p.lado ?? "gasto";
+      item.dataset.lado = lado;
+      itens.push({ lado, item, bloco });
       const linha = el("label", "marcar equilibrio-proposta");
       const caixa = el("input");
       caixa.type = "checkbox";
@@ -804,18 +895,23 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
       const texto = el("span", "equilibrio-texto");
       const cabeca = el("span", "equilibrio-nome");
       const efeito = el("b");
+      const fatia = el("span", "equilibrio-fatia");
       const pintarEfeito = (): void => {
         const e = comValor(p, valores).efeito;
         efeito.className = e < -0.005 ? "piora" : "melhora";
-        efeito.textContent = `${biSinal(e)} (${pct(eq, e)})`;
+        efeito.textContent = biSinal(e);
+        fatia.textContent = `${pct(eq, e)} do PIB`;
       };
       pintarEfeito();
       cabeca.append(el("span", "", p.nome), efeito);
-      // A faixa já está na conta, escrita por quem estimou.
-      const detalhe = [p.quando, p.propria ? "cálculo próprio" : ""].filter(Boolean);
-      if (p.ajuste && !p.propria) detalhe.push("outro valor: cálculo próprio");
-      const conta = el("small", "", p.conta + (detalhe.length ? ` (${detalhe.join("; ")})` : ""));
-      texto.append(cabeca, conta);
+      const etiquetas = el("span", "equilibrio-etiquetas");
+      etiquetas.append(
+        el("span", `etiqueta ${lado}`, lado === "receita" ? "Mais imposto" : "Menos gasto"),
+        el("span", "etiqueta", (p.quando.split(";")[0] ?? "").trim() || "todo ano"),
+        fatia,
+      );
+      texto.append(cabeca, etiquetas);
+      if (p.explica) texto.append(el("span", "equilibrio-o-que-e", p.explica));
       linha.append(caixa, texto);
       item.append(linha);
       const a = p.ajuste;
@@ -851,15 +947,40 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
         ajuste.append(entrada, valor);
         item.append(ajuste);
       }
+      // De onde vem o número: a conta, a faixa de quem estimou, a fonte e a peça do site.
+      const origem = el("details", "equilibrio-origem");
+      origem.append(el("summary", "", "De onde vem o número"));
+      const detalhe = [p.quando, p.propria ? "cálculo próprio" : ""].filter(Boolean);
+      if (p.ajuste && !p.propria) detalhe.push("outro valor: cálculo próprio");
+      origem.append(
+        el("p", "", p.conta + (detalhe.length ? ` (${detalhe.join("; ")})` : "")),
+        el("p", "equilibrio-fonte", `Fonte: ${p.fonte}`),
+      );
       if (p.ver) {
-        const ver = el("a", "equilibrio-ver", `No site: ${p.ver.titulo}`);
+        const ver = el("a", "equilibrio-ver", `Veja no site: ${p.ver.titulo}`);
         ver.href = p.ver.endereco;
-        item.append(ver);
+        origem.append(ver);
       }
+      item.append(origem);
       bloco.append(item);
     }
     grupos.append(bloco);
   }
+  aplicarFiltro();
+
+  // O placar, preso embaixo da tela enquanto a pessoa escolhe: quantas, quanto e quando.
+  const placar = el("div", "equilibrio-placar");
+  placar.setAttribute("aria-live", "polite");
+  const placarQuantas = el("span", "equilibrio-placar-item");
+  const placarSoma = el("span", "equilibrio-placar-item");
+  const placarQuando = el("span", "equilibrio-placar-item equilibrio-placar-quando");
+  const irAoResultado = el("a", "equilibrio-placar-ir", "Ver o resultado ↓");
+  irAoResultado.href = "#equilibrio-resultado";
+  irAoResultado.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("equilibrio-resultado")?.scrollIntoView({ behavior: "smooth" });
+  });
+  placar.append(placarQuantas, placarSoma, placarQuando, irAoResultado);
 
   const resultado = el("p", "posicao");
   const meta = el("p", "posicao");
@@ -867,20 +988,39 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   const divida = el("p", "posicao");
   const tela = el("div");
 
-  // Ao longo do tempo: o primário ano a ano, o ano do equilíbrio e a dívida.
-  const tituloTempo = el(
-    "h4",
-    "equilibrio-subtitulo",
-    `Ano a ano, de ${eq.ano} a ${eq.anos[eq.anos.length - 1] ?? 2035}`,
+  // Passo 3, ao longo do tempo: o primário ano a ano, o ano do equilíbrio e a dívida.
+  const tituloTempo = el("h4", "equilibrio-passo", "3. O que acontece");
+  tituloTempo.id = "equilibrio-resultado";
+  const explicaTempo = el(
+    "p",
+    "equilibrio-explica",
+    `De ${eq.ano} a ${ultimoAno}, ano a ano. No primeiro gráfico, acima de zero o governo ` +
+      "arrecada mais do que gasta; abaixo, tem déficit. O segundo mostra a dívida bruta, em % " +
+      "do PIB: quando a linha para de subir, a dívida deixou de crescer mais que a economia. Nos " +
+      "dois, compare a linha das suas escolhas com a trajetória atual, sem elas.",
   );
-  const titulo2027 = el("h4", "equilibrio-subtitulo", `Só ${eq.ano}: a meta do ano`);
+  const titulo2027 = el("h4", "equilibrio-subtitulo", `A meta de ${eq.ano}`);
+  const explica2027 = el(
+    "p",
+    "equilibrio-explica",
+    `A LDO, a lei que orienta o orçamento, fixa uma meta para o primário de cada ano. A de ` +
+      `${eq.ano} é de ${bi(eq.meta)}, com uma margem de tolerância: acima de ${bi(eq.meta_piso)}, ` +
+      `a meta já conta como cumprida. Na conta da meta, o governo pode deixar de fora ` +
+      `${bi(eq.desconto_meta)}, a maior parte em precatórios, dívidas que a Justiça manda pagar. ` +
+      "A régua mostra onde as suas escolhas deixam o ano.",
+  );
   const tempo = el("p", "posicao");
   const telaTempo = el("div", "equilibrio-tempo");
-  const ultimoAno = eq.anos[eq.anos.length - 1] ?? 2035;
   const telaDivida = el("div", "equilibrio-tempo");
 
   // O resumo no fim, para print: o mesmo que a imagem do "PNG" ao lado dele.
-  const tituloResumo = el("h4", "equilibrio-subtitulo", "Resumo das suas escolhas");
+  const tituloResumo = el("h4", "equilibrio-subtitulo", "Resumo para compartilhar");
+  const explicaResumo = el(
+    "p",
+    "equilibrio-explica",
+    "Um cartão com o que as suas escolhas fazem. Baixe a imagem ou copie para mandar a quem " +
+      "quiser.",
+  );
   const telaResumo = el("div", "equilibrio-resumo");
   let resumo: Resumo | null = null;
 
@@ -892,7 +1032,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
       document.createTextNode(`Primário de ${eq.ano} com as suas escolhas: `),
       el("b", "", `${bi(c.resultado)} (${pct(eq, c.resultado)} do PIB)`),
       document.createTextNode(
-        escolhidas.size ? `, ${biSinal(c.soma)} sobre a partida.` : ". Marque propostas abaixo.",
+        escolhidas.size ? `, ${biSinal(c.soma)} sobre a partida.` : ". Marque propostas acima.",
       ),
     );
     const faltaMeta = eq.meta - c.paraMeta;
@@ -915,7 +1055,7 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
     const faltaEstabiliza = c.marcos.estabiliza - c.resultado;
     estabiliza.replaceChildren(
       document.createTextNode(
-        `Para a dívida parar de subir já em ${eq.ano}, ${numero(eq.estabiliza, 1)} % do PIB (${bi(c.marcos.estabiliza)}): `,
+        `Para a dívida parar de crescer mais que a economia já em ${eq.ano}, o primário teria de ser ${numero(eq.estabiliza, 1)} % do PIB (${bi(c.marcos.estabiliza)}): `,
       ),
       el("b", "", faltaEstabiliza <= 0 ? "alcança" : `faltam ${bi(faltaEstabiliza)}`),
       document.createTextNode("."),
@@ -974,6 +1114,28 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
       marcadas: marcadasCom(eq, escolhidas, valores),
     };
     telaResumo.replaceChildren(cartaoDoResumo(eq, resumo));
+    // O placar: o mesmo, curto, preso embaixo da tela.
+    const n = escolhidas.size;
+    placarQuantas.replaceChildren(
+      el("small", "", "Escolhidas"),
+      el("b", "", n ? `${n} ${n === 1 ? "proposta" : "propostas"}` : "nenhuma"),
+    );
+    placarSoma.replaceChildren(
+      el("small", "", `Rendem em ${eq.ano}`),
+      el("b", n ? "melhora" : "", n ? biSinal(c.soma) : "R$ 0"),
+    );
+    placarQuando.replaceChildren(
+      el("small", "", "O déficit"),
+      el(
+        "b",
+        desde !== null ? "melhora" : "",
+        desde === eq.ano
+          ? `some já em ${eq.ano}`
+          : desde !== null
+            ? `acaba em ${desde}`
+            : acabaEm(eq.ano, ultimoAno, desde, passa),
+      ),
+    );
   }
   pintar();
 
@@ -1020,21 +1182,34 @@ export function montarEquilibrio(eq: EquilibrioDoPrimario, sim: SimuladorLDO): H
   );
   peResumo.append(el("span", "fonte", "Baixe ou copie a imagem para compartilhar"), acoesResumo);
 
-  painel.append(linhaPartida, atalhos, grupos);
+  painel.append(
+    titulo1,
+    linhaPartida,
+    explicaPartida,
+    titulo2,
+    explicaPropostas,
+    barra,
+    grupos,
+    placar,
+  );
   return [
+    intro,
     painel,
     tituloTempo,
+    explicaTempo,
     tempo,
     divida,
     telaTempo,
     telaDivida,
     titulo2027,
+    explica2027,
     resultado,
     meta,
     estabiliza,
     tela,
     pe,
     tituloResumo,
+    explicaResumo,
     telaResumo,
     peResumo,
   ];

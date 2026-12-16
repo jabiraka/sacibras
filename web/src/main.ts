@@ -396,10 +396,17 @@ function caixaDoSimuladorLDO(sim: SimuladorLDO): HTMLElement {
   return caixa;
 }
 
-/** Equilibre o primário de 2027: propostas que a pessoa marca (Laboratório › O prometido). */
-function caixaDoEquilibrio(sim: SimuladorLDO): HTMLElement | null {
+/** Equilibre o primário de 2027: propostas que a pessoa marca. Na visão do assunto, uma caixa
+ * fechada; na página dele (Laboratório › Equilibre o primário), aberto, sem caixa. */
+function caixaDoEquilibrio(sim: SimuladorLDO, pagina = false): HTMLElement | null {
   const eq = sim.equilibrio;
   if (!eq) return null;
+  if (pagina) {
+    const secao = el("section", "equilibrio-pagina");
+    secao.id = "equilibrio-ldo";
+    secao.append(...montarEquilibrio(eq, sim));
+    return secao;
+  }
   const caixa = guardar(
     "Equilibre o primário",
     "Escolha propostas e veja em que ano o déficit acaba",
@@ -777,7 +784,9 @@ function contagem(p: Subcategoria): string {
     plural(p.cartoes.length, "número", "números"),
     plural(p.graficos.length, "gráfico", "gráficos"),
     plural(p.tabelas.length, "tabela", "tabelas"),
-    p.extras.some((e) => e.startsWith("simulador")) ? "simulador" : "",
+    p.extras.some((e) => e.startsWith("simulador") || e === "equilibrio-primario")
+      ? "simulador"
+      : "",
     p.extras.includes("alertas") ? "painel" : "",
     p.extras.includes("salario-minimo") ? "comparador" : "",
   ]
@@ -850,10 +859,11 @@ function montarParte(s: Secao, p: Subcategoria, alvo: HTMLElement, peca = ""): v
     if (caixa instanceof HTMLDetailsElement) caixa.open = true;
     alvo.append(caixa);
   }
-  if (p.extras.includes("simulador-ldo") && s.simulador_ldo) {
-    const equilibrio = caixaDoEquilibrio(s.simulador_ldo);
-    if (equilibrio instanceof HTMLDetailsElement) equilibrio.open = true;
+  if (p.extras.includes("equilibrio-primario") && s.simulador_ldo) {
+    const equilibrio = caixaDoEquilibrio(s.simulador_ldo, true);
     if (equilibrio) alvo.append(equilibrio);
+  }
+  if (p.extras.includes("simulador-ldo") && s.simulador_ldo) {
     const caixa = caixaDoSimuladorLDO(s.simulador_ldo);
     if (caixa instanceof HTMLDetailsElement) caixa.open = true;
     alvo.append(caixa);

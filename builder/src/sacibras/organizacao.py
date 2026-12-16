@@ -22,6 +22,7 @@ Extra = Literal[
     "simulador-selic",
     "simulador-reforma",
     "simulador-ldo",
+    "equilibrio-primario",
     "alertas",
     "salario-minimo",
     "fichas-estatais",
@@ -505,6 +506,14 @@ PARTES: dict[str, list[Parte]] = {
         ),
     ],
     "laboratorio": [
+        # Caio, 16/12/2026: *"Deixe uma sessão separada só para o simulador"*.
+        Parte(
+            "equilibrio",
+            "Equilibre o primário",
+            "Escolha cortes de gastos e aumentos de impostos e veja em que ano o déficit do "
+            "governo acaba e o que acontece com a dívida.",
+            extras=["equilibrio-primario"],
+        ),
         Parte(
             "juro-neutro",
             "Juro neutro, hiato e regra de Taylor",
@@ -551,6 +560,14 @@ PARTES: dict[str, list[Parte]] = {
                 "ldo-2027",
             ],
             extras=["simulador-ldo"],
+            veja=[
+                Elo(
+                    endereco="#laboratorio/equilibrio",
+                    titulo="Equilibre o primário",
+                    resumo="Escolha cortes de gastos e aumentos de impostos e veja em que ano o "
+                    "déficit acaba.",
+                )
+            ],
         ),
         Parte(
             "crescimento",
@@ -665,7 +682,14 @@ MAXIMO_DE_CARTOES = 4
 MAXIMO_DE_GRAFICOS = 3
 """O orçamento de atenção (Caio, 16/11/2026): por assunto, até cinco partes; por parte, até
 quatro números e três gráficos à vista. Tabela não tem teto: fica guardada atrás do clique.
-Peça que a seção calcula e não está em `PARTES` sai da tela (o builder avisa)."""
+Peça que a seção calcula e não está em `PARTES` sai da tela (o builder avisa). Uma parte que é só
+um simulador, sem números, gráficos nem tabelas, não conta nas cinco (Caio, 16/12/2026: *"Deixe
+uma sessão separada só para o simulador"*)."""
+
+
+def partes_que_contam(partes: list[Parte]) -> list[Parte]:
+    """As partes que entram no teto de `MAXIMO_DE_PARTES`: as que mostram peças."""
+    return [p for p in partes if p.cartoes or p.graficos or p.tabelas]
 
 
 # ------------------------------------------------- peças parecidas, atrás de uma lista
@@ -1240,6 +1264,8 @@ def aplicar(secao: Secao) -> list[str]:
         extras_da_secao.append("simulador-reforma")
     if secao.simulador_ldo:
         extras_da_secao.append("simulador-ldo")
+        if secao.simulador_ldo.equilibrio:
+            extras_da_secao.append("equilibrio-primario")
     if secao.alertas:
         extras_da_secao.append("alertas")
     if secao.salario_minimo:
