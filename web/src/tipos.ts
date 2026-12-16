@@ -232,6 +232,10 @@ export interface PropostaDoPrimario {
   ajuste?: AjusteDaProposta | null;
   /** A peça do site sobre o mesmo gasto. */
   ver?: Elo | null;
+  /** O que a proposta é, em palavras simples. */
+  explica?: string;
+  /** Se melhora o primário com mais imposto ("receita") ou com menos gasto ("gasto"). */
+  lado?: "receita" | "gasto";
 }
 
 /** Efeito e série valem no `padrao` e mudam na proporção de (valor − zero) / (padrao − zero). */
@@ -252,7 +256,7 @@ export interface EquilibrioDoPrimario {
   /** PIB nominal do ano no projeto do orçamento (R$ bi). */
   pib: number;
   /** O primário sem as propostas: em R$ bi no primeiro ano e, ano a ano, em % do PIB. */
-  partidas: { rotulo: string; valor: number; trajetoria: number[] }[];
+  partidas: { rotulo: string; valor: number; trajetoria: number[]; explica?: string }[];
   /** O que a meta deixa descontar (R$ bi). */
   desconto_meta: number;
   meta: number;
@@ -260,6 +264,8 @@ export interface EquilibrioDoPrimario {
   /** O primário que para a dívida no ano (% do PIB, do governo). */
   estabiliza: number;
   propostas: PropostaDoPrimario[];
+  /** Os grupos das propostas, na ordem da tela, com o que cada um é. */
+  grupos?: { nome: string; explica: string }[];
   /** Os anos do gráfico ao longo do tempo (o primeiro é `ano`). */
   anos: number[];
   /** O primário que para a dívida em cada ano, pelo anexo de metas do governo (% do PIB). */
@@ -357,6 +363,7 @@ export interface Subcategoria {
     | "simulador-selic"
     | "simulador-reforma"
     | "simulador-ldo"
+    | "equilibrio-primario"
     | "alertas"
     | "salario-minimo"
     | "fichas-estatais"

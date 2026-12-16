@@ -135,9 +135,21 @@ Pedido ou ideia que não entra agora vira linha no [docs/PROPOSTAS.md](docs/PROP
   Trajetória atual x com as escolhas (Caio, 14/12/2026: *"Mostre a estimativa da trajetória
   atual x com as escolhas pra comparar"*): a "trajetória atual" é a partida escolhida, por padrão a
   projeção da IFI (Governo Central até 2035); o cartão traz a tabela das duas e há um gráfico
-  da dívida. O Focus (`focus_primario`) é do setor público consolidado e só cobre uns 4 anos,
-  então entra só como linha de referência, nunca como partida; o Focus da DBGG vai no gráfico
-  da dívida.
+  da dívida. O Focus (`focus_primario`) é do setor público consolidado, não só do Governo
+  Central (e vai até 2035), então entra só como linha de referência, nunca como partida; o
+  Focus da DBGG vai no gráfico da dívida. Desde 16/12/2026 (Caio: *"pode retirar as opções de
+  gastos que vão aumentar ao invés de diminuir o déficit. Deixe uma sessão separada só para o
+  simulador, e deixe mais intuitivo os textos, com explicações do que isso significa"*) o
+  simulador tem página própria, Laboratório › Equilibre o primário (`#laboratorio/equilibrio`,
+  extra `equilibrio-primario`; O prometido e o que veio fica com o simulador da dívida e um
+  "Veja também"); parte que é só simulador não conta no teto de cinco partes
+  (`organizacao.partes_que_contam`). Só entram propostas que melhoram o primário (o teste
+  confere efeito > 0 e que o botão não passa do `zero`); cada uma tem `explica` (o que ela é,
+  em palavras simples) e `lado` ("receita" ou "gasto", para o filtro), cada grupo tem a sua
+  explicação em `relatorios.GRUPOS_DO_PRIMARIO` e cada partida, em `explica`. A tela abre com
+  o que é o primário e o déficit, vai em três passos (de onde partir, escolher, o que acontece)
+  e tem um placar preso embaixo com quantas propostas, quanto rendem e quando o déficit acaba;
+  a conta e a fonte de cada proposta ficam em "De onde vem o número".
 - **Juros pagos, acumulados e com que dinheiro** (Caio, 09/12/2026: *"eles acham que quase
   metade da receita vai pra pagamento de juros, mas quase tudo é rolado"*): "pagos" é juros
   **mais correção** do orçamento da dívida (`fontes/tesouro_execucao_divida.py`; a fronteira

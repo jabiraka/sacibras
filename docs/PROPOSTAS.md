@@ -285,6 +285,18 @@ Entraram o projeto da LDO 2027 e a conta nossa da dívida por cenário (ver o
   hipótese para depois de 2030.
 - **A mesma peça a cada PLDO** (abril) e a cada LDO sancionada: hoje os nomes dizem 2027.
 
+## Equilibre o primário em página própria, o que ficou de fora (16/12/2026)
+
+Entrou a página própria, com explicações e só propostas que melhoram o primário (ver o [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md)). Ficou:
+
+- **O que piora o resultado**: o reajuste do Bolsa Família (−R$ 22,7 bi), o Pé-de-Meia
+  (−R$ 9,6 bi), o Desenrola 3.0 (−R$ 5,0 bi), proibir as bets (−R$ 5,3 bi) e canetas no SUS,
+  Pix MEI e perdão a MEIs (−R$ 3,9 bi), todos do RAF nº 118 da IFI, saíram a pedido do Caio.
+  Poderiam voltar como uma linha "pressões já anunciadas" na partida, se ele quiser.
+- **O teto de cinco partes**: o Laboratório passou a ter seis; a parte que é só simulador não
+  conta (`partes_que_contam`). Se o Caio preferir manter cinco de verdade, o PIB por habitante
+  desde 1950 pode ir para Atividade, que tem três.
+
 ## Equilibre o primário ao longo do tempo, o que ficou de fora (14/12/2026)
 
 Entrou o gráfico de 2027 a 2035 e a 2ª etapa do pacote (ver o [PROXIMOS-PASSOS](PROXIMOS-PASSOS.md)). Ficou:

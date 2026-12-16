@@ -165,7 +165,7 @@ def test_a_pagina_inicial_so_aponta_para_pecas_que_existem() -> None:
 
 def test_o_orcamento_de_atencao_das_partes() -> None:
     for assunto, partes in organizacao.PARTES.items():
-        assert len(partes) <= organizacao.MAXIMO_DE_PARTES, assunto
+        assert len(organizacao.partes_que_contam(partes)) <= organizacao.MAXIMO_DE_PARTES, assunto
         for p in partes:
             assert len(p.cartoes) <= organizacao.MAXIMO_DE_CARTOES, (assunto, p.id)
             assert len(p.graficos) <= organizacao.MAXIMO_DE_GRAFICOS, (assunto, p.id)

@@ -280,7 +280,7 @@ def test_as_propostas_ajustaveis_e_os_limites_das_obrigatorias() -> None:
     eq = equilibrio_2027()
     por_id = {p.id: p for p in eq.propostas}
     # Caio, 14/12/2026: reajuste do Bolsa Família para baixo e corte maior no fundo eleitoral
-    for id in ("bolsa-familia", "fundos-partidos", "emendas-30", "minimo-inpc", "servidores"):
+    for id in ("csll-bancos", "fundos-partidos", "emendas-30", "minimo-inpc", "servidores"):
         a = por_id[id].ajuste
         assert a is not None
         assert a.minimo <= a.padrao <= a.maximo and a.minimo <= a.zero <= a.maximo
@@ -289,7 +289,6 @@ def test_as_propostas_ajustaveis_e_os_limites_das_obrigatorias() -> None:
         assert (a.padrao - a.minimo) / a.passo == pytest.approx(
             round((a.padrao - a.minimo) / a.passo)
         )
-    assert por_id["bolsa-familia"].ajuste.minimo < 0  # type: ignore[union-attr]
     assert por_id["fundos-partidos"].ajuste.maximo == 100  # type: ignore[union-attr]
     # os limites das obrigatórias: 1 % da base em 2027, somando a cada ano
     inss = por_id["inss-limite"]
@@ -297,6 +296,25 @@ def test_as_propostas_ajustaveis_e_os_limites_das_obrigatorias() -> None:
     assert inss.efeito == pytest.approx(relatorios.PLOA_2027_RGPS_BI / 100, abs=0.05)
     assert inss.serie[3] == pytest.approx(4 * inss.serie[0], abs=0.003)
     assert "1.218,7" in inss.conta
+
+
+def test_so_propostas_que_melhoram_o_primario_e_explicadas() -> None:
+    """Caio, 16/12/2026: *"pode retirar as opções de gastos que vão aumentar ao invés de
+    diminuir o déficit"* e *"deixe mais intuitivo os textos, com explicações"*."""
+    from sacibras.secoes.laboratorio_ajuste import equilibrio_2027
+
+    eq = equilibrio_2027()
+    assert {g.nome for g in eq.grupos} == {p.grupo for p in eq.propostas}
+    assert all(g.explica for g in eq.grupos)
+    assert all(p.explica for p in eq.partidas)
+    for p in eq.propostas:
+        assert p.efeito > 0 and p.explica, p.id
+        assert all(v >= 0 for v in p.serie), p.id
+        a = p.ajuste
+        if a:
+            # o botão nunca vira a proposta do avesso: do zero para um lado só
+            assert a.minimo == a.zero or a.maximo == a.zero, p.id
+    assert {p.lado for p in eq.propostas} == {"receita", "gasto"}
 
 
 def test_cada_proposta_aponta_uma_peca_que_o_site_tem() -> None:
